@@ -13,7 +13,7 @@
 
 FN Squad operates a public community website and links to WhatsApp, Discord, Minecraft community activities, FreakyNews and social platforms. The website is hosted by GitHub Pages. External services are operated by their respective providers and subject to their own terms and notices.
 
-The website is informational. On the 13 November 2026 source review, its own code had **no account registration or evidence upload form, analytics scripts, advertising pixels or embedded social-media widgets**. Public site search/category filtering run in the visitor's browser; FN Squad's code does not transmit the entered search terms to FN Squad.
+The website is informational. On the 13 November 2026 source review, its own code had **no account registration or evidence upload form, analytics scripts, advertising pixels or embedded social-media widgets**. Public site search/category filtering run in the visitor's browser; FN Squad's code does not transmit the entered search terms to FN Squad. The optional FN Wrapped page (`/wrapped/`) is a self-contained static page whose fonts and logos are embedded. After a visitor presses Start it requests 30-second song previews and artwork from Apple's iTunes Search service, so Apple receives the visitor's IP address and the song searches; it makes no requests to other companies and stores nothing in the browser.
 
 The site's **fn-theme** value records an optional light/dark appearance preference in browser local storage. The visitor can clear it through browser settings. GitHub Pages separately collects technical hosting information, including IP addresses, under GitHub's privacy policies. Browsing must not be treated as anonymous.
 

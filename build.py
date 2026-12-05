@@ -34,6 +34,7 @@ WHATSAPP_PRIVACY = "https://www.whatsapp.com/legal/privacy-policy"
 WHATSAPP_CHANNELS = "https://faq.whatsapp.com/1318001139066835"
 WHATSAPP_GROUPS = "https://faq.whatsapp.com/3307102709559968/"
 DISCORD_PRIVACY = "https://discord.com/privacy"
+APPLE_PRIVACY = "https://www.apple.com/legal/privacy/"
 DISCORD_AGE = "https://support.discord.com/hc/en-us/articles/360040724612-Why-is-Discord-asking-for-my-birthday"
 PUBLIC_POLICY = "https://github.com/fnsquadofficial/v2/blob/main/docs/fn-squad-public-transparency-policy.md"
 ARCHIVE = "https://faizzzlol.github.io/freakyniggas/"
@@ -395,6 +396,8 @@ def privacy(public):
         ("website", "Website visits", f'''<p>FN Squad is an independent community based in Malaysia. The website itself has no registration or upload forms, analytics scripts, advertising trackers or social embeds. FreakyNews search and topic filters run in your browser.</p>
         <p>Your browser saves your appearance choice under <code>fn-theme</code>. Clear the site’s browser data to remove it.</p>
         {hosting}'''),
+        ("wrapped", "FN Wrapped music previews", f'''<p>The optional <a href="/wrapped/">FN Wrapped</a> page loads nothing from other companies until you press Start. After that, your browser asks Apple’s iTunes Search service for 30-second previews and artwork for the six songs on the page, so Apple receives your IP address and those song searches. {link("Apple privacy policy", APPLE_PRIVACY, arrow=True)}</p>
+        <p>The page stores nothing in your browser. Choose “Sound off” or do not press Start to avoid these requests.</p>'''),
         ("platforms", "External platforms", f'''<p>When you open a link to a third-party service, that provider handles your visit, account activity and settings under its own policies. In a WhatsApp group, other members can see your phone number. WhatsApp Channels apply different visibility rules for followers.</p>
         <p>{link("WhatsApp privacy policy", WHATSAPP_PRIVACY, arrow=True)} · {link("Group privacy settings", WHATSAPP_GROUPS, arrow=True)} · {link("Channel privacy", WHATSAPP_CHANNELS, arrow=True)} · {link("Discord privacy policy", DISCORD_PRIVACY, arrow=True)}</p>'''),
         ("reports", "Community reports", '''<p>Staff may receive usernames, messages, screenshots, timestamps and relevant Minecraft server logs when investigating reports, enforcing rules or reviewing appeals. Send reports privately and limit them to relevant information. Redact unrelated personal details from screenshots.</p><p>Ask staff who can see the report and how long it may be retained before sharing sensitive evidence.</p>'''),
@@ -406,6 +409,7 @@ def privacy(public):
     ], f'''<section id="bm" lang="ms"><h2>Notis Privasi FN Squad</h2>
     <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan analitik, penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar.</p>
     {hosting_ms}
+    <h3>Pratonton muzik FN Wrapped</h3><p>Halaman pilihan <a href="/wrapped/">FN Wrapped</a> tidak memuatkan apa-apa daripada pihak lain sehingga anda menekan Start. Selepas itu, pelayar anda meminta pratonton 30 saat dan arca daripada perkhidmatan iTunes Search Apple, jadi Apple menerima alamat IP anda dan carian lagu tersebut. Halaman ini tidak menyimpan apa-apa dalam pelayar anda.</p>
     <h3>Platform luar dan laporan</h3><p>Ahli kumpulan WhatsApp boleh melihat nombor telefon anda. Saluran WhatsApp menggunakan tetapan keterlihatan yang berbeza. Hantar laporan terus kepada pentadbir atau moderator dan padamkan butiran peribadi yang tidak berkaitan. Sila tanya tempoh penyimpanan bagi laporan anda.</p>
     <h3>Pertanyaan dan aduan</h3><p>E-mel {link(EMAIL, email("Privacy or personal data request"))} untuk pertanyaan, pembetulan atau permohonan pemadaman. Rujuk {link("JPDP", MY_COMPLAINT)} bagi aduan berkaitan data peribadi dan {link("saluran aduan MCMC", MCMC_GUIDE_MS)} bagi perkara komunikasi dan multimedia. Skop {link("Akta 709", MY_PRIVACY)} bergantung pada aktiviti dan keadaan.</p></section>''')
 
@@ -489,7 +493,7 @@ def build(output, public):
     write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), public=public, error=True))
     sitemap = output / "sitemap.xml"
     if public:
-        urls = "".join(f"  <url><loc>{PAGES_URL}{route}</loc></url>\n" for route, *_ in pages)
+        urls = "".join(f"  <url><loc>{PAGES_URL}{route}</loc></url>\n" for route, *_ in [*pages, ("/wrapped/",)])
         sitemap.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n', encoding="utf-8")
         robots = f"User-agent: *\nAllow: {PAGES_BASE_PATH}/\nSitemap: {PAGES_URL}/sitemap.xml\n"
     else:
