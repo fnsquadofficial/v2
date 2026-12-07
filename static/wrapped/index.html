@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://fnsquadofficial.github.io/v2/wrapped/">
+<meta name="description" content="FN Wrapped 2025–2026: 11,743 messages across five FN chats, one loud community. Good games. Good company."><meta property="og:type" content="website"><meta property="og:site_name" content="FN Squad"><meta property="og:url" content="https://fnsquadofficial.github.io/v2/wrapped/"><meta property="og:title" content="FN Wrapped 2025–2026"><meta property="og:description" content="11,743 messages. Five chats. One loud community. See our year."><meta property="og:image" content="https://fnsquadofficial.github.io/v2/assets/og-fn-squad.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<title>FN Wrapped 2025–2026 — FN Squad</title><link rel="icon" href="../assets/fn-mark-128.webp" type="image/webp">
+<link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;src:url(../assets/manrope.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../assets/space-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@property --acc{syntax:'<color>';inherits:true;initial-value:#d8f478}
+:root{color-scheme:dark;--page:#111214;--ink:#f1f3e8;--muted:#b6b9ad;--stroke:#383b31;--surface:#1d1e1a;--lime:#d8f478;--peri:#c2c5ff;--mist:#e0e7ee;--strong-ink:#151613;--acc:#d8f478;--line:#ffffff1f;--glass:rgba(28,32,38,.74);--glass-rim:#e1eeff44;--glass-line:#0009;--glass-hi:#ffffff33;--ctl:#ffffff0d;--ctl-hover:#ffffff20;--headline:"Space Grotesk",Manrope,system-ui,sans-serif;--sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--gap:0.75rem;--hh:3.5rem;--seg:1.125rem;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--top:calc(var(--sat) + var(--gap) + var(--hh) + var(--seg) + 0.875rem);--bot:calc(var(--sab) + 5.5rem);--gx:clamp(1.125rem,4vw,3.75rem);transition:--acc .9s ease}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--page);font-size:clamp(1rem,min(1.25vw,2.22vh),3rem)}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font:500 1rem/1.58 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse at 9% -4%,#232c36 0,transparent 59%) top/100% 38.75rem no-repeat,radial-gradient(ellipse at 95% 0,#252434 0,transparent 70%) top/100% 57.5rem no-repeat,var(--page)}
+button{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:.21em}
+button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outline:3px solid var(--peri);outline-offset:3px}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at calc(70% + var(--px,0)*1.875rem) calc(45% + var(--py,0)*1.875rem),color-mix(in srgb,var(--acc) 15%,transparent),transparent 70%)}
+
+/* ---------- chrome: header, progress, nav, dock ---------- */
+.top{position:fixed;z-index:20;top:calc(var(--sat) + var(--gap));left:max(0.75rem,var(--sal));right:max(0.75rem,var(--sar));margin-inline:auto;max-width:76rem;height:var(--hh);display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.375rem 0.5rem 0.375rem 0.875rem;border:1px solid var(--glass-rim);border-radius:1.5625rem;background:var(--glass);-webkit-backdrop-filter:blur(1.125rem) saturate(1.2);backdrop-filter:blur(1.125rem) saturate(1.2);box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 1px var(--glass-line),0 0.875rem 2.375rem #0006}
+.brand{display:inline-flex;align-items:center;gap:0.625rem;color:var(--ink);text-decoration:none;white-space:nowrap;font:700 1.25rem var(--headline);letter-spacing:-.06em;min-width:0}
+.brand img{width:2.25rem;height:2.25rem;border-radius:0.5625rem;flex:none}
+.brand-sub{font:800 .71rem var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);padding-left:0.625rem;border-left:1px solid var(--line)}
+.topright{display:flex;align-items:center;gap:0.5rem;flex:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:0.375rem;min-height:2.625rem;padding:0.5rem 0.875rem;border:1px solid var(--glass-rim);border-radius:62.4375rem;background:var(--ctl);color:var(--ink);font:800 .8rem/1.2 var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .16s,border-color .16s,color .16s}
+.pill[aria-pressed=true]{border-color:var(--lime);color:var(--lime);background:#d8f47818}
+.pill.muted .ic{text-decoration:line-through}
+.progress{position:fixed;z-index:21;top:calc(var(--sat) + var(--gap) + var(--hh) + 0.375rem);left:max(0.75rem,var(--sal));right:max(0.75rem,var(--sar));margin-inline:auto;max-width:76rem;display:flex;gap:0.25rem;padding:0 0.875rem}
+.seg{height:var(--seg);flex:1;cursor:pointer;display:flex;align-items:center;border:0;background:none;padding:0}
+.seg b{display:block;width:100%;height:3px;background:#ffffff26;border-radius:0.625rem;overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--lime)}
+
+.nav{position:fixed;z-index:22;bottom:calc(var(--sab) + 1rem);left:0;right:0;display:flex;justify-content:center;gap:0.625rem;pointer-events:none}
+.nav button{pointer-events:auto;min-height:2.75rem;padding:0 1.375rem;border:1px solid var(--glass-rim);border-radius:62.4375rem;background:var(--glass);-webkit-backdrop-filter:blur(1rem);backdrop-filter:blur(1rem);color:var(--ink);cursor:pointer;font:800 .85rem var(--sans);transition:background-color .16s,opacity .16s}
+.nav .next{background:var(--lime);border-color:var(--lime);color:var(--strong-ink)}
+.nav button:disabled{opacity:.3;cursor:default}
+.counter{position:fixed;z-index:20;right:max(var(--gx),var(--sar));bottom:calc(var(--sab) + 1.75rem);font:800 .72rem var(--sans);color:var(--muted);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+
+.dock{position:fixed;z-index:23;left:max(var(--gx),var(--sal));bottom:calc(var(--sab) + 1rem);width:19.5rem;display:grid;grid-template-columns:3rem 1fr auto;gap:0.75rem;align-items:center;padding:0.5rem 0.625rem 0.5rem 0.5rem;background:var(--glass);border:1px solid var(--glass-rim);-webkit-backdrop-filter:blur(1.125rem);backdrop-filter:blur(1.125rem);border-radius:1rem;box-shadow:inset 0 1px 0 var(--glass-hi),0 0.875rem 2.375rem #0006;transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.dock.show{transform:none;opacity:1;pointer-events:auto}
+.dock img{width:3rem;height:3rem;object-fit:cover;border-radius:0.5625rem;background:#1a1620}
+.dock.playing img{animation:pulse 2.4s ease-in-out infinite}
+.dmeta{min-width:0}
+.dmeta b{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmeta span{font:700 .66rem var(--sans);color:var(--muted);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
+.ctl{display:flex;align-items:center;gap:2px}
+.ctl button{background:none;border:0;cursor:pointer;width:2.125rem;height:2.125rem;display:grid;place-items:center;border-radius:50%}
+.ctl button:hover{background:#ffffff1c}
+.ctl svg{width:1rem;height:1rem;fill:currentColor}
+.ctl .pp{background:var(--lime);color:var(--strong-ink)}
+.ctl .pp:hover{background:#e6f69b}
+.eq{display:none;align-items:flex-end;gap:2px;height:0.75rem;margin-top:0.25rem}
+.dock.playing .eq{display:flex}
+.eq i{width:3px;background:var(--lime);height:3px;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+.toast{position:fixed;z-index:40;top:calc(var(--top) + 0.5rem);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--strong-ink);padding:0.625rem 1rem;border-radius:62.4375rem;font:800 .75rem var(--sans);opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* ---------- slides ---------- */
+.stage{position:fixed;inset:0;z-index:2}
+.slide{position:absolute;top:var(--top);bottom:var(--bot);left:0;right:0;display:flex;flex-direction:column;padding:0.375rem max(var(--gx),var(--sar)) 0.375rem max(var(--gx),var(--sal));opacity:0;visibility:hidden;transform:translateX(6%) scale(.985);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.75,.2,1),visibility .55s;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.slide::-webkit-scrollbar{display:none}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-6%) scale(.985)}
+.inner{position:relative;z-index:2;width:100%;max-width:calc(70rem / var(--fit,1));margin:auto;zoom:var(--fit,1)}
+.slide.active .inner>*{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*90ms)}
+.inner>:nth-child(2){--d:1}.inner>:nth-child(3){--d:2}.inner>:nth-child(4){--d:3}.inner>:nth-child(5){--d:4}.inner>:nth-child(6){--d:5}.inner>:nth-child(7){--d:6}
+
+.index{display:flex;align-items:center;gap:0.5rem;font:800 .71rem/1.45 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 clamp(0.625rem,2.6vh,1.75rem)}
+.index::before{content:"";width:0.5rem;height:0.5rem;border-radius:50%;background:var(--acc);flex:none}
+.lbl{font:800 .71rem/1.45 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.tiny{font:700 .66rem/1.7 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:clamp(0.5rem,2vh,1rem) 0 0;max-width:60rem}
+.big{font:700 clamp(2.3rem,min(11.5vw,19vh),9rem)/.92 var(--headline);letter-spacing:-.07em;margin:0}
+.big em{font-style:normal;color:var(--acc)}
+.big.s{font-size:clamp(2rem,min(7.4vw,13vh),5.6rem)}
+.sub{font:500 clamp(.95rem,min(1.5vw,2.6vh),1.3rem)/1.6 var(--sans);color:var(--muted);max-width:36rem;margin:clamp(0.5rem,2.2vh,1.375rem) 0 0}
+.center{text-align:center}.center .sub{margin-inline:auto}.center .index{justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.9375rem;padding:0.625rem 1.5rem;border:1px solid var(--lime);border-radius:62.4375rem;background:var(--lime);color:var(--strong-ink);font:800 .9rem/1.2 var(--sans);cursor:pointer;margin-top:clamp(0.875rem,3.2vh,1.875rem);text-decoration:none;transition:background-color .16s,transform .2s}
+.btn.ghost{background:var(--ctl);color:var(--ink);border-color:var(--glass-rim);margin-left:0.625rem}
+.bgfx{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:0}
+.orb{position:absolute;border-radius:50%;pointer-events:none;animation:drift 12s ease-in-out infinite}
+.orb.one{width:32vw;height:32vw;right:-8vw;top:8%;background:radial-gradient(circle,#c2c5ff33,transparent 68%)}
+.orb.two{width:24vw;height:24vw;left:-9vw;bottom:-8%;background:radial-gradient(circle,#d8f47826,transparent 70%);animation-delay:-5s}
+
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:clamp(1rem,4vw,3rem)}
+.hero .big{font-size:clamp(2.9rem,min(9.2vw,21vh),11rem)}
+.note{font:700 .72rem/1.7 var(--sans);color:var(--muted);letter-spacing:.06em;margin-top:clamp(0.625rem,2vh,1.125rem)}
+.note b{color:var(--ink);font-weight:800}
+.fine{font:600 .7rem/1.5 var(--sans);color:var(--muted);margin-top:0.625rem;max-width:30rem}
+.hero-art{overflow:clip;display:grid;place-items:center;position:relative;transform:translate(calc(var(--px,0)*0.875rem),calc(var(--py,0)*0.875rem));transition:transform .3s}
+.hero-art::before{content:"";position:absolute;width:100%;aspect-ratio:1;border:1px solid #ffffff26;border-radius:50%;animation:spin 30s linear infinite;background:radial-gradient(circle at 18% 14%,var(--lime) 0 0.3125rem,transparent 0.375rem),radial-gradient(circle at 82% 90%,var(--peri) 0 0.3125rem,transparent 0.375rem)}
+.hero-logo{position:relative;width:clamp(9rem,min(24vw,46vh),24rem);aspect-ratio:1;object-fit:cover;border-radius:clamp(0.875rem,2.4vw,1.75rem);box-shadow:0 0 0 1px var(--glass-rim),0 1.875rem 5rem #000a;transform:rotate(3deg);animation:float 6s ease-in-out infinite}
+
+.number{font:700 clamp(4.5rem,min(25vw,44vh),19rem)/.8 var(--headline);letter-spacing:-.09em;color:var(--acc);text-shadow:0 0 4.375rem color-mix(in srgb,var(--acc) 28%,transparent);font-variant-numeric:tabular-nums}
+.cap{font:700 clamp(1.1rem,min(3vw,4.4vh),2.2rem)/1.15 var(--headline);letter-spacing:-.04em;margin-top:clamp(0.75rem,3vh,1.75rem)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,2.5rem);align-items:center}
+.stack{display:grid;gap:0.625rem}
+.card{padding:0.875rem 1.25rem;border:1px solid var(--line);border-radius:0.875rem;background:#ffffff08;position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+.card::after{content:'';position:absolute;inset:0 auto 0 0;width:0.25rem;background:var(--c)}
+.card .n{font:700 clamp(1.8rem,min(4vw,7vh),3.6rem)/1 var(--headline);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.card b{display:block;font-size:1rem;margin:2px 0}
+.card small,.tile small{font:800 .62rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.deco{position:absolute;right:-5vw;bottom:-8vh;width:min(44vw,56vh);aspect-ratio:1;opacity:.28;pointer-events:none;display:grid;place-items:center;z-index:0}
+.ring{position:absolute;inset:0;border:1px solid #ffffff40;border-radius:50%;animation:spin 30s linear infinite;background:radial-gradient(circle at 17% 12%,var(--peri) 0 0.4375rem,transparent 0.5rem),radial-gradient(circle at 84% 92%,var(--lime) 0 0.4375rem,transparent 0.5rem)}
+.disc{width:72%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#16131c 0 0.25rem,#2c223c 0.3125rem 0.375rem);display:grid;place-items:center;animation:spin 18s linear infinite}
+.disc img{width:28%;height:28%;object-fit:cover;border-radius:50%}
+
+.ranking{display:grid;gap:clamp(0.375rem,1.4vh,0.6875rem);margin-top:clamp(0.625rem,2.5vh,1.5rem)}
+.rank{display:grid;grid-template-columns:2.375rem 1fr auto;align-items:center;gap:0.875rem;padding:clamp(0.5rem,1.5vh,0.875rem) 1.125rem;background:#ffffff09;border:1px solid var(--line);border-radius:0.875rem}
+.rankno{font:800 .75rem var(--sans);color:var(--lime);letter-spacing:.08em}
+.rankname{font:700 clamp(1rem,min(2.4vw,3.8vh),1.6rem)/1.15 var(--headline);letter-spacing:-.03em}
+.rankbar{height:0.25rem;background:#ffffff20;margin-top:0.4375rem;border-radius:0.25rem}
+.rankbar i{height:100%;display:block;width:var(--w);background:linear-gradient(90deg,var(--peri),var(--lime));border-radius:0.25rem;transform-origin:left}
+.rankcount{font:800 clamp(.8rem,min(1.3vw,2.4vh),1.1rem) var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.slide.active .rank{animation:rise .6s both;animation-delay:calc(var(--i)*90ms)}
+.slide.active .rankbar i{animation:growX 1.2s .3s both}
+
+.peakgrid{display:grid;grid-template-columns:1.25fr .75fr;gap:0.75rem;margin-top:clamp(0.625rem,2.4vh,1.25rem)}
+.peakbox{background:var(--lime);color:var(--strong-ink);border-radius:1.125rem;padding:clamp(0.875rem,2.4vw,1.625rem);display:flex;flex-direction:column;justify-content:space-between;gap:0.625rem}
+.peakbox .lbl{color:#3a3d27}
+.peakbox .row{display:flex;justify-content:space-between;align-items:flex-end;gap:0.75rem}
+.peakbox .month{font:700 clamp(2.2rem,min(5.2vw,9vh),4.2rem)/.88 var(--headline);letter-spacing:-.07em}
+.peakbox .count{font:700 clamp(2.6rem,min(6.5vw,11vh),5.2rem)/.8 var(--headline);letter-spacing:-.08em;margin-bottom:0.5rem;font-variant-numeric:tabular-nums}
+.side{display:grid;gap:0.75rem}
+.side div{border:1px solid var(--line);border-radius:0.875rem;padding:0.875rem 1rem;background:#ffffff08;display:flex;flex-direction:column;justify-content:space-between;gap:0.5rem}
+.side strong{font:700 clamp(1.2rem,min(3vw,5vh),2rem)/1 var(--headline);letter-spacing:-.05em}
+.side small{font:800 .62rem/1.4 var(--sans);color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.bars{display:flex;align-items:flex-end;gap:3px;height:clamp(4rem,13vh,9.375rem);margin-top:clamp(0.625rem,2.2vh,1.125rem);border-bottom:1px solid #ffffff30}
+.bars i{flex:1;height:var(--h);background:linear-gradient(#ffffff55,#ffffff16);border-radius:2px 2px 0 0;transform-origin:bottom;min-width:2px;transition:filter .2s}
+.bars i.hl{background:var(--acc);box-shadow:0 0 1.5rem var(--acc)}
+.slide.active .bars i{animation:growY .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*26ms + .3s)}
+.axis{display:flex;justify-content:space-between;font:800 .6rem var(--sans);color:var(--muted);letter-spacing:.1em;margin-top:0.5rem}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;margin-top:clamp(0.625rem,2.4vh,1.375rem)}
+.tile{padding:clamp(0.75rem,2vh,1.125rem) 1.125rem;border:1px solid var(--line);border-radius:0.875rem;background:#ffffff08;display:flex;flex-direction:column;gap:0.5rem;min-height:clamp(5.25rem,15vh,7.5rem);justify-content:space-between;transition:transform .25s,background .25s}
+.tile strong{font:700 clamp(1.8rem,min(4.2vw,7.4vh),3.3rem)/.95 var(--headline);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.tile span{font-size:.82rem;color:var(--muted);line-height:1.5}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;margin-top:clamp(0.75rem,3vh,1.875rem)}
+.year-card{padding:clamp(0.875rem,3vh,1.5rem) 1.125rem;border-top:0.25rem solid var(--c);border-radius:0.25rem 0.25rem 0.875rem 0.875rem;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,transparent),transparent);min-height:clamp(7.5rem,24vh,12.5rem)}
+.year-card small{font:800 .66rem/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.year-card b{display:block;font:700 clamp(1.7rem,min(6vw,10vh),4.4rem)/1 var(--headline);letter-spacing:-.07em;margin:clamp(0.875rem,3vh,1.625rem) 0 0.375rem;font-variant-numeric:tabular-nums}
+
+.list{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:clamp(0.625rem,2.4vh,1.375rem)}
+.tr{display:grid;grid-template-columns:2.875rem 1fr auto;gap:0.75rem;align-items:center;padding:0.5rem 0.625rem 0.5rem 0.5rem;border:1px solid var(--line);border-radius:0.875rem;background:#ffffff08;cursor:pointer;transition:background-color .2s,border-color .2s;min-width:0}
+.tr img{width:2.875rem;height:2.875rem;object-fit:cover;border-radius:0.5625rem;background:#1a1620}
+.tr b{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr small{display:block;font:700 .66rem var(--sans);color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.trb{all:unset;display:block;min-width:0;cursor:pointer;border-radius:0.5rem}.trb:disabled{cursor:default}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.tr a{font:800 .8rem var(--sans);text-decoration:none;color:var(--muted);padding:0.5rem 0.625rem;border-radius:62.4375rem}
+.tr.off{opacity:.35;pointer-events:none}
+.tr.now{border-color:var(--lime);background:#d8f47812}
+.tr.now b{color:var(--lime)}
+/* 16 dots can't each get a 24px tap target on a phone; there they only show progress, and Back/Next and swipes move between slides */
+@media (max-width:600px){.progress .seg{pointer-events:none}}
+.final-logo{width:5rem;height:5rem;object-fit:cover;border-radius:1.25rem;margin-bottom:clamp(0.625rem,2.4vh,1.5rem);box-shadow:0 0 0 1px var(--glass-rim)}
+
+@keyframes rise{from{opacity:0;transform:translateY(1.75rem)}to{opacity:1;transform:none}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-0.75rem) rotate(-2deg)}}
+@keyframes drift{50%{transform:translate(2.1875rem,-1.5625rem) scale(1.1)}}
+@keyframes eq{50%{height:0.75rem}}
+@keyframes pulse{50%{box-shadow:0 0 0 0.375rem #d8f47822}}
+
+/* ---------- device adaptation ---------- */
+@media (hover:hover){.card:hover{transform:translateX(0.375rem);border-color:#ffffff55}.tile:hover{transform:translateY(-0.3125rem);background:#ffffff12}.tr:hover{background:#ffffff14}.pill:hover{background:var(--ctl-hover)}.btn:hover{background:#e6f69b;transform:translateY(-2px)}.btn.ghost:hover{background:var(--ctl-hover)}.nav button:hover:not(:disabled){background:#2a2f37}.nav .next:hover:not(:disabled){background:#e6f69b}.bars i:hover{filter:brightness(1.6)}}
+@media (pointer:coarse){.seg{height:1.875rem}.pill{min-height:2.75rem}.ctl button{width:2.75rem;height:2.75rem}.tr{min-height:3.5rem}.tr a{padding:0.75rem}}
+@media (any-pointer:none),(hover:none) and (pointer:none){:focus-visible{outline-width:0.25rem}}
+
+/* narrow or portrait or near-square screens (phones, folded phones, tablets held upright, open foldables) */
+@media (max-width:600px),(max-aspect-ratio:1/1) and (max-width:1100px){
+:root{--bot:calc(var(--sab) + 9.375rem)}
+.home-link,.counter,.brand-sub{display:none}
+.hero-grid,.two-col,.peakgrid{grid-template-columns:1fr}
+.hero-grid{gap:clamp(0.5rem,2vh,1.125rem)}
+.hero-art{grid-row:1;justify-content:start;place-items:start}
+.hero-art::before{display:none}
+.hero-logo{width:clamp(5.5rem,min(30vw,17vh),11rem)}
+.hero .big{font-size:clamp(2.8rem,min(17vw,13vh),9rem)}
+.btn{width:100%}.btn.ghost{margin:0.625rem 0 0}
+.dock{left:0.75rem;right:0.75rem;width:auto;bottom:calc(var(--sab) + 4.5rem)}
+.deco{display:none}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.side{grid-template-columns:1fr 1fr}
+.peakbox .month{font-size:clamp(2.2rem,min(11vw,8vh),4rem)}.peakbox .count{font-size:clamp(2.6rem,min(13vw,9vh),4.6rem)}
+.list{grid-template-columns:1fr}
+.number{font-size:clamp(4.2rem,min(30vw,34vh),12rem)}
+}
+@media (min-width:601px) and (max-aspect-ratio:1/1) and (max-width:1100px){.list{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:420px){.timeline{gap:0.5rem}.year-card{padding-inline:0.625rem}.year-card small{letter-spacing:.07em;font-size:.6rem;overflow-wrap:anywhere}}
+@media (max-width:380px){.pill{padding:0.5rem 0.6875rem}.tiles{grid-template-columns:1fr}.st{display:none}.brand{font-size:1.125rem}}
+@media (max-width:300px){.brand span{display:none}.big{font-size:2.1rem}}
+
+/* short screens: landscape phones, split-screen windows, flip-phone cover screens, smart displays */
+@media (max-height:560px){
+:root{--gap:0.375rem;--hh:2.875rem;--seg:0.875rem;--bot:calc(var(--sab) + 4rem);--top:calc(var(--sat) + var(--gap) + var(--hh) + var(--seg) + 0.625rem)}
+.brand-sub,.dock{display:none}
+.brand{font-size:1.125rem}.brand img{width:1.875rem;height:1.875rem}
+.pill{min-height:2.125rem;padding:0.3125rem 0.6875rem}
+.nav{bottom:calc(var(--sab) + 0.625rem)}.nav button{min-height:2.5rem;padding:0 1.125rem}
+.counter{bottom:calc(var(--sab) + 1.25rem)}
+.btn{min-height:2.625rem;margin-top:0.625rem}
+.index{margin-bottom:0.375rem}
+}
+@media (max-height:560px) and (max-width:600px){:root{--bot:calc(var(--sab) + 3.75rem)}}
+@media (max-height:420px){.sub,.fine{display:none}.index{display:none}}
+
+/* two-screen devices (Surface Duo): keep everything on the left screen, clear of the hinge */
+@media (horizontal-viewport-segments:2){
+.stage,.top,.progress,.nav{right:auto;width:env(viewport-segment-width 0 0,50vw)}
+.slide{right:auto;width:env(viewport-segment-width 0 0,50vw)}
+.nav{left:0}
+.dock{left:env(viewport-segment-left 1 0,50vw)}
+.counter{right:calc(100vw - env(viewport-segment-right 0 0,50vw) + 1rem)}
+}
+@media (prefers-reduced-transparency:reduce){.top,.nav button,.dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---------- added slides: heatmap, awards, timeline ---------- */
+.heat{display:grid;grid-template-columns:auto repeat(24,minmax(0,1fr));gap:3px;align-items:center;margin-top:clamp(0.625rem,2.4vh,1.375rem)}
+.heat .d{font:800 .6rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-right:0.5rem}
+.heat i{display:block;height:clamp(0.6875rem,min(3.1vh,2vw),1.625rem);border-radius:3px;background:var(--acc);opacity:calc(.08 + var(--v)*.92)}
+.heat i.pk{outline:2px solid #fff;outline-offset:1px;opacity:1;box-shadow:0 0 1.375rem var(--acc)}
+.slide.active .heat i{animation:pop .5s both;animation-delay:calc(var(--k)*16ms + .25s)}
+.heat .hh{font:800 .56rem var(--sans);letter-spacing:.06em;color:var(--muted);white-space:nowrap;margin-top:3px}
+.heat .hh.last{justify-self:end}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+.awards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.625rem;margin-top:clamp(0.625rem,2.4vh,1.375rem)}
+.award{display:flex;flex-direction:column;gap:2px;min-width:0;padding:clamp(0.625rem,1.8vh,1rem) 0.875rem;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:0.25rem 0.25rem 0.875rem 0.875rem;background:#ffffff08}
+.award small{font:800 .6rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.award b{font:700 clamp(1.05rem,min(2vw,3.6vh),1.7rem)/1.05 var(--headline);letter-spacing:-.05em;margin-top:2px}
+.award strong{font:700 clamp(1.5rem,min(3.4vw,6vh),2.8rem)/1 var(--headline);letter-spacing:-.06em;color:var(--c);margin-top:0.375rem;font-variant-numeric:tabular-nums}
+.award span{font-size:.74rem;line-height:1.4;color:var(--muted);margin-top:0.25rem}
+.tl{list-style:none;margin:0;padding:0 0 0 1.375rem;border-left:2px solid #ffffff2a;display:grid;gap:clamp(0.5rem,1.9vh,1.0625rem)}
+.tl li{position:relative;min-width:0}
+.tl li::before{content:"";position:absolute;left:-1.8125rem;top:.3em;width:0.625rem;height:0.625rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0.25rem #ffffff12}
+.tl time{display:block;font:800 .64rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.tl p{margin:2px 0 0;font-size:.92rem;line-height:1.42}
+@media (max-width:760px){.awards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:380px){.awards{gap:0.5rem}.award{padding-inline:0.625rem}.heat .d{padding-right:0.3125rem;letter-spacing:.04em}}
+
+@media (max-height:420px){.award span,.tiny,.tile span{display:none}.award{padding:0.4375rem 0.625rem}.award strong{margin-top:2px}.awards{gap:0.375rem;margin-top:0.375rem}.tile{min-height:0;padding:0.5rem 0.75rem}.tl{gap:0.375rem}.tl p{font-size:.82rem}.rank{padding:0.3125rem 0.75rem}.rankbar{margin-top:0.25rem}.heat{margin-top:0.375rem}}
+
+
+/* ---------- v3: five communities, genre tags, crossfade ---------- */
+.stack.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack.five .wide{grid-column:1/-1}
+.stack.five .card{padding:0.75rem 1rem}
+.stack.five .card .n{font-size:clamp(1.5rem,min(3.2vw,5.6vh),2.9rem)}
+.stack.five .wide .n{font-size:clamp(1.8rem,min(4vw,7vh),3.6rem)}
+.list{max-height:min(46vh,24rem);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+@media (min-width:1101px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tr small i{font-style:normal;color:var(--acc);margin-right:0.25rem}
+.tr.next{border-color:#ffffff40}
+.tr.next b::after{content:" · up next";font:800 .58rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dock .xf{position:absolute;left:0.75rem;right:0.75rem;bottom:0;height:2px;border-radius:2px;overflow:hidden;background:#ffffff14}
+.dock .xf i{display:block;height:100%;width:0;background:var(--lime);transition:width .25s linear}
+/* the img height attribute was overriding aspect-ratio, so the phone logo got squeezed and cropped */
+.hero-logo{height:auto}
+.hero-art{overflow:visible}
+</style></head><body>
+<div class="glow"></div>
+<header class="top"><a class="brand" href="../"><img data-src="mark" alt="" width="36" height="36"><span>FN Squad</span><span class="brand-sub">Wrapped</span></a>
+<div class="topright"><a class="pill home-link" href="../">Main site ↗</a><button class="pill" id="autoBtn" type="button" aria-pressed="false" title="Auto-advance (P)"><span class="tx">Auto</span><span class="st"> off</span></button><button class="pill" id="soundBtn" type="button" aria-pressed="true" title="Mute or unmute (M)"><span class="ic" aria-hidden="true">♫</span><span class="tx">Sound</span><span class="st"> on</span></button></div></header>
+<nav class="progress" id="progress" aria-label="Slides"></nav>
+<main class="stage" id="stage">
+
+<section class="slide hero active" data-acc="#d8f478" aria-label="Intro"><div class="orb one"></div><div class="orb two"></div><div class="inner hero-grid"><div><div class="index">FN Squad presents · 2025–2026</div><h1 class="big">FN<br><em>WRAPPED.</em></h1><p class="sub">A year of messages, madness, Minecraft, and the people who made it ours.</p><div class="note" id="songNote"></div><button class="btn" id="start" type="button">Start with sound ↗</button><p class="fine" id="startNote">Starting with sound on plays 30-second song previews fetched from Apple (iTunes Search) at that moment, so Apple sees the request. Nothing is loaded before then. Switch Sound off first to look through it without music.</p></div><div class="hero-art"><img class="hero-logo" data-src="icon" alt="Official FN Squad logo" width="340" height="340"></div></div></section>
+
+<section class="slide" data-acc="#d8f478" aria-label="The big picture"><div class="orb one"></div><div class="inner center"><div class="index">01 / The big picture</div><div class="number" data-count="11743">11,743</div><div class="cap">messages. one very loud community.</div><p class="sub">Across five exported FN WhatsApp chats. Every chat has a story; together, they make the FN universe.</p><div class="lbl" style="margin-top:1.4rem">Member-authored messages · Mar 2024 → 7 Dec 2026</div></div></section>
+
+<section class="slide" data-acc="#c2c5ff" aria-label="The communities"><div class="deco" aria-hidden="true"><div class="ring"></div><div class="disc"><img data-src="icon" alt="" width="128" height="128"></div></div><div class="inner two-col"><div><div class="index">02 / Five spaces · one universe</div><h2 class="big">THE<br><em>GROUP CHAT</em><br>LORE.</h2><p class="sub">Different corners of FN. Different kinds of chaos. One community.</p></div>
+<div class="stack five">
+<article class="card wide" style="--c:#d8f478"><small>The main hangout</small><div class="n" data-count="9174">9,174</div><b>FreakyHomie</b><small>The biggest conversation archive</small></article>
+<article class="card" style="--c:#c2c5ff"><small>Behind the scenes</small><div class="n" data-count="2148">2,148</div><b>FN Staff</b><small>New on 15 Oct 2026 · already #2</small></article>
+<article class="card" style="--c:#e0e7ee"><small>Block by block</small><div class="n" data-count="333">333</div><b>FN SMP — Minecraft</b><small>Server life &amp; community play</small></article>
+<article class="card" style="--c:#d8f478"><small>The announcements</small><div class="n" data-count="68">68</div><b>FN Squad</b><small>Community news &amp; updates</small></article>
+<article class="card" style="--c:#c2c5ff"><small>Retired Apr 2026</small><div class="n" data-count="20">20</div><b>FN Superhero</b><small>Short-lived, not forgotten</small></article></div></div></section>
+
+<section class="slide" data-acc="#d8f478" aria-label="Top talkers"><div class="inner"><div class="index">03 / The people who kept it going</div><h2 class="big">TOP<br><em>TALKERS.</em></h2><p class="sub">The most active named contributors across all five chats.</p><div class="ranking" id="ranking"></div><p class="tiny">Matching display names combined · Number-only contacts not assigned</p></div></section>
+
+<section class="slide" data-acc="#d8f478" data-dur="9000" aria-label="Peak month"><div class="inner"><div class="index">04 / The peak moment</div><h2 class="big s">NOVEMBER 2026<br><em>WENT OFF.</em></h2><div class="peakgrid"><div class="peakbox"><div class="lbl">The busiest month ever</div><div class="row"><div class="month">NOV<br>2026</div><div style="text-align:right"><div class="count" data-count="1477">1,477</div><div class="lbl">Messages in 30 days</div></div></div></div><div class="side"><div><strong>JUN 2024</strong><small>The old record · 1,308 messages, beaten after 29 months</small></div><div><strong>4 OCT 2026</strong><small>Busiest single day · 460 messages</small></div></div></div><div class="bars" id="monthBars" role="img" aria-label="Messages per month from March 2024 to December 2026. The two biggest months stand out: June 2024 with 1,308 messages and November 2026 with 1,477."></div><div class="axis"><span>MAR 2024</span><span>MONTH BY MONTH</span><span>DEC 2026</span></div></div></section>
+
+<section class="slide" data-acc="#c2c5ff" data-dur="9000" aria-label="When we talk"><div class="inner"><div class="index">05 / When we talk</div><h2 class="big s">10 PM IS<br><em>PRIME TIME.</em></h2><div class="bars" id="hourBars" role="img" aria-label="Messages by hour of the day. Activity builds through the evening and peaks at 10 PM with 1,670 messages. The quietest hours are 3 to 5 AM."></div><div class="axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div><div class="tiles"><div class="tile"><strong data-count="1670">1,670</strong><span>messages sent in the 10 PM hour alone</span></div><div class="tile"><strong data-count="1557">1,557</strong><span>sent between midnight and 5 AM (13% of everything)</span></div><div class="tile"><strong>Sunday</strong><span>our busiest day of the week · 2,304 messages</span></div></div></div></section>
+<section class="slide" data-acc="#c2c5ff" aria-label="The weekly rhythm"><div class="inner"><div class="index">06 / The weekly rhythm</div><h2 class="big s">SUNDAY NIGHT<br><em>IS HOME.</em></h2><div class="heat" id="heat" role="img" aria-label="Heatmap of messages by weekday and hour. The busiest hour of the week is Sunday at 10 PM with 525 messages. Most activity falls between 6 PM and midnight."></div><div class="tiles"><div class="tile"><strong data-count="525">525</strong><span>messages on Sunday between 10 and 11 PM, our busiest hour of the week</span></div><div class="tile"><strong>61%</strong><span>of everything lands between 6 PM and midnight</span></div><div class="tile"><strong>6%</strong><span>is sent between 5 AM and noon. Mornings are quiet.</span></div></div></div></section>
+<section class="slide" data-acc="#d8f478" aria-label="The big days"><div class="inner"><div class="index">07 / The big days</div><h2 class="big s">FEW DAYS.<br><em>HUGE NOISE.</em></h2><p class="sub">23 days with 100+ messages made up 44% of everything we have ever sent.</p><div class="ranking" id="daysRank"></div><div class="tiles"><div class="tile"><strong data-count="315">315</strong><span>of the 460 messages on 4 Oct 2026 landed in one hour (11 PM)</span></div><div class="tile"><strong data-count="62">62</strong><span>days of silence: our longest quiet stretch, 11 Apr to 13 Jun 2025</span></div><div class="tile"><strong data-count="3">3</strong><span>months with no messages at all: Apr 2024, May 2025, Jun 2026</span></div></div></div></section>
+<section class="slide" data-acc="#c2c5ff" aria-label="Conversations"><div class="inner"><div class="index">08 / Who starts the chat</div><h2 class="big s">THE ONES<br><em>WHO OPEN IT.</em></h2><p class="sub">Every time the main group went quiet for 4+ hours and someone broke the silence, that was a new conversation. It happened 477 times.</p><div class="ranking" id="startRank"></div><div class="tiles"><div class="tile"><strong>81%</strong><span>of replies landed within a minute</span></div><div class="tile"><strong data-count="5">5</strong><span>messages in a typical conversation (median)</span></div><div class="tile"><strong data-count="460">460</strong><span>messages in our longest one, on 4 Oct 2026</span></div></div><p class="tiny">Main FreakyHomie chat · a reply is a different person speaking within 30 minutes</p></div></section>
+<section class="slide" data-acc="#d8f478" aria-label="Vocabulary"><div class="inner"><div class="index">09 / How we talk</div><h2 class="big s">OUR<br><em>VOCABULARY.</em></h2><p class="sub">The words we use most, not counting everyday words, “bro” (it has its own receipt), or anything we can’t print here.</p><div class="ranking" id="wordRank"></div><div class="tiles"><div class="tile"><strong data-count="53313">53,313</strong><span>words typed across the chats</span></div><div class="tile"><strong data-count="516">516</strong><span>messages that were questions. Not all got answers.</span></div><div class="tile"><strong data-count="199">199</strong><span>messages written in ALL CAPS</span></div></div></div></section>
+<section class="slide" data-acc="#c2c5ff" data-dur="9000" aria-label="The awards"><div class="inner"><div class="index">10 / The awards</div><h2 class="big s">THE<br><em>AWARDS.</em></h2><div class="awards"><article class="award" style="--c:#c2c5ff"><small>Night owl</small><b>Acap</b><strong>490</strong><span>texts sent between midnight and 5 AM</span></article><article class="award" style="--c:#d8f478"><small>Loudest</small><b>Harkesh</b><strong>134</strong><span>messages written in ALL CAPS</span></article><article class="award" style="--c:#e0e7ee"><small>Question master</small><b>Acap</b><strong>210</strong><span>messages with a question mark</span></article><article class="award" style="--c:#c2c5ff"><small>Word count champ</small><b>Acap</b><strong>17,612</strong><span>words typed in total</span></article><article class="award" style="--c:#d8f478"><small>The essayist</small><b>Firas</b><strong>54</strong><span>characters per message on average</span></article><article class="award" style="--c:#e0e7ee"><small>Longest message</small><b>Firas</b><strong>5,368</strong><span>characters in one send</span></article><article class="award" style="--c:#c2c5ff"><small>The opener</small><b>Faiz</b><strong>183</strong><span>conversations started</span></article><article class="award" style="--c:#d8f478"><small>The paparazzi</small><b>Faiz</b><strong>904</strong><span>photos, stickers, videos and audio shared</span></article></div><p class="tiny">Based on the exported chats · named contributors only</p></div></section>
+
+<section class="slide" data-acc="#d8f478" data-dur="9000" aria-label="The receipts"><div class="inner"><div class="index">11 / The small stuff</div><h2 class="big s">THE<br><em>RECEIPTS.</em></h2><div class="tiles"><div class="tile"><strong data-count="2241">2,241</strong><span>files shared: 861 stickers, 775 photos, 65 videos and more</span></div><div class="tile"><strong>😭 115</strong><span>most-used emoji, then ✌️ 99, 🥀 91 and 🤣 89</span></div><div class="tile"><strong data-count="489">489</strong><span>times someone said “bro”. “lol” came in at 169</span></div><div class="tile"><strong data-count="391">391</strong><span>days with at least one message. Longest streak: 24 days, and still going</span></div><div class="tile"><strong data-count="52">52</strong><span>F1 mentions. Minecraft got 40, “server” got 37</span></div><div class="tile"><strong data-count="135">135</strong><span>messages deleted. We saw nothing.</span></div></div></div></section>
+
+<section class="slide" data-acc="#c2c5ff" aria-label="The years"><div class="inner"><div class="index">12 / The years we made</div><h2 class="big">NOT JUST<br><em>A MOMENT.</em></h2><p class="sub">The archive stretches across three calendar years. Here’s how the recorded messages stack up.</p><div class="timeline"><article class="year-card" style="--c:#c2c5ff"><small>The beginning</small><b data-count="3912">3,912</b><small>2024 messages</small></article><article class="year-card" style="--c:#e0e7ee"><small>The build-up</small><b data-count="883">883</b><small>2025 messages</small></article><article class="year-card" style="--c:#d8f478"><small>The big year*</small><b data-count="6948">6,948</b><small>2026 messages</small></article></div><p class="tiny">*2026 data ends 7 December. Exports begin at different dates, so yearly figures are not full-year comparisons.</p></div></section>
+<section class="slide" data-acc="#d8f478" data-dur="10000" aria-label="How we got here"><div class="inner two-col"><div><div class="index">13 / How we got here</div><h2 class="big s">HOW WE<br><em>GOT HERE.</em></h2><p class="sub">The moments the numbers remember.</p></div><ol class="tl"><li><time>21 Mar 2024</time><p>The first message in the archive. FreakyHomie begins.</p></li><li><time>Jun 2024</time><p>The first peak: 1,308 messages in a month, 283 on 8 Jun alone.</p></li><li><time>18 Dec 2024</time><p>The FN SMP chat takes off: 110 messages in one day.</p></li><li><time>31 Aug 2025</time><p>After months of near silence, a 457-message day.</p></li><li><time>Apr 2026</time><p>The relaunch: 1,228 messages, 396 on 2 Apr, and the groups get their current names.</p></li><li><time>18 May 2026</time><p>The community becomes FN Squad.</p></li><li><time>4 Oct 2026</time><p>Our record: 460 messages in one day.</p></li><li><time>15 Oct 2026</time><p>FN Staff opens and sends 362 messages on day one.</p></li><li><time>Nov 2026</time><p>Our biggest month ever: 1,477 messages.</p></li><li><time>7 Dec 2026</time><p>Where this archive ends, on a 24-day streak.</p></li></ol></div></section>
+
+<section class="slide" data-acc="#d8f478" data-dur="12000" aria-label="The soundtrack"><div class="inner"><div class="index">14 / The soundtrack</div><h2 class="big">EVERY<br><em>GENRE.</em></h2><p class="sub" id="mixNote">Songs named or shared in our groups, plus a few FN picks. Each one fades into the next. Tap a song to jump to it, or ↗ to open it in Spotify.</p><div class="list" id="list"></div><p class="tiny">30-second previews via Apple iTunes Search, requested only after you start with Sound on. Songs are found live; any that can’t load are skipped. The list loops.</p></div></section>
+
+<section class="slide" data-acc="#c2c5ff" aria-label="Finale"><div class="orb one"></div><div class="inner center"><img class="final-logo" data-src="icon" alt="FN Squad logo" width="80" height="80"><div class="index">That was our year.</div><h2 class="big">SAME<br><em>ENERGY.</em><br>NEW CHAPTER.</h2><p class="sub">To everyone who made the FN Universe what it is — this one’s yours.</p><div><button class="btn" id="share" type="button">Share FN Wrapped ↗</button><button class="btn ghost" id="replay" type="button">↻ Replay</button></div><p class="lbl" style="margin-top:1.2rem"><a href="../">Visit the official FN Squad website ↗</a> · <a href="../privacy/#wrapped-stats">Stats and privacy</a></p></div></section>
+</main>
+<noscript><p style="position:fixed;inset:auto 16px 16px;z-index:50;margin:0;padding:12px 16px;border-radius:14px;background:#1d1e1a;color:#f1f3e8;font:600 14px system-ui">FN Wrapped needs JavaScript to run.</p></noscript>
+
+<div class="dock" id="dock" role="region" aria-label="Now playing"><div class="xf" aria-hidden="true"><i id="dBar"></i></div><img id="dCover" data-src="mark" alt="" width="48" height="48"><div class="dmeta"><b id="dT">FN Wrapped</b><span id="dA">Press Start to play music</span><div class="eq"><i></i><i></i><i></i><i></i></div></div><div class="ctl"><button id="dPrev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg></button><button class="pp" id="dPlay" type="button" aria-label="Play or pause"></button><button id="dNext" type="button" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/></svg></button></div></div>
+<div class="nav"><button id="prev" type="button" disabled>← Back</button><button class="next" id="next" type="button">Next →</button></div><div class="counter" id="counter" aria-hidden="true"></div><div class="toast" id="toast" role="status">Link copied</div><p class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></p>
+<audio id="musicA" preload="none" playsinline></audio><audio id="musicB" preload="none" playsinline></audio>
+<script>
+(()=>{
+'use strict';
+const MARK='../assets/fn-mark-128.webp',ICON='../assets/fn-icon-512.png',SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+const $=id=>document.getElementById(id),slides=[...document.querySelectorAll('.slide')],N=slides.length,root=document.documentElement;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* TVs and set-top browsers: no mouse, no touch, only a remote. We put keyboard focus on the main button there. */
+const tv=matchMedia('(any-pointer:none)').matches||(!matchMedia('(any-hover:hover)').matches&&!matchMedia('(any-pointer:coarse)').matches);
+document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src==='icon'?ICON:MARK});
+let cur=0,started=false,auto=false,hold=false,el=0,wheelLock=0,announced=-1;
+
+/* ---------- data-driven bits ---------- */
+$('ranking').innerHTML=[['Acap',3082],['Harkesh',2959],['Faiz',2513],['Firas',1899],['Ajim',507]].map((r,i)=>`<div class="rank" style="--i:${i+1}"><span class="rankno">0${i+1}</span><div><div class="rankname">${r[0]}</div><div class="rankbar"><i style="--w:${(r[1]/3082*100).toFixed(1)}%"></i></div></div><span class="rankcount">${r[1].toLocaleString('en-US')}</span></div>`).join('');
+const rankRows=(id,data)=>{const m=Math.max(...data.map(r=>r[1]));$(id).innerHTML=data.map((r,i)=>`<div class="rank" style="--i:${i+1}"><span class="rankno">0${i+1}</span><div><div class="rankname">${r[0]}</div><div class="rankbar"><i style="--w:${(r[1]/m*100).toFixed(1)}%"></i></div></div><span class="rankcount">${r[1].toLocaleString('en-US')}</span></div>`).join('')};
+rankRows('daysRank',[['4 Oct 2026',460],['31 Aug 2025',457],['2 Apr 2026',396],['15 Oct 2026',362],['2 Dec 2026',346]]);
+rankRows('startRank',[['Faiz',183],['Firas',95],['Harkesh',89],['Acap',46],['Ajim',22]]);
+rankRows('wordRank',[['nah',237],['man',173],['ahh',95],['aight',77],['dawg',68],['esok (tomorrow)',65]]);
+(function(){const H=[[187,26,2,2,0,0,15,4,2,11,11,13,10,2,62,109,44,56,71,53,271,171,296,146],[80,35,3,2,0,1,43,0,0,0,106,73,42,14,120,32,43,54,36,146,184,238,158,69],[14,36,5,0,4,0,8,6,7,21,3,20,163,15,84,25,16,54,234,205,185,89,73,93],[177,201,4,1,0,1,15,22,2,4,26,5,13,9,31,51,83,35,154,111,288,121,136,337],[150,194,57,3,4,1,3,85,1,14,12,20,139,30,77,182,116,21,24,116,147,41,88,89],[133,137,1,1,0,2,10,3,2,6,20,24,24,23,13,42,70,145,41,21,42,94,394,347],[50,33,15,0,0,7,1,0,3,6,6,53,66,25,7,96,67,48,116,235,115,421,525,409]],D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],mx=525,hl={0:'12A',6:'6A',12:'12P',18:'6P',23:'11P'};
+ const h=$('heat');if(!h)return;let s='';H.forEach((r,d)=>{s+=`<span class="d">${D[d]}</span>`+r.map((v,k)=>`<i class="${v===mx?'pk':''}" style="--v:${Math.sqrt(v/mx).toFixed(3)};--k:${d+k}" title="${D[d]} ${(k%12||12)+(k<12?' AM':' PM')}: ${v}"></i>`).join('')});
+ s+='<span></span>'+Array.from({length:24},(_,k)=>`<span class="hh${k===23?' last':''}">${hl[k]||''}</span>`).join('');h.innerHTML=s})();
+const bars=(id,arr,hl,lab)=>{const m=Math.max(...arr);$(id).innerHTML=arr.map((v,k)=>`<i class="${hl.includes(k)?'hl':''}" style="--h:${Math.max(v/m*100,1.5)}%;--k:${k}" title="${lab(k)}: ${v.toLocaleString('en-US')}"></i>`).join('')};
+bars('monthBars',[46,0,553,1308,357,283,253,391,240,481,79,9,3,27,0,38,11,471,35,34,135,41,152,399,142,1228,219,0,202,427,279,1430,1477,993],[3,32],k=>new Date(2024,2+k,1).toLocaleString('en',{month:'short',year:'numeric'}));
+bars('hourBars',[791,662,87,9,8,12,95,120,17,62,184,208,457,118,394,537,439,413,676,887,1232,1175,1670,1490],[22],h=>(h%12||12)+(h<12?' AM':' PM'));
+
+/* ---------- fit every slide to the screen ----------
+   Each slide is measured against the room it actually has (screen size, notch, header, buttons).
+   If it doesn't fit, its content is scaled down just enough. Runs again whenever the screen changes
+   (rotate, fold/unfold, resize, split-screen). Slides that still can't fit simply scroll. */
+const canZoom=window.CSS&&CSS.supports&&CSS.supports('zoom','.5');
+function fitSlide(s){
+ const inn=s.querySelector('.inner');if(!inn||!canZoom)return;
+ const cs=getComputedStyle(s),availH=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),
+  sc=(s.getBoundingClientRect().height/s.offsetHeight)||1;
+ const fits=k=>{s.style.setProperty('--fit',k);const h=inn.getBoundingClientRect().height/sc;return h<=availH+1&&inn.scrollWidth<=inn.clientWidth+2};
+ if(fits(1))return;
+ let lo=.36,hi=1;
+ if(!fits(lo)){s.style.setProperty('--fit',lo);return}
+ for(let i=0;i<9;i++){const m=(lo+hi)/2;fits(m)?lo=m:hi=m}
+ let f=Math.floor(lo*1000)/1000;
+ for(let j=0;j<40&&f>.36&&!fits(f);j++)f=Math.max(.36,f-.005); /* text wraps in steps, so re-verify the rounded value */
+ s.style.setProperty('--fit',f);
+}
+slides.forEach(s=>{const fx=[...s.children].filter(e=>e.classList.contains('orb')||e.classList.contains('deco'));if(!fx.length)return;const w=document.createElement('div');w.className='bgfx';w.setAttribute('aria-hidden','true');s.insertBefore(w,fx[0]);fx.forEach(e=>w.appendChild(e))});
+/* Fit the slide on screen now and its neighbours when the browser is idle; the rest wait until they are reached. */
+let fitGen=0;const fitted=new Map();
+function fitOne(i){const s=slides[i];if(!s||fitted.get(s)===fitGen)return;fitted.set(s,fitGen);s.style.removeProperty('--fit');fitSlide(s)}
+const idle=window.requestIdleCallback||(f=>setTimeout(f,200));
+function fitSoon(i){fitOne(i);idle(()=>{fitOne(i+1);fitOne(i-1)})}
+const fitAll=()=>{fitGen++;fitSoon(cur)};
+let fitT=0;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(fitAll,90)};
+addEventListener('resize',refit);addEventListener('orientationchange',refit);
+if(window.visualViewport)visualViewport.addEventListener('resize',refit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+
+/* ---------- story engine ---------- */
+const progress=$('progress');progress.innerHTML=slides.map((s,i)=>`<button class="seg" type="button" aria-label="Go to slide ${i+1} of ${N}"><b><i></i></b></button>`).join('');
+const segs=[...progress.children];
+const smallDots=matchMedia('(max-width:600px)'),syncDots=()=>{progress.inert=smallDots.matches;progress.toggleAttribute('aria-hidden',smallDots.matches)};syncDots();smallDots.addEventListener&&smallDots.addEventListener('change',syncDots);segs.forEach((s,i)=>s.onclick=()=>{if(i>0&&!started)begin(i);else go(i)});
+const canAuto=()=>auto&&started&&cur>0&&cur<N-1;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function countUp(s){s.querySelectorAll('[data-count]').forEach(e=>{const to=+e.dataset.count;if(reduce){e.textContent=fmt(to);return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1500);e.textContent=fmt(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}
+function render(){slides.forEach((s,i)=>{s.classList.toggle('active',i===cur);s.classList.toggle('past',i<cur)});
+ segs.forEach((s,i)=>{s.firstChild.firstChild.style.width=i<cur?'100%':i>cur?'0':canAuto()?'0':'100%';i===cur?s.setAttribute('aria-current','step'):s.removeAttribute('aria-current')});
+ $('prev').disabled=cur===0;$('next').disabled=cur===N-1;$('next').textContent=cur===N-1?'The end':'Next →';
+ $('counter').textContent=String(cur+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+ root.style.setProperty('--acc',slides[cur].dataset.acc||'#d8f478');slides[cur].scrollTop=0;el=0;fitSoon(cur);countUp(slides[cur]);
+ if(announced!==cur){if(announced>=0)$('announce').textContent=`Slide ${cur+1} of ${N}: ${slides[cur].getAttribute('aria-label')}`;announced=cur}
+ if(tv&&started)(cur===N-1?$('replay'):$('next')).focus({preventScroll:true})}
+function go(n){n=Math.max(0,Math.min(N-1,n));if(n===cur)return;cur=n;render()}
+const advance=d=>{if(d>0&&!started&&cur===0)begin();else go(cur+d)};
+function setAuto(v){auto=v;const b=$('autoBtn');b.querySelector('.st').textContent=v?' on':' off';b.setAttribute('aria-pressed',v);render()}
+let last=0;(function tick(ts){const dt=ts-(last||ts);last=ts;if(canAuto()&&!hold&&!document.hidden){el+=dt;const d=+slides[cur].dataset.dur||7000;segs[cur].firstChild.firstChild.style.width=Math.min(100,el/d*100)+'%';if(el>=d)go(cur+1)}requestAnimationFrame(tick)})(0);
+function begin(to=1){started=true;wantPlay=true;unlock();if(!muted)initMusic(0);setAuto(!reduce);cur=0;go(to)}
+$('start').onclick=()=>begin();$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>advance(1);
+$('replay').onclick=()=>{go(0);started=false;setAuto(false);if(tv)$('start').focus({preventScroll:true})};
+$('autoBtn').onclick=()=>{started=true;setAuto(!auto)};
+async function share(){const d={title:'FN Wrapped 2025–2026',text:'11,743 messages. Five chats. One loud community. See our year.',url:location.href.split('#')[0]};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}catch(e){}}
+$('share').onclick=share;
+/* keyboard, TV remote (arrows + OK), and media keys */
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return;const k=e.key;
+ if(k==='ArrowRight'||k==='PageDown'||k===' '||(k==='ArrowDown'&&!e.target.closest('.list'))){e.preventDefault();advance(1)}
+ else if(k==='ArrowLeft'||k==='PageUp'||(k==='ArrowUp'&&!e.target.closest('.list'))){e.preventDefault();advance(-1)}
+ else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(N-1)}
+ else if(k==='m'||k==='M')$('soundBtn').click();else if(k==='p'||k==='P')$('autoBtn').click()});
+let x0=0,y0=0;addEventListener('touchstart',e=>{x0=e.changedTouches[0].clientX;y0=e.changedTouches[0].clientY;hold=true},{passive:true});
+addEventListener('touchend',e=>{hold=false;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2)advance(dx<0?1:-1)},{passive:true});
+addEventListener('touchcancel',()=>{hold=false},{passive:true});
+addEventListener('wheel',e=>{if(e.target.closest('.list')||Math.abs(e.deltaY)<30||Date.now()<wheelLock)return;const s=slides[cur];if(s.scrollHeight>s.clientHeight+4&&((e.deltaY>0&&s.scrollTop+s.clientHeight<s.scrollHeight-4)||(e.deltaY<0&&s.scrollTop>0)))return;wheelLock=Date.now()+900;advance(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;root.style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));root.style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))});
+
+/* ---------- music ----------
+   Nothing is requested from Apple until the visitor presses Start (or taps a song / play).
+   Songs are looked up live and the artist is verified before playing.
+   Two players take turns: as one song ends, the next starts on the other player and they
+   crossfade (equal-power curves). Where the browser can't change volume (iPhone/iPad),
+   the page uses the Web Audio API for the fade if Apple's files allow it, and otherwise
+   starts the next song the instant the last one ends, with the next one already loaded. */
+/* To add a song: copy a line. a artist, t title, g genre, q search words, re artist match,
+   m (optional) words the store title must contain, by who named or shared it, on when. */
+const T=[
+{a:'Charli xcx',t:'360',g:'Hyperpop',q:'Charli xcx 360',re:/charli xcx/,by:'FN pick',on:''},
+{a:'Sabrina Carpenter',t:'Taste',g:'Pop',q:'Sabrina Carpenter Taste',re:/sabrina carpenter/,by:'Firas',on:'Nov 2026'},
+{a:'Tate McRae',t:'greedy',g:'Dance pop',q:'Tate McRae greedy',re:/tate mcrae/,by:'Faiz',on:'Nov 2026'},
+{a:'Bella Poarch',t:'Sweet Delusion',g:'Alt-pop',q:'Bella Poarch Sweet Delusion',re:/bella poarch/,by:'Firas',on:'Oct 2024'},
+{a:'The Weeknd',t:'Blinding Lights',g:'Synth-pop',q:'The Weeknd Blinding Lights',re:/the weeknd/,by:'Harkesh',on:'Nov 2026'},
+{a:'Pigbag',t:"Papa's Got a Brand New Pigbag",g:'Funk',q:'Pigbag Papas Got a Brand New Pigbag',re:/pigbag/,m:'brand new pigbag',by:'Faiz',on:'May 2026'},
+{a:'KSI',t:'Thick Of It',g:'UK rap',q:'KSI Thick Of It Trippie Redd',re:/\bksi\b/,by:'Firas',on:'Oct 2024'},
+{a:'Yuno Miles',t:'Martin Luther',g:'Comedy rap',q:'Yuno Miles Martin Luther',re:/yuno miles/,m:'martin luther',by:"Faiz's pick",on:'Dec 2026'},
+{a:'Yuno Miles',t:'4 Wheeler',g:'Comedy rap',q:'Yuno Miles 4 Wheeler',re:/yuno miles/,m:'wheeler',by:"Faiz's pick",on:'Dec 2026'},
+{a:'Yuno Miles',t:'Sea Lion',g:'Comedy rap',q:'Yuno Miles Sea Lion',re:/yuno miles/,m:'sea lion',by:"Faiz's pick",on:'Dec 2026'},
+{a:'Travis Scott',t:'SICKO MODE',g:'Trap',q:'Travis Scott SICKO MODE',re:/travis scott/,by:'Faiz',on:'Dec 2026'},
+{a:'Kordhell',t:'Murder In My Mind',g:'Phonk',q:'Kordhell Murder In My Mind',re:/kordhell/,by:'FN pick',on:''},
+{a:'Brian Tyler',t:'Formula 1 Theme',g:'Orchestral',q:'Brian Tyler Formula 1 Theme',re:/brian tyler/,m:/formula 1|f1/,by:'FN pick',on:''},
+{a:'Kanye West',t:'Father',g:'Hip-hop',q:'Ye Father Travis Scott',re:/\b(ye|kanye west|travis scott)\b/,by:'Harkesh',on:'Apr 2026'},
+{a:'J. Cole',t:'No Role Modelz',g:'Hip-hop',q:'J. Cole No Role Modelz',re:/j\.? ?cole/,by:'Faiz',on:'Dec 2026'},
+{a:'Drake',t:'Passionfruit',g:'Dancehall',q:'Drake Passionfruit',re:/\bdrake\b/,by:'Harkesh',on:'Dec 2026'},
+{a:'Frank Ocean',t:'Nights',g:'R&B',q:'Frank Ocean Nights',re:/frank ocean/,by:'Harkesh',on:'Apr 2026'},
+{a:'The 1975',t:'I Always Wanna Die (Sometimes)',g:'Indie rock',q:'The 1975 I Always Wanna Die Sometimes',re:/the 1975/,m:'always wanna die',by:'Firas',on:'Nov 2026'},
+{a:'The Script',t:"The Man Who Can't Be Moved",g:'Pop rock',q:"The Script The Man Who Can't Be Moved",re:/the script/,by:'Faiz',on:'Apr 2026'},
+{a:'EPIC: The Musical',t:'Warrior of the Mind',g:'Musical theatre',q:'Jorge Rivera-Herrans Warrior of the Mind',re:/jorge rivera-herrans|epic/,by:'Acap',on:'Oct 2026'},
+{a:'C418',t:'Sweden',g:'Ambient',q:'C418 Sweden Minecraft',re:/c418/,by:'FN pick',on:''}
+].map(x=>({...x,ok:0,sp:'https://open.spotify.com/search/'+encodeURIComponent(x.a+' '+x.t)}));const M=T.length;
+const GENRES=new Set(T.map(x=>x.g)).size;
+$('songNote').innerHTML=`Soundtrack: <b>${M} songs</b> across <b>${GENRES} genres</b>, crossfaded`;
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’‘]/g,"'").toLowerCase(),BAD=/remix|live|instrumental|acoustic|sped|slowed|karaoke|cover|demo|reverb|8d/;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const jsonp=u=>new Promise((res,rej)=>{const n='fn'+Math.random().toString(36).slice(2),s=document.createElement('script'),end=()=>{clearTimeout(to);delete window[n];s.remove()},to=setTimeout(()=>{end();rej()},9000);window[n]=d=>{end();res(d)};s.onerror=()=>{end();rej()};s.src=u+'&callback='+n;document.head.append(s)});
+const list=$('list');list.innerHTML=T.map((x,i)=>`<div class="tr off" data-i="${i}"><img alt="" src="${MARK}" width="46" height="46"><button class="trb" type="button" disabled><b>${esc(x.t)}</b><small><i>${esc(x.g)}</i>${esc(x.a)} · ${esc(x.by)}${x.on?', '+x.on:''}</small></button><a href="${x.sp}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(x.t)} in Spotify">↗</a></div>`).join('');
+const rows=[...list.children];
+
+/* ---- two decks ---- */
+const deck=[$('musicA'),$('musicB')],MAXV=.9,XF=6,XF_SKIP=1.4,FADE_IN=1.2;
+let live=0,ci=-1,prepped=-1,inited=false,wantPlay=false,userPaused=false,armed=false,bad=0,unlocked=false,muted=false;
+/* Can this browser set <audio>.volume? iOS reports success but keeps it at 1. */
+const volOK=(()=>{try{const a=document.createElement('audio');a.volume=.5;return Math.abs(a.volume-.5)<.01}catch(e){return false}})();
+let ctx=null,gains=null;            /* Web Audio fallback for iOS, only if the preview files allow CORS */
+const canFade=()=>volOK||!!gains;
+const isSilent=a=>!a.src||a.src===SILENT;
+function setV(k,v){v=Math.max(0,Math.min(1,v));if(gains){gains[k].gain.value=v}else if(volOK){try{deck[k].volume=v}catch(e){}}}
+/* per-deck volume ramps, driven by one timer so they keep going when the tab is in the background */
+const ramp=[null,null];
+function fadeTo(k,to,sec,done){const from=gains?gains[k].gain.value:deck[k].volume;if(!canFade()||sec<=0){setV(k,to);ramp[k]=null;done&&done();return}ramp[k]={from,to,t0:performance.now(),len:sec*1000,done}}
+function stopDeck(k){ramp[k]=null;const a=deck[k];try{a.pause()}catch(e){}}
+setInterval(()=>{const now=performance.now();
+ for(let k=0;k<2;k++){const r=ramp[k];if(!r)continue;const p=Math.min(1,(now-r.t0)/r.len);
+  /* equal-power: rising sin, falling cos, so the overall loudness stays even through the blend */
+  const v=r.to>r.from?r.from+(r.to-r.from)*Math.sin(p*Math.PI/2):r.to+(r.from-r.to)*Math.cos(p*Math.PI/2);
+  setV(k,v);if(p>=1){ramp[k]=null;r.done&&r.done()}}
+ const a=deck[live];
+ if(inited&&!a.paused&&!isSilent(a)&&a.duration&&isFinite(a.duration)){
+  const left=a.duration-a.currentTime;$('dBar').style.width=(a.currentTime/a.duration*100).toFixed(1)+'%';
+  /* start the next song early so the two overlap */
+  if(canFade()&&M>1&&left<=XF&&!(ramp[live]&&ramp[live].to===0))next(1,Math.min(XF,Math.max(.4,left)))}
+},50);
+
+function unlock(){if(unlocked)return;unlocked=true;
+ /* iOS/Safari only lets sound start inside a tap: start both players silently right now so later songs are allowed to start. */
+ deck.forEach(a=>{try{a.src=SILENT;const p=a.play();p&&p.catch(()=>{})}catch(e){}});
+ if(!volOK){const AC=window.AudioContext||window.webkitAudioContext;if(AC){try{ctx=new AC();ctx.resume&&ctx.resume()}catch(e){ctx=null}}}}
+/* iOS only: route both players through Web Audio gain nodes, but only after proving the preview host sends CORS headers.
+   Without CORS a routed player goes silent, so if the check fails we keep plain players and gapless switching. */
+let corsTried=false;
+async function tryWebAudio(src){if(corsTried||volOK||!ctx)return;corsTried=true;
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000),r=await fetch(src,{mode:'cors',signal:c.signal});clearTimeout(t);c.abort();if(!r.ok)return}catch(e){return}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{deck.forEach(a=>{a.crossOrigin='anonymous'});gains=deck.map(a=>{const g=ctx.createGain();ctx.createMediaElementSource(a).connect(g);g.connect(ctx.destination);return g});
+  deck.forEach((a,k)=>setV(k,k===live&&!a.paused?MAXV:0))}catch(e){gains=null}}
+
+function lookups(){T.forEach((x,i)=>{const Tt=norm(x.t),need=x.m||Tt;x.p=jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=15&country=us&term='+encodeURIComponent(x.q)).then(d=>{const r=(d.results||[]).find(r=>{if(!r.previewUrl||!x.re.test(norm(r.artistName)))return false;const n=norm(r.trackName),hit=need instanceof RegExp?need.test(n):n.includes(need);return hit&&!BAD.test(n.replace(need instanceof RegExp?'':need,'').replace(Tt,''))});if(r){x.src=r.previewUrl;x.img=r.artworkUrl100.replace('100x100','400x400');x.ok=1;rows[i].classList.remove('off');rows[i].querySelector('.trb').disabled=false;rows[i].querySelector('img').src=x.img}}).catch(()=>{})})}
+/* the first playable song at i, walking in direction d */
+async function find(i,d){for(let k=0;k<M;k++){const j=((i+k*d)%M+M)%M,x=T[j];await x.p;if(x.ok)return j}return -1}
+function show(j){const x=T[j];$('dCover').src=x.img;$('dT').textContent=x.t;$('dA').textContent=x.a+' · '+x.g;rows.forEach((r,n)=>{r.classList.toggle('now',n===j);const b=r.querySelector('.trb');n===j?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+ if('mediaSession'in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:x.t,artist:x.a,album:'FN Wrapped',artwork:[{src:x.img,sizes:'400x400'}]})}catch(e){}}
+/* load the following song into the idle player so it can start instantly */
+async function prep(){const want=ci;const n=await find(ci+1,1);if(want!==ci||n<0||n===ci)return;const a=deck[1-live];if(!a.paused&&!isSilent(a))return;
+ prepped=n;a.preload='auto';if(a.src!==T[n].src){a.src=T[n].src;try{a.load()}catch(e){}}rows.forEach((r,i)=>r.classList.toggle('next',i===n))}
+/* switch to song n on the other player, crossfading over sec seconds */
+function swapTo(n,sec,play){const from=live,to=1-live,a=deck[to],b=deck[from];
+ ramp[to]=null;if(a.src!==T[n].src)a.src=T[n].src;try{a.currentTime=0}catch(e){}
+ ci=n;live=to;prepped=-1;rows.forEach(r=>r.classList.remove('next'));show(n);$('dBar').style.width='0';
+ const overlap=play&&canFade()&&!b.paused&&!isSilent(b)&&sec>0;
+ if(overlap){setV(to,0);fadeTo(from,0,sec,()=>{stopDeck(from);prep()});fadeTo(to,MAXV,sec)}
+ else{stopDeck(from);if(canFade()){setV(to,0);fadeTo(to,MAXV,play?Math.min(FADE_IN,sec||FADE_IN):0)}else setV(to,MAXV)}
+ if(play){userPaused=false;const p=a.play();p&&p.then(()=>{bad=0}).catch(wait)}
+ prep()}
+let busy=false;
+async function next(d,sec){if(busy||!inited)return;busy=true;try{const n=await find(ci+d,d);if(n>=0)swapTo(n,sec,!userPaused)}finally{busy=false}}
+function initMusic(i){if(inited)return;inited=true;$('dA').textContent='Finding songs…';$('dock').classList.add('show');lookups();
+ find(i,1).then(async n=>{if(n<0){$('dA').textContent='Songs unavailable right now';return}
+  /* decide on Web Audio before any real song is loaded: crossOrigin must be set before src */
+  await tryWebAudio(T[n].src);
+  const a=deck[live];a.src=T[n].src;ci=n;show(n);setV(live,canFade()?0:MAXV);
+  if(wantPlay&&!userPaused){const p=a.play();p&&p.then(()=>{fadeTo(live,MAXV,FADE_IN)}).catch(wait)}prep()})}
+function playIndex(i){if(muted)setMuted(false,true);wantPlay=true;userPaused=false;unlock();if(!inited){initMusic(i);return}
+ const x=T[i];x.p&&x.p.then(()=>{if(x.ok){if(i===ci){playNow();return}swapTo(i,XF_SKIP,true)}})}
+rows.forEach(r=>{r.onclick=e=>{if(e.target.closest('a')||r.classList.contains('off'))return;playIndex(+r.dataset.i)};r.querySelector('.trb').onkeydown=e=>{if(e.key===' '||e.key==='Enter')e.stopPropagation()}});
+const I={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'};$('dPlay').innerHTML=I.play;
+function playNow(){const a=deck[live];if(isSilent(a))return;userPaused=false;if(ctx&&ctx.state==='suspended')try{ctx.resume()}catch(e){}if(canFade()&&a.paused){setV(live,0);fadeTo(live,MAXV,.5)}const p=a.play();p&&p.catch(wait)}
+function pauseAll(){userPaused=true;for(let k=0;k<2;k++){if(k!==live)stopDeck(k);else{ramp[k]=null;try{deck[k].pause()}catch(e){}}}}
+function wait(){if(armed)return;armed=true;const f=()=>{armed=false;['pointerdown','keydown','touchend'].forEach(e=>removeEventListener(e,f,true));const a=deck[live];if(!userPaused&&a.paused&&!isSilent(a)){setV(live,MAXV);a.play().catch(()=>{})}};['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,f,true))}
+const playing=()=>deck.some(a=>!a.paused&&!isSilent(a));
+function ui(){const on=playing();$('dock').classList.toggle('playing',on);if(on)$('dock').classList.add('show');$('dPlay').innerHTML=on?I.pause:I.play;if('mediaSession'in navigator)try{navigator.mediaSession.playbackState=on?'playing':'paused'}catch(e){}}
+deck.forEach((a,k)=>{a.onplay=a.onpause=ui;a.onplaying=()=>{if(k===live&&!isSilent(a))bad=0;ui()};
+ /* no overlap happened (iOS without Web Audio, or a very short file): start the next one right away */
+ a.onended=()=>{if(k!==live||isSilent(a))return;next(1,canFade()?.6:0)};
+ a.onerror=()=>{if(!inited||isSilent(a)||k!==live)return;if(++bad<M)next(1,0);else $('dA').textContent='Audio is blocked on this network'}});
+$('dPlay').onclick=()=>{if(muted)setMuted(false,true);unlock();if(!inited){playIndex(0);return}if(playing())pauseAll();else{wantPlay=true;playNow()}};
+$('dPrev').onclick=()=>{unlock();next(-1,XF_SKIP)};$('dNext').onclick=()=>{unlock();next(1,XF_SKIP)};
+/* Sound off before starting means nothing is requested from Apple. Turning it on later starts the music. */
+function setMuted(v,quiet){muted=v;deck.forEach(a=>{a.muted=v});const b=$('soundBtn');b.querySelector('.st').textContent=v?' off':' on';b.classList.toggle('muted',v);b.setAttribute('aria-pressed',!v);
+ $('start').textContent=v?'Start without sound ↗':'Start with sound ↗';
+ if(!v&&!quiet&&started&&!inited){wantPlay=true;unlock();initMusic(0)}}
+$('soundBtn').onclick=()=>setMuted(!muted);
+if('mediaSession'in navigator){const ms=navigator.mediaSession;try{ms.setActionHandler('nexttrack',()=>next(1,XF_SKIP));ms.setActionHandler('previoustrack',()=>next(-1,XF_SKIP));ms.setActionHandler('play',()=>playNow());ms.setActionHandler('pause',()=>pauseAll())}catch(e){}}
+
+render();
+if(tv)$('start').focus({preventScroll:true});
+})();
+
+</script></body></html>

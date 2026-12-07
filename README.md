@@ -8,36 +8,50 @@
 
 This repository builds the project site at [fnsquadofficial.github.io/v2/](https://fnsquadofficial.github.io/v2/).
 
-## Deploy from GitHub
+## How the repository is organised
 
-1. Add the release files to the root of `fnsquadofficial/v2` and commit them to `main`. The workflow belongs at `.github/workflows/pages.yml`.
-2. In the repository, open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. Leave **Custom domain** blank for the default project URL.
-3. Open **Actions → Deploy to GitHub Pages → Run workflow**. Select `main` and run it.
-4. Open the deployment URL from the successful run.
+| Path | What it holds | Edit it? |
+| --- | --- | --- |
+| `build.py` | Page templates (Home, FreakyNews, FN SMP, Community, About, Help, Contact and the policies) and the build script | Yes |
+| `content/reference.json` | Official links, FreakyNews stories and homepage Squad updates | Yes |
+| `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, images and fonts in `assets/`, and the FN Wrapped page in `wrapped/` | Yes |
+| `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
+| `scripts/check_site.py` | Checks run on the build before every deploy and pull request | Yes |
+| `dist/` | The built site. Recreated from scratch on every build and not committed | No |
 
-The workflow runs when you start it in **Actions**. Run it again after committing a new release. It builds the public pages and uploads `dist/`.
+FN Wrapped (`static/wrapped/index.html`) is a self-contained page. It uses the site's shared fonts and logos from `static/assets/`, is kept out of search engines on purpose (it names members next to their chat stats), and is not in the sitemap.
 
 ## Build and preview locally
 
-Edit page templates in `build.py`, links and stories in `content/reference.json`, and styles, scripts and assets in `dist/`.
+Needs Python 3.10 or newer and nothing else.
 
 ```sh
-python3 build.py --target github-pages
-python3 -c "from shutil import copytree; copytree('dist', '.preview/v2', dirs_exist_ok=True)"
-python3 -m http.server --directory .preview 8000
+python3 build.py --serve
 ```
 
-Open [localhost:8000/v2/](http://localhost:8000/v2/). The `v2/` path matches the hosted site. Keep the temporary `.preview/` folder out of commits.
+Open [localhost:8000/v2/](http://localhost:8000/v2/). The preview uses the same `/v2/` path and 404 page as the hosted site. `python3 build.py` on its own builds `dist/` without serving it.
 
+The build stops with a clear message if `content/reference.json` has a problem, such as a story without a source link, a duplicate story ID or a Squad update image that doesn't exist.
 
-## Deployment validation
+## Checks
 
-Before uploading, the workflow checks generated HTML for missing local files, broken section links, duplicate IDs, missing image alt attributes and URLs outside `/v2/`. It also checks JavaScript syntax. To run these checks locally after building:
+Every pull request runs **Check the site** in GitHub Actions. To run the same checks locally after building:
 
 ```sh
 python3 scripts/check_site.py
 node --check dist/app.js
 node --check dist/theme.js
 ```
+
+The checks cover missing local files and `#section` links, duplicate IDs, images without alt text or a set size, URLs outside `/v2/`, new-tab links without `rel="noopener"`, page titles, descriptions and canonical URLs, structured data, and whether the sitemap matches the indexable pages.
+
+## Deploy
+
+Deploys are manual. After merging to `main`, open **Actions → Deploy to GitHub Pages → Run workflow**, select `main` and run it. The workflow (`.github/workflows/pages.yml`) builds the site, runs the checks and publishes `dist/`. Until it runs, the live site stays on the previous version. The repository's **Settings → Pages → Source** must be set to **GitHub Actions**.
+
+## Security and privacy notes
+
+- GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. The pages load nothing from other sites. Keep it that way, or update `CSP` in `build.py` when adding an embed.
+- FN Wrapped requests song previews from Apple only after a visitor starts it with Sound on. The privacy notice (`privacy()` in `build.py`) describes this and how members can ask to be removed. Update both together.
 
 The domain-root `robots.txt` is managed in `fnsquadofficial/fnsquadofficial.github.io` and advertises the V2 sitemap. The copy under `/v2/robots.txt` is informational; crawlers use the host-root file.
