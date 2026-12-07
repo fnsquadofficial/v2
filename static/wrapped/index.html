@@ -326,7 +326,7 @@ let cur=0,started=false,auto=false,hold=false,el=0,wheelLock=0,announced=-1;
 /* ---------- data-driven bits ---------- */
 $('ranking').innerHTML=[['Acap',3082],['Harkesh',2959],['Faiz',2513],['Firas',1899],['Ajim',507]].map((r,i)=>`<div class="rank" style="--i:${i+1}"><span class="rankno">0${i+1}</span><div><div class="rankname">${r[0]}</div><div class="rankbar"><i style="--w:${(r[1]/3082*100).toFixed(1)}%"></i></div></div><span class="rankcount">${r[1].toLocaleString('en-US')}</span></div>`).join('');
 const rankRows=(id,data)=>{const m=Math.max(...data.map(r=>r[1]));$(id).innerHTML=data.map((r,i)=>`<div class="rank" style="--i:${i+1}"><span class="rankno">0${i+1}</span><div><div class="rankname">${r[0]}</div><div class="rankbar"><i style="--w:${(r[1]/m*100).toFixed(1)}%"></i></div></div><span class="rankcount">${r[1].toLocaleString('en-US')}</span></div>`).join('')};
-rankRows('igRank',[['Faiz',1902],['Firas',940],['EDDDIILL',135],['Ajim',110],['Tuan Muda Latte',74]]);
+rankRows('igRank',[['Faiz',1902],['Firas',940],['Aidil',135],['Ajim',110],['Masyari',74]]);
 rankRows('daysRank',[['4 Oct 2026',460],['31 Aug 2025',457],['2 Apr 2026',396],['15 Oct 2026',362],['2 Dec 2026',346]]);
 rankRows('startRank',[['Faiz',183],['Firas',95],['Harkesh',89],['Acap',46],['Ajim',22]]);
 rankRows('wordRank',[['nah',237],['man',173],['ahh',95],['aight',77],['dawg',68],['esok (tomorrow)',65]]);
