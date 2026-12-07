@@ -1,14 +1,25 @@
-"""Render the FN Squad pages and legacy aliases using only the Python standard library."""
+"""Build the FN Squad V2 site into dist/ using only the Python standard library.
+
+Pages are rendered from the templates below and content/reference.json. Hand-written files
+(CSS, JavaScript, images, fonts and the FN Wrapped page) live in static/ and are copied as is.
+dist/ is generated output: it is rebuilt from scratch on every run and is not committed.
+
+    python3 build.py            # build dist/ for https://fnsquadofficial.github.io/v2/
+    python3 build.py --serve    # build, then preview at http://localhost:8000/v2/
+"""
 import argparse
 import html
 import json
 import re
+import shutil
 from datetime import date
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
+STATIC = ROOT / "static"
+BUILD_MARKER = ".fn-squad-build"
 DATA = json.loads((ROOT / "content/reference.json").read_text())
 CONFIG = DATA["links"]
 EMAIL = "fnsquadofficial@gmail.com"
@@ -16,12 +27,17 @@ DISCORD = CONFIG["discordInviteUrl"]
 HOME = "/"
 PAGES_BASE_PATH = "/v2"
 PAGES_URL = f"https://fnsquadofficial.github.io{PAGES_BASE_PATH}"
+SITE_NAME = "FN Squad"
+TAGLINE = "Independent creator and gaming community in Malaysia."
+# Pages are static and load nothing from other sites, so they can use a strict policy.
+# GitHub Pages cannot send custom headers; a <meta> policy covers everything except frame-ancestors.
+CSP = "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"
+FONTS = ("manrope.woff2", "space-grotesk.woff2")
 ROOT_LINK = re.compile(r'(\b(?:href|src)=")(/(?!/)[^"]*)')
 NAV = {"Home": HOME, "FreakyNews": "/freakynews/", "FN SMP": "/fn-smp/", "Community": "/community/", "Wrapped": "/wrapped/", "About": "/about/"}
 SUPPORT = {"Help centre": "/help/", "Contact": "/contact/", "Policies": "/legal/", "Privacy": "/privacy/"}
 GROUP_NOTE = "Other group members can see your phone number."
 GITHUB_PRIVACY = "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
-OPENAI_PRIVACY = "https://openai.com/policies/"
 MY_PRIVACY = "https://www.pdp.gov.my/en/akta709/"
 MY_SCOPE = "https://www.pdp.gov.my/en/akta/application-and-non-application-of-the-act/"
 MY_COMPLAINT = "https://www.pdp.gov.my/en/public/"
@@ -92,30 +108,57 @@ def footer_socials():
     return "".join(link(name, accounts[name], cls="footer-social-link", mark=name.lower()) for name in featured)
 
 
-def layout(route, title, description, body, *, public=False, error=False):
-    name = title if route == "/" else f"{title} · FN Squad"
-    og_image = "og-fn-smp.png" if route == "/fn-smp/" else "og-fn-squad.png"
-    origin = PAGES_URL if public else ""
-    indexing = '<meta name="robots" content="noindex, nofollow">'
-    if public and not error:
-        indexing = f'<link rel="canonical" href="{origin}{route}">\n  <meta property="og:url" content="{origin}{route}">'
+def structured_data(route, name, description):
+    """JSON-LD for search engines. Data blocks are not executed, so the CSP does not apply to them."""
+    page = {"@type": "WebPage", "@id": f"{PAGES_URL}{route}", "url": f"{PAGES_URL}{route}", "name": name,
+            "description": description, "inLanguage": "en", "isPartOf": {"@id": f"{PAGES_URL}/#website"}}
+    graph = [page]
+    if route == "/":
+        graph += [
+            {"@type": "Organization", "@id": f"{PAGES_URL}/#organization", "name": SITE_NAME, "url": f"{PAGES_URL}/",
+             "logo": f"{PAGES_URL}/assets/fn-icon-512.png", "email": EMAIL, "description": TAGLINE,
+             "sameAs": [item["url"] for item in CONFIG["socialLinks"]]},
+            {"@type": "WebSite", "@id": f"{PAGES_URL}/#website", "url": f"{PAGES_URL}/", "name": SITE_NAME,
+             "inLanguage": "en", "publisher": {"@id": f"{PAGES_URL}/#organization"}},
+        ]
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
+    return '<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>"
+
+
+def layout(route, title, description, body, *, error=False):
+    name = title if route == "/" else f"{title} · {SITE_NAME}"
+    og_image, og_alt = ("og-fn-smp.png", "FN SMP logo") if route == "/fn-smp/" else ("og-fn-squad.png", "FN Squad logo")
+    if error:
+        indexing = '<meta name="robots" content="noindex">'
+    else:
+        indexing = (f'<link rel="canonical" href="{PAGES_URL}{route}">\n  <meta property="og:url" content="{PAGES_URL}{route}">'
+                    f'\n  {structured_data(route, name, description)}')
+    preload = "".join(f'\n  <link rel="preload" href="/assets/{font}" as="font" type="font/woff2" crossorigin>' for font in FONTS)
     support_links = {**SUPPORT, "Terms of use": "/terms/", "Editorial standards": "/editorial/"}
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="{CSP}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{esc(name)}</title>
+  <meta name="description" content="{esc(description)}">
   {indexing}
   <meta name="theme-color" content="#f2f3f4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="{esc(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{SITE_NAME}">
+  <meta property="og:locale" content="en_MY">
   <meta property="og:title" content="{esc(name)}">
   <meta property="og:description" content="{esc(description)}">
-  <meta property="og:image" content="{origin}/assets/{og_image}">
-  <title>{esc(name)}</title>
+  <meta property="og:image" content="{PAGES_URL}/assets/{og_image}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{og_alt}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/fn-mark-128.webp" type="image/webp">
   <link rel="apple-touch-icon" href="/assets/fn-icon-192.png">
-  <link rel="manifest" href="/site.webmanifest">
+  <link rel="manifest" href="/site.webmanifest">{preload}
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script>
   <script defer src="/app.js"></script>
@@ -138,7 +181,7 @@ def layout(route, title, description, body, *, public=False, error=False):
   <main id="main" class="wrap{' error-page' if error else ''}">{body}</main>
   <footer class="footer" id="footer"><div class="wrap">
     <div class="footer-top">
-      <div>{brand()}<p>Independent creator and gaming community in Malaysia.</p></div>
+      <div>{brand()}<p>{TAGLINE}</p></div>
       <nav aria-label="Explore FN Squad"><h2>Explore</h2>{navigation(NAV)}</nav>
       <nav aria-label="Support and policies"><h2>Support &amp; policies</h2>{navigation(support_links)}</nav>
       <nav aria-label="Community platforms"><h2>Connect</h2>{link("Discord", DISCORD, mark="discord")}{link("WhatsApp directory", "/community/#official-links", mark="whatsapp")}{link("Social accounts", "/community/#socials")}</nav>
@@ -321,7 +364,7 @@ def help_page():
     topics = [
         ("Joining and updates", [
             ("Which WhatsApp group is the main one?", f'<p>{link("FreakyHomie", platform_links("main"), mark="whatsapp")} is the main FN Squad WhatsApp group. {GROUP_NOTE}</p>'),
-            ("What is FN Wrapped?", '<p><a href="/wrapped/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only after you press Start. See the <a href="/privacy/#wrapped">privacy notice</a>.</p>'),
+            ("What is FN Wrapped?", '<p><a href="/wrapped/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only after you start it with Sound on. See the <a href="/privacy/#wrapped-stats">privacy notice</a>.</p>'),
             ("Where do I follow announcements?", f'<p>Follow the {link("FreakyNews WhatsApp channel", platform_links("news"))} for news and {link("FN Squad Updates", platform_links("updates"))} for community announcements.</p>'),
         ]),
         ("Minecraft", [
@@ -398,24 +441,20 @@ def about():
     <section class="section compact-prose" id="bm" lang="ms"><h2>Mengenali FN Squad</h2><p>FN Squad ialah komuniti permainan video dan kumpulan pencipta kandungan bebas yang berpangkalan di Malaysia. Kami mengendalikan FN SMP dan FreakyNews serta berhubung melalui WhatsApp dan Discord.</p><p>Laman asal bermula sebagai laman permainan. Kini, FN Squad menghimpunkan FreakyNews, FN SMP dan pautan komuniti dalam reka bentuk Liquid Glass. {link("Lihat arkib laman asal", ARCHIVE)}.</p></section>'''
 
 
-def privacy(public):
-    github_notice = 'GitHub Pages hosts the public FN Squad site and records visitor IP addresses for security.'
-    github_notice_ms = 'GitHub Pages mengehoskan laman awam FN Squad dan merekodkan alamat IP untuk tujuan keselamatan.'
-    if public:
-        hosting = f'<p>{github_notice} See {link("GitHub Pages data collection", GITHUB_PRIVACY)}.</p>'
-        hosting_ms = f'<p>{github_notice_ms} Rujuk {link("maklumat GitHub Pages", GITHUB_PRIVACY)}.</p>'
-    else:
-        hosting = (f'<p>This private review is hosted through ChatGPT Sites. The provider handles sign-in and hosting data. '
-                   f'See {link("OpenAI privacy resources", OPENAI_PRIVACY)}.</p><p>{github_notice} '
-                   f'See {link("GitHub Pages data collection", GITHUB_PRIVACY)}.</p>')
-        hosting_ms = (f'<p>Versi semakan ini dihoskan melalui ChatGPT Sites. Rujuk {link("sumber privasi OpenAI", OPENAI_PRIVACY)}. '
-                      f'{github_notice_ms} Rujuk {link("maklumat GitHub Pages", GITHUB_PRIVACY)}.</p>')
+def privacy():
+    hosting = (f'<p>GitHub Pages hosts the public FN Squad site and records visitor IP addresses for security. '
+               f'See {link("GitHub Pages data collection", GITHUB_PRIVACY)}.</p>')
+    hosting_ms = (f'<p>GitHub Pages mengehoskan laman awam FN Squad dan merekodkan alamat IP untuk tujuan keselamatan. '
+                  f'Rujuk {link("maklumat GitHub Pages", GITHUB_PRIVACY)}.</p>')
     return document("Privacy notice", "How this site handles your browser preferences, external links and community reports.", [
         ("website", "Website visits", f'''<p>FN Squad is an independent community based in Malaysia. The website itself has no registration or upload forms, analytics scripts, advertising trackers or social embeds. FreakyNews search and topic filters run in your browser.</p>
         <p>Your browser saves your appearance choice under <code>fn-theme</code>. Clear the site’s browser data to remove it.</p>
         {hosting}'''),
-        ("wrapped", "FN Wrapped music previews", f'''<p>The optional <a href="/wrapped/">FN Wrapped</a> page loads nothing from other companies until you press Start. After that, your browser asks Apple’s iTunes Search service for 30-second previews and artwork for the songs on the page, so Apple receives your IP address and those song searches. {link("Apple privacy policy", APPLE_PRIVACY, arrow=True)}</p>
-        <p>The page stores nothing in your browser. Choose “Sound off” or do not press Start to avoid these requests.</p>'''),
+        ("wrapped-stats", "FN Wrapped stats", f'''<p><a href="/wrapped/">FN Wrapped</a> is built from exports of FN Squad’s own WhatsApp groups. It shows counts, such as messages per month, per hour and per chat, plus the most-used words and emoji added up across everyone. It does not publish message text, phone numbers or photos.</p>
+        <p>The most active members are named by the display name they use in the groups. Contacts saved only as a phone number are counted in totals but never named. The private staff group appears only as a message total. The page is not listed in search engines.</p>
+        <p>To have your name taken out of FN Wrapped, email {link(EMAIL, email("Remove me from FN Wrapped"))} or ask an admin. Your messages then count only in the totals.</p>'''),
+        ("wrapped", "FN Wrapped music previews", f'''<p>The optional <a href="/wrapped/">FN Wrapped</a> page loads nothing from other companies until you start it with Sound on. After that, your browser asks Apple’s iTunes Search service for 30-second previews and artwork for the songs on the page, so Apple receives your IP address and those song searches. {link("Apple privacy policy", APPLE_PRIVACY, arrow=True)}</p>
+        <p>The page stores nothing in your browser. To look through it without these requests, switch Sound off before you start.</p>'''),
         ("platforms", "External platforms", f'''<p>When you open a link to a third-party service, that provider handles your visit, account activity and settings under its own policies. In a WhatsApp group, other members can see your phone number. WhatsApp Channels apply different visibility rules for followers.</p>
         <p>{link("WhatsApp privacy policy", WHATSAPP_PRIVACY, arrow=True)} · {link("Group privacy settings", WHATSAPP_GROUPS, arrow=True)} · {link("Channel privacy", WHATSAPP_CHANNELS, arrow=True)} · {link("Discord privacy policy", DISCORD_PRIVACY, arrow=True)}</p>'''),
         ("reports", "Community reports", '''<p>Staff may receive usernames, messages, screenshots, timestamps and relevant Minecraft server logs when investigating reports, enforcing rules or reviewing appeals. Send reports privately and limit them to relevant information. Redact unrelated personal details from screenshots.</p><p>Ask staff who can see the report and how long it may be retained before sharing sensitive evidence.</p>'''),
@@ -427,7 +466,8 @@ def privacy(public):
     ], f'''<section id="bm" lang="ms"><h2>Notis Privasi FN Squad</h2>
     <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan analitik, penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar.</p>
     {hosting_ms}
-    <h3>Pratonton muzik FN Wrapped</h3><p>Halaman pilihan <a href="/wrapped/">FN Wrapped</a> tidak memuatkan apa-apa daripada pihak lain sehingga anda menekan Start. Selepas itu, pelayar anda meminta pratonton 30 saat dan arca daripada perkhidmatan iTunes Search Apple, jadi Apple menerima alamat IP anda dan carian lagu tersebut. Halaman ini tidak menyimpan apa-apa dalam pelayar anda.</p>
+    <h3>Statistik FN Wrapped</h3><p><a href="/wrapped/">FN Wrapped</a> dihasilkan daripada eksport kumpulan WhatsApp FN Squad. Halaman ini menunjukkan kiraan sahaja, bukan teks mesej, nombor telefon atau gambar. Ahli paling aktif dinamakan menggunakan nama paparan mereka, manakala kenalan yang disimpan sebagai nombor telefon sahaja tidak dinamakan. Untuk mengeluarkan nama anda, e-mel {link(EMAIL, email("Remove me from FN Wrapped"))} atau hubungi pentadbir.</p>
+    <h3>Pratonton muzik FN Wrapped</h3><p>Halaman pilihan <a href="/wrapped/">FN Wrapped</a> tidak memuatkan apa-apa daripada pihak lain sehingga anda memulakannya dengan bunyi dihidupkan (Sound on). Selepas itu, pelayar anda meminta pratonton 30 saat dan arca daripada perkhidmatan iTunes Search Apple, jadi Apple menerima alamat IP anda dan carian lagu tersebut. Halaman ini tidak menyimpan apa-apa dalam pelayar anda.</p>
     <h3>Platform luar dan laporan</h3><p>Ahli kumpulan WhatsApp boleh melihat nombor telefon anda. Saluran WhatsApp menggunakan tetapan keterlihatan yang berbeza. Hantar laporan terus kepada pentadbir atau moderator dan padamkan butiran peribadi yang tidak berkaitan. Sila tanya tempoh penyimpanan bagi laporan anda.</p>
     <h3>Pertanyaan dan aduan</h3><p>E-mel {link(EMAIL, email("Privacy or personal data request"))} untuk pertanyaan, pembetulan atau permohonan pemadaman. Rujuk {link("JPDP", MY_COMPLAINT)} bagi aduan berkaitan data peribadi dan {link("saluran aduan MCMC", MCMC_GUIDE_MS)} bagi perkara komunikasi dan multimedia. Skop {link("Akta 709", MY_PRIVACY)} bergantung pada aktiviti dan keadaan.</p></section>''')
 
@@ -485,45 +525,162 @@ PAGES = [
     ("/legal/", "Policies & notices", "Terms of use, privacy, accessibility and community policies.", legal),
     ("/terms/", "Terms of use", "Rules for FN Squad’s website and community spaces.", terms),
     ("/editorial/", "Editorial standards", "FreakyNews sourcing, corrections and editorial practices.", editorial),
+    ("/privacy/", "Privacy notice", "Website privacy, FN Wrapped, third-party platforms and data requests.", privacy),
 ]
+# Hand-made pages in static/ that belong in the sitemap. FN Wrapped is left out on purpose:
+# it names members next to their chat stats, so it is shareable by link but kept out of search (noindex).
+STATIC_SITEMAP = ()
+# Pages that show content dated by reference.json's "updated" field.
+DATED_ROUTES = {"/", "/freakynews/"}
 
 
-def build(output, public):
-    pages = [*PAGES, ("/privacy/", "Privacy notice", "Website privacy, third-party platforms and data requests.", lambda: privacy(public))]
-    base_path = PAGES_BASE_PATH if public else ""
+def validate_content():
+    """Stop the build on content mistakes that would otherwise ship as broken or misleading pages."""
+    errors = []
+    slug = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+    def check_date(where, value):
+        try:
+            date.fromisoformat(value)
+        except (TypeError, ValueError):
+            errors.append(f"{where}: date {value!r} is not YYYY-MM-DD")
+
+    def check_url(where, value):
+        if not isinstance(value, str) or not value:
+            errors.append(f"{where}: missing URL")
+        elif not (value.startswith("https://") or value.startswith("/")):
+            errors.append(f"{where}: URL must start with https:// or /: {value!r}")
+
+    check_date("updated", DATA.get("updated"))
+    for key in ("discordInviteUrl", "whatsappGroupUrl", "whatsappChannelUrl", "updatesChannelUrl", "minecraftWhatsappUrl"):
+        check_url(f"links.{key}", CONFIG.get(key))
+    for item in CONFIG.get("socialLinks", []):
+        check_url(f"links.socialLinks.{item.get('name')}", item.get("url"))
+        if not (STATIC / "assets" / f"{str(item.get('name', '')).lower()}.svg").is_file():
+            errors.append(f"links.socialLinks.{item.get('name')}: no icon at static/assets/{str(item.get('name', '')).lower()}.svg")
+    seen = set()
+    for number, story in enumerate(DATA.get("stories", []), 1):
+        where = f"stories[{number}] ({story.get('id', 'no id')})"
+        for key in ("id", "date", "category", "title", "body", "source", "sourceUrl", "sourceType"):
+            if not story.get(key):
+                errors.append(f"{where}: missing {key}")
+        if story.get("id") in seen:
+            errors.append(f"{where}: duplicate id")
+        seen.add(story.get("id"))
+        if story.get("id") and not slug.match(story["id"]):
+            errors.append(f"{where}: id must be lowercase words joined by hyphens")
+        check_date(where, story.get("date"))
+        if story.get("sourceUrl") and not story["sourceUrl"].startswith("https://"):
+            errors.append(f"{where}: sourceUrl must start with https://")
+        if not any(topic in TOPICS for topic in str(story.get("category", "")).split()):
+            errors.append(f"{where}: category needs at least one of {', '.join(key for key in TOPICS if key != 'all')}")
+    for number, item in enumerate(DATA.get("squadUpdates", []), 1):
+        where = f"squadUpdates[{number}] ({item.get('title', 'no title')})"
+        for key in ("date", "title", "body"):
+            if not item.get(key):
+                errors.append(f"{where}: missing {key}")
+        check_date(where, item.get("date"))
+        if item.get("image"):
+            if not item.get("imageAlt"):
+                errors.append(f"{where}: image needs imageAlt")
+            if not (STATIC / item["image"].lstrip("/")).is_file():
+                errors.append(f"{where}: image not found at static{item['image']}")
+        if item.get("url"):
+            check_url(where, item["url"])
+            if not item.get("cta"):
+                errors.append(f"{where}: url needs cta (the link text)")
+    if errors:
+        raise SystemExit("content/reference.json has problems:\n  " + "\n  ".join(errors))
+
+
+def prepare_output(output):
+    """Start from an empty folder, but never delete a folder this script did not create."""
+    if output.exists():
+        if not (output / BUILD_MARKER).is_file() and any(output.iterdir()):
+            raise SystemExit(f"Refusing to replace {output}: it is not empty and was not made by build.py.")
+        shutil.rmtree(output)
+    shutil.copytree(STATIC, output)
+    (output / BUILD_MARKER).write_text("Generated by build.py. Edit static/, content/ or build.py instead.\n", encoding="utf-8")
+    policy = ROOT / "docs/fn-squad-public-transparency-policy.md"
+    (output / "docs").mkdir(exist_ok=True)
+    shutil.copy2(policy, output / "docs" / policy.name)
+
+
+def build(output=DIST):
+    validate_content()
+    prepare_output(output)
 
     def write_page(path, document):
         # Templates use site-relative paths. Mount navigation and assets under the Pages project path.
-        if base_path:
-            document = ROOT_LINK.sub(lambda link: f"{link[1]}{base_path}{link[2]}", document)
+        document = ROOT_LINK.sub(lambda link: f"{link[1]}{PAGES_BASE_PATH}{link[2]}", document)
         path.write_text(document, encoding="utf-8")
 
-    for route, title, description, render in pages:
+    for route, title, description, render in PAGES:
         directory = output / route.strip("/")
         directory.mkdir(parents=True, exist_ok=True)
-        write_page(directory / "index.html", layout(route, title, description, render(), public=public))
+        write_page(directory / "index.html", layout(route, title, description, render()))
         if route != "/":
+            # Old flat URLs (/about.html) forward to the current pages and keep any #section.
             legacy = output / (route.strip("/") + ".html")
-            canonical = f'<link rel="canonical" href="{PAGES_URL}{route}">' if public else ""
             write_page(legacy, f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="{'noindex, follow' if public else 'noindex, nofollow'}">{canonical}<title>{esc(title)} · FN Squad</title><noscript><meta http-equiv="refresh" content="0; url={base_path}{route}"></noscript></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
 <body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>const target = document.getElementById("destination"); window.location.replace(target.href + window.location.search + window.location.hash);</script></body></html>''')
-    write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), public=public, error=True))
-    sitemap = output / "sitemap.xml"
-    if public:
-        urls = "".join(f"  <url><loc>{PAGES_URL}{route}</loc></url>\n" for route, *_ in [*pages, ("/wrapped/",)])
-        sitemap.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n', encoding="utf-8")
-        robots = f"User-agent: *\nAllow: {PAGES_BASE_PATH}/\nSitemap: {PAGES_URL}/sitemap.xml\n"
-    else:
-        sitemap.unlink(missing_ok=True)
-        robots = "User-agent: *\nDisallow: /\n"
-    (output / "robots.txt").write_text(robots, encoding="utf-8")
+    write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), error=True))
+
+    def entry(route):
+        lastmod = f"<lastmod>{DATA['updated']}</lastmod>" if route in DATED_ROUTES else ""
+        return f"  <url><loc>{PAGES_URL}{route}</loc>{lastmod}</url>\n"
+    urls = "".join(entry(route) for route in [*(page[0] for page in PAGES), *STATIC_SITEMAP])
+    (output / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n', encoding="utf-8")
+    # Crawlers only read the domain-root robots.txt (fnsquadofficial/fnsquadofficial.github.io); this copy is informational.
+    (output / "robots.txt").write_text(f"User-agent: *\nAllow: {PAGES_BASE_PATH}/\nSitemap: {PAGES_URL}/sitemap.xml\n", encoding="utf-8")
+    return output
+
+
+def serve(output, port):
+    """Preview the build at /v2/, the same path GitHub Pages uses, with the site's 404 page."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    class Handler(SimpleHTTPRequestHandler):
+        def translate_path(self, path):
+            route = urlsplit(path).path
+            if route == PAGES_BASE_PATH:
+                route += "/"
+            inner = route[len(PAGES_BASE_PATH):] if route.startswith(PAGES_BASE_PATH + "/") else "/__missing__"
+            return super().translate_path(inner)
+
+        def send_error(self, code, message=None, explain=None):
+            if code != 404:
+                return super().send_error(code, message, explain)
+            body = (output / "404.html").read_bytes()
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+    server = ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(output)))
+    print(f"Previewing at http://localhost:{port}{PAGES_BASE_PATH}/  (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=("private-review", "github-pages"), default="private-review")
-    parser.add_argument("--output", type=Path, default=DIST, help="Folder containing the site's static assets (default: dist).")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--target", choices=("github-pages",), default="github-pages", help="Kept for older instructions. GitHub Pages is the only target.")
+    parser.add_argument("--output", type=Path, default=DIST, help="Folder to build into (default: dist). It is emptied first.")
+    parser.add_argument("--serve", action="store_true", help="Serve the build at http://localhost:PORT/v2/ after building.")
+    parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    build(args.output, public=args.target == "github-pages")
-
+    out = build(args.output.resolve())
+    print(f"Built {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
+    if args.serve:
+        serve(out, args.port)

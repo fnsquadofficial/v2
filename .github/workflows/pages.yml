@@ -1,5 +1,7 @@
 name: Deploy to GitHub Pages
 
+# Deploys only when started by hand: Actions → Deploy to GitHub Pages → Run workflow.
+# Run it after merging to main, or the live site stays on the previous version.
 on:
   workflow_dispatch:
 
@@ -15,6 +17,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -24,9 +27,7 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Build the public site
-        run: |
-          python3 build.py --target github-pages
-          install -Dm644 docs/fn-squad-public-transparency-policy.md dist/docs/fn-squad-public-transparency-policy.md
+        run: python3 build.py
       - name: Validate the public site
         run: |
           python3 scripts/check_site.py
@@ -39,4 +40,3 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-
