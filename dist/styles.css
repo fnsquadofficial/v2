@@ -475,3 +475,29 @@ code { color:var(--ink);border-radius:4px;padding:1px 4px;background:var(--panel
 .footer-social-link:hover,.footer-social-more:hover { background:var(--glass-hover);text-decoration:underline }
 .footer-social-link:focus-visible,.footer-social-more:focus-visible { outline:2px solid currentColor;outline-offset:3px }
 @media(max-width:480px) { .footer-social-links { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) }.footer-social-more { grid-column:1/-1 }.footer-social-link { padding:9px 8px } }
+
+/* Squad updates on the homepage. */
+.update-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px }
+.update-card { display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--stroke);border-radius:20px;background:var(--surface);box-shadow:0 7px 25px #1823370e;min-width:0 }
+.update-art { aspect-ratio:16/10;overflow:hidden;background:#151613 }
+.update-art img { display:block;width:100%;height:100%;object-fit:cover }
+.wrapped-art { height:100%;display:grid;place-content:center;justify-items:center;gap:2px;color:#f4f6ec;background:radial-gradient(ellipse at 30% 20%,#3b3f5a,#16171c 70%) }
+.wrapped-art span { display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:#000;border:1px solid #ffffff2e;font:800 1.35rem/1 var(--headline);letter-spacing:-.04em }
+.wrapped-art strong { margin-top:10px;font:700 clamp(1.6rem,3vw,2.2rem)/1 var(--headline);letter-spacing:-.06em;color:#c9c4ff }
+.wrapped-art small { font-weight:800;font-size:.72rem;letter-spacing:.14em;color:var(--lime) }
+.update-body { display:flex;flex-direction:column;flex:1;padding:17px 18px 18px }
+.update-body time { color:var(--muted);font-weight:800;font-size:.71rem;text-transform:uppercase;letter-spacing:.075em }
+.update-body h3 { font-size:1.3rem;line-height:1.15;letter-spacing:-.04em;margin:8px 0 7px }
+.update-body p { color:var(--muted);font-size:.9rem;margin:0 0 12px }
+.update-body .text-link { margin-top:auto }
+@media(max-width:900px) { .update-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px } }
+@media(max-width:590px) { .update-grid { grid-template-columns:1fr } }
+/* Seven header links: keep the desktop header inside its bar on small laptops and tablets. */
+@media(min-width:821px) and (max-width:1000px) {
+  .header .brand span { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap }
+  .navigation a { padding:0 7px;font-size:.79rem }
+  .header-row { gap:10px }
+  .header .brand { min-width:38px }
+  .header .brand img { flex:none }
+}
+@media(min-width:821px) and (max-width:900px) { .header-join { display:none } }

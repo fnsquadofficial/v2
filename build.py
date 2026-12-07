@@ -17,7 +17,7 @@ HOME = "/"
 PAGES_BASE_PATH = "/v2"
 PAGES_URL = f"https://fnsquadofficial.github.io{PAGES_BASE_PATH}"
 ROOT_LINK = re.compile(r'(\b(?:href|src)=")(/(?!/)[^"]*)')
-NAV = {"Home": HOME, "FreakyNews": "/freakynews/", "FN SMP": "/fn-smp/", "Community": "/community/", "About": "/about/"}
+NAV = {"Home": HOME, "FreakyNews": "/freakynews/", "FN SMP": "/fn-smp/", "Community": "/community/", "Wrapped": "/wrapped/", "About": "/about/"}
 SUPPORT = {"Help centre": "/help/", "Contact": "/contact/", "Policies": "/legal/", "Privacy": "/privacy/"}
 GROUP_NOTE = "Other group members can see your phone number."
 GITHUB_PRIVACY = "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
@@ -200,6 +200,7 @@ def home():
       </div>
     </section>
     <section id="projects" class="section projects">{section_head("Explore FN Squad")}{f'<div class="project-grid">{cards}</div>'}</section>
+    {squad_updates()}
     <section id="official-links" class="section">{section_head("Start here", "Find the right place to chat, play or follow updates.", link("View all official links", "/community/#official-links", cls="text-link", arrow=True))}
       <div class="shortcut-grid">
         {shortcut("FreakyHomie", "WhatsApp group · Main community chat", platform_links("main"), "whatsapp", GROUP_NOTE)}
@@ -208,6 +209,21 @@ def home():
       </div>
     </section>
     <aside class="notice home-notice"><div><h2>Need a hand?</h2><p>Find joining instructions, contact options and help with community reports.</p></div>{button("Visit Help Centre", "/help/")}</aside>'''
+
+
+def squad_updates():
+    cards = []
+    for item in sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True):
+        posted = date.fromisoformat(item["date"]).strftime("%d %b %Y")
+        if item.get("image"):
+            art = f'<img src="{esc(item["image"])}" alt="{esc(item["imageAlt"])}" width="800" height="500" loading="lazy">'
+        else:
+            art = '<div class="wrapped-art" aria-hidden="true"><span>FN</span><strong>Wrapped</strong><small>2025–26</small></div>'
+        action = link(item["cta"], item["url"], cls="text-link", arrow=True) if item.get("url") else ""
+        cards.append(f'<article class="update-card"><div class="update-art">{art}</div><div class="update-body"><time datetime="{item["date"]}">{posted}</time><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p>{action}</div></article>')
+    if not cards:
+        return ""
+    return f'<section id="squad-updates" class="section">{section_head("Squad updates", "What’s new around FN Squad.", link("Get announcements", platform_links("updates"), cls="text-link", arrow=True))}<div class="update-grid">{"".join(cards)}</div></section>'
 
 
 def shortcut(title, desc, url, platform, note=""):
@@ -305,6 +321,7 @@ def help_page():
     topics = [
         ("Joining and updates", [
             ("Which WhatsApp group is the main one?", f'<p>{link("FreakyHomie", platform_links("main"), mark="whatsapp")} is the main FN Squad WhatsApp group. {GROUP_NOTE}</p>'),
+            ("What is FN Wrapped?", '<p><a href="/wrapped/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only after you press Start. See the <a href="/privacy/#wrapped">privacy notice</a>.</p>'),
             ("Where do I follow announcements?", f'<p>Follow the {link("FreakyNews WhatsApp channel", platform_links("news"))} for news and {link("FN Squad Updates", platform_links("updates"))} for community announcements.</p>'),
         ]),
         ("Minecraft", [
@@ -372,6 +389,7 @@ def about():
           <p>All four leaders agreed to use V2 as the sole official FN Squad website, confirmed on <time datetime="2026-11-17">17 November 2026</time>. The earlier websites remain available as historical archives.</p>
           <p>The redesign builds on the frosted menu with a Liquid Glass header and controls that work in both themes. It reworks the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
           <p>FreakyNews search and topic filters run in the browser. Saved links to the old page URLs lead to the new pages.</p>
+          <p>In <time datetime="2026-12">December 2026</time>, V2 added <a href="/wrapped/">FN Wrapped 2025–26</a>, a look back at the squad’s year, and a Squad updates section on the homepage.</p>
           <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div>
         </li>
       </ol>
