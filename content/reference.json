@@ -54,6 +54,7 @@
       "source": "Sky Sports",
       "sourceUrl": "https://www.skysports.com/f1/news/13620685/abu-dhabi-gp-max-verstappen-wins-thrilling-2026-formula-1-season-finale-from-oscar-piastri-and-kimi-antonelli",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "abu-dhabi-gp-finale-2026-12-06"
     },
     {
@@ -64,6 +65,7 @@
       "source": "Malay Mail",
       "sourceUrl": "https://www.malaymail.com/news/malaysia/2026/12/06/pm-anwar-takes-a-stroll-along-kls-new-626m-elevated-walkway-linking-perdana-botanical-gardens-to-seri-negara/246174",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "kl-canopy-walkway-2026-12-06"
     },
     {
@@ -74,6 +76,7 @@
       "source": "Malay Mail",
       "sourceUrl": "https://www.malaymail.com/news/malaysia/2026/12/06/malaysia-and-singapore-agree-on-final-js-sez-master-plan-draft-eye-early-2027-launch-akmal-nasrullah-says/246171",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "js-sez-master-plan-2026-12-06"
     },
     {
@@ -84,6 +87,7 @@
       "source": "Malay Mail (Bernama)",
       "sourceUrl": "https://www.malaymail.com/news/malaysia/2026/12/06/anwar-vows-tough-action-over-spm-leaks-says-students-left-anxious-and-in-tears/246200",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "spm-leak-action-2026-12-06"
     },
     {
@@ -94,6 +98,7 @@
       "source": "Minecraft.net",
       "sourceUrl": "https://www.minecraft.net/en-us/article/deep-freeze-official-release-date",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "minecraft-deep-freeze-2026-12-04"
     },
     {
@@ -104,6 +109,7 @@
       "source": "Google Blog",
       "sourceUrl": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "google-november-recap-2026-12-03"
     },
     {
@@ -114,6 +120,7 @@
       "source": "Spotify Newsroom",
       "sourceUrl": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "spotify-wrapped-2026-12-02"
     },
     {
@@ -124,6 +131,7 @@
       "source": "The Star",
       "sourceUrl": "https://www.thestar.com.my/sport/badminton/2026/11/25/malaysia-banking-on-quality-over-quantity-in-world-tour-finals",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "bwf-world-tour-finals-2026-11-25"
     },
     {
@@ -134,6 +142,7 @@
       "source": "Take-Two Interactive",
       "sourceUrl": "https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "gta-vi-launch-2026-11-20"
     },
     {
@@ -144,6 +153,7 @@
       "source": "Gematsu",
       "sourceUrl": "https://www.gematsu.com/2026/11/the-game-awards-2026-nominees-announced",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "game-awards-nominees-2026-11-17"
     },
     {
@@ -154,6 +164,7 @@
       "source": "TGV Cinemas",
       "sourceUrl": "https://www.tgv.com.my/movie/avengers-doomsday",
       "sourceType": "Cinema listing",
+      "label": "Confirmed",
       "id": "avengers-doomsday-malaysia-2026-12-07"
     },
     {
@@ -164,6 +175,7 @@
       "source": "Samsung Global Newsroom",
       "sourceUrl": "https://news.samsung.com/global/samsung-announces-december-release-for-intelligent-eyewear-bringing-a-smarter-way-to-see-the-world",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "samsung-eyewear-2026-11-12"
     },
     {
@@ -174,6 +186,7 @@
       "source": "Google Blog",
       "sourceUrl": "https://blog.google/products-and-platforms/products/search/gemini-4-hydrogen-search-upgrade/",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "google-search-gemini-4-hydrogen-2026-11-12"
     },
     {
@@ -184,6 +197,7 @@
       "source": "Roblox Newsroom",
       "sourceUrl": "https://about.roblox.com/newsroom/2026/11/robloxs-process-for-reporting-to-law-enforcement",
       "sourceType": "Company statement",
+      "label": "Confirmed",
       "id": "roblox-safety-reporting-2026-11-12"
     },
     {
@@ -194,6 +208,7 @@
       "source": "About Netflix",
       "sourceUrl": "https://about.netflix.com/en/news/the-twilight-between-us-announcement",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "netflix-twilight-2026-11-12"
     },
     {
@@ -204,6 +219,7 @@
       "source": "The Star",
       "sourceUrl": "https://www.thestar.com.my/news/nation/2026/11/12/student-groups-can-now-get-direct-donations",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "malaysia-student-banks-2026-11-12"
     },
     {
@@ -214,6 +230,7 @@
       "source": "The Star",
       "sourceUrl": "https://www.thestar.com.my/news/nation/2026/11/12/over-99-of-matriculation-graduates-secure-public-university-places-annually",
       "sourceType": "Reported by news outlet",
+      "label": "Reported",
       "id": "matriculation-university-2026-11-12"
     },
     {
@@ -224,6 +241,7 @@
       "source": "PlayStation Blog",
       "sourceUrl": "https://blog.playstation.com/2026/11/10/playstation-plus-game-catalog-for-november-death-stranding-2-on-the-beach-like-a-dragon-pirate-yakuza-in-hawaii-atomfall-dragon-quest-iii-hd-2d-remake-and-more/",
       "sourceType": "Official lineup",
+      "label": "Confirmed",
       "id": "playstation-plus-november-2026-11-10"
     },
     {
@@ -234,6 +252,7 @@
       "source": "Minecraft Feedback / Mojang",
       "sourceUrl": "https://feedback.minecraft.net/hc/en-us/articles/50285693907213-Minecraft-Beta-Preview-26-70-24",
       "sourceType": "Official release notes",
+      "label": "Confirmed",
       "id": "minecraft-preview-267024-2026-11-10"
     },
     {
@@ -244,6 +263,7 @@
       "source": "Roblox Newsroom",
       "sourceUrl": "https://about.roblox.com/en-au/newsroom/2026/11/david-baszucki-sits-down-with-bloxy-news",
       "sourceType": "Company publication",
+      "label": "Confirmed",
       "id": "roblox-ceo-bloxy-interview-2026-11-09"
     },
     {
@@ -254,6 +274,7 @@
       "source": "Formula 1",
       "sourceUrl": "https://www.formula1.com/en/latest/article/norris-beats-verstappen-in-wet-sao-paulo-gp-thriller-as-mercedes-win-constructors-championship.7JN7MXLZf5lk5l0C3gfKGI",
       "sourceType": "Official race report",
+      "label": "Confirmed",
       "id": "f1-brazil-2026-11-08"
     },
     {
@@ -264,6 +285,7 @@
       "source": "Formula 1",
       "sourceUrl": "https://www.formula1.com/en/latest/article/formula-1-to-race-in-sao-paulo-through-to-2035-following-new-five-year-contract-extension.3RBVXeLDp6NMDUQSAIX8TL",
       "sourceType": "Official announcement",
+      "label": "Confirmed",
       "id": "f1-interlagos-2035-2026-11-07"
     },
     {
@@ -274,6 +296,7 @@
       "source": "About Netflix",
       "sourceUrl": "https://about.netflix.com/en/news/kpop-demon-hunters-for-the-fans-destination",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "netflix-kpop-fans-2026-11-05"
     },
     {
@@ -284,6 +307,7 @@
       "source": "Minecraft.net / Mojang",
       "sourceUrl": "https://www.minecraft.net/en-us/article/marketplace-content-november-2026",
       "sourceType": "Official blog",
+      "label": "Confirmed",
       "id": "minecraft-marketplace-nov-2026"
     },
     {
@@ -294,6 +318,7 @@
       "source": "About Netflix",
       "sourceUrl": "https://about.netflix.com/en/news/introducing-ai-discover",
       "sourceType": "Company announcement",
+      "label": "Confirmed",
       "id": "netflix-ai-discover-2026-11-03"
     }
   ],
