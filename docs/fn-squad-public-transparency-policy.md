@@ -1,8 +1,8 @@
 # FN Squad — Public Transparency and Privacy Governance Statement
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Published:** 13 November 2026  
-**Website references updated:** 17 November 2026  
+**Website references updated:** 8 December 2026  
 **Owner:** FN Squad (independent Malaysia-based community)  
 **Official site:** https://fnsquadofficial.github.io/v2/  
 **Privacy notice:** https://fnsquadofficial.github.io/v2/privacy/
@@ -13,7 +13,7 @@
 
 FN Squad operates a public community website and links to WhatsApp, Discord, Minecraft community activities, FreakyNews and social platforms. The website is hosted by GitHub Pages. External services are operated by their respective providers and subject to their own terms and notices.
 
-The website is informational. On the 13 November 2026 source review, its own code had **no account registration or evidence upload form, analytics scripts, advertising pixels or embedded social-media widgets**. Public site search/category filtering run in the visitor's browser; FN Squad's code does not transmit the entered search terms to FN Squad. The optional FN Wrapped page (`/wrapped/`) is a self-contained static page whose fonts and logos are embedded. After a visitor presses Start it requests 30-second song previews and artwork from Apple's iTunes Search service, so Apple receives the visitor's IP address and the song searches; it makes no requests to other companies and stores nothing in the browser.
+The website is informational. On the 13 November 2026 source review, its own code had **no account registration or evidence upload form, analytics scripts, advertising pixels or embedded social-media widgets**. Public site search/category filtering run in the visitor's browser; FN Squad's code does not transmit the entered search terms to FN Squad. The optional FN Wrapped page (`/wrapped/`) is a static page that uses the site's own fonts and logos. Only when a visitor starts it with Sound on does it request 30-second song previews and artwork from Apple's iTunes Search service, so Apple receives the visitor's IP address and the song searches. With Sound off it makes no requests to other companies, and it stores nothing in the browser. It shows aggregate chat statistics and names the most active members by display name; members can ask to be removed (see the privacy notice, section "FN Wrapped stats").
 
 The site's **fn-theme** value records an optional light/dark appearance preference in browser local storage. The visitor can clear it through browser settings. GitHub Pages separately collects technical hosting information, including IP addresses, under GitHub's privacy policies. Browsing must not be treated as anonymous.
 
@@ -40,6 +40,8 @@ People may ask about data held by FN Squad, correct inaccurate information, requ
 Malaysia's Personal Data Protection Commissioner / JPDP: https://www.pdp.gov.my/  
 Malaysian Communications and Multimedia Commission complaints portal: https://aduan.mcmc.gov.my/  
 Other competent authorities may apply based on the jurisdiction.
+
+FN Squad aims to acknowledge requests within 7 days and reply within 14 days. These are service targets: any shorter legal deadline takes priority. Identity documents are not requested by default; identity is checked proportionately.
 
 ## 5. Data retention and security
 
@@ -81,7 +83,13 @@ The public website privacy notice is the first point of reference. This statemen
 
 This statement will be reviewed when practices or laws materially change. The public may submit concerns through the private route above. Nothing in it diminishes rights granted by applicable law.
 
-## 9. Official primary references
+## 9. Transparency reports
+
+| Date | Platform | What happened | Impact | Response |
+|---|---|---|---|---|
+| 18 Oct 2026 | WhatsApp channel | WhatsApp's Channel alerts reported the FN Squad channel closed in Belarus because some updates may contain copyrighted material claimed or reported by a rights holder. The notice did not name the posts or the rights holder. | Users with a Belarus (+375) number cannot see or follow the channel. No change elsewhere; no change to ownership, admin access or existing posts was reported. | Review recent posts for third-party material, remove or replace anything not cleared, check WhatsApp's guidance for a review option, credit and get permission for others' work, and inform followers. Published at https://fnsquadofficial.github.io/v2/legal/#notices. |
+
+## 10. Official primary references
 
 - Malaysia JPDP — https://www.pdp.gov.my/en/akta709/
 - Malaysia MCMC — https://www.mcmc.gov.my/
@@ -100,5 +108,5 @@ This statement will be reviewed when practices or laws materially change. The pu
 - China National People's Congress — https://www.npc.gov.cn/
 - ISO — https://www.iso.org/
 
-*Public governance statement — version 1.0 (13 November 2026). The internal FN Squad operations handbook is a separate restricted document.*
+*Public governance statement — version 1.2 (8 December 2026). Aligned with the internal FN Squad operations handbook v1.3 (13 November 2026), which is a separate restricted document.*
 

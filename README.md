@@ -31,7 +31,7 @@ python3 build.py --serve
 
 Open [localhost:8000/v2/](http://localhost:8000/v2/). The preview uses the same `/v2/` path and 404 page as the hosted site. `python3 build.py` on its own builds `dist/` without serving it.
 
-The build stops with a clear message if `content/reference.json` has a problem, such as a story without a source link, a duplicate story ID or a Squad update image that doesn't exist.
+The build stops with a clear message if `content/reference.json` has a problem, such as a story without a source link or a `label` (Confirmed, Reported, Rumour or Opinion), a duplicate story ID or a Squad update image that doesn't exist.
 
 ## Checks
 

@@ -501,3 +501,17 @@ code { color:var(--ink);border-radius:4px;padding:1px 4px;background:var(--panel
   .header .brand img { flex:none }
 }
 @media(min-width:821px) and (max-width:900px) { .header-join { display:none } }
+
+/* QA 8 Dec 2026 */
+/* Hero: between 591px and 1050px the art box's min-height plus aspect-ratio forced a ~440px minimum width and pushed the page sideways at 821-940px. */
+.hero > * { min-width:0 }
+@media(min-width:591px) and (max-width:1050px) { .hero-art { aspect-ratio:auto } }
+/* FreakyNews: show the filter bar from first paint when JavaScript runs, so the feed doesn't jump when app.js reveals it. */
+.js #news-controls[hidden] { display:block!important }
+.story-label { color:var(--ink);text-transform:uppercase;letter-spacing:.06em;font-size:.7rem }
+.footer-legal { margin-top:18px;max-width:62rem;font-size:.74rem;color:var(--muted) }
+.footer-legal a { color:var(--ink);font-weight:700 }
+.channel-notice h3 { font-size:clamp(1.15rem,2.2vw,1.45rem);letter-spacing:-.04em }
+.prose h3 + p, .prose h3 + ul { margin-top:6px }
+/* WCAG 2.5.8: give standalone text links a 24px-high target, not just enough spacing. */
+.text-link,.subtle a { min-height:24px;align-items:center }
