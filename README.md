@@ -38,12 +38,14 @@ The build stops with a clear message if `content/reference.json` has a problem, 
 Every pull request runs **Check the site** in GitHub Actions. To run the same checks locally after building:
 
 ```sh
+python3 scripts/check_secrets.py
 python3 scripts/check_site.py
 node --check dist/app.js
 node --check dist/theme.js
+python3 scripts/check_wrapped_js.py
 ```
 
-The checks cover missing local files and `#section` links, duplicate IDs, images without alt text or a set size, URLs outside `/v2/`, new-tab links without `rel="noopener"`, page titles, descriptions and canonical URLs, structured data, and whether the sitemap matches the indexable pages.
+The checks cover missing local files and `#section` links, duplicate IDs, images without alt text or a set size, URLs outside `/v2/`, new-tab links without `rel="noopener"`, page titles, descriptions and canonical URLs, structured data, and whether the sitemap matches the indexable pages. `check_secrets.py` fails if a webhook, token or private key appears anywhere in the repository, and `check_wrapped_js.py` syntax-checks FN Wrapped's inline script. The deploy runs the same checks. Dependabot (`.github/dependabot.yml`) proposes GitHub Actions updates monthly.
 
 ## Deploy
 
@@ -52,6 +54,7 @@ Deploys are manual. After merging to `main`, open **Actions → Deploy to GitHub
 ## Security and privacy notes
 
 - GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. The pages load nothing from other sites. Keep it that way, or update `CSP` in `build.py` when adding an embed.
+- FN Wrapped has its own Content-Security-Policy in `static/wrapped/index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy.
 - FN Wrapped requests song previews from Apple only after a visitor starts it with Sound on. The privacy notice (`privacy()` in `build.py`) describes this and how members can ask to be removed. Update both together.
 
 The domain-root `robots.txt` is managed in `fnsquadofficial/fnsquadofficial.github.io` and advertises the V2 sitemap. The copy under `/v2/robots.txt` is informational; crawlers use the host-root file.

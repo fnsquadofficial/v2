@@ -30,9 +30,11 @@ jobs:
         run: python3 build.py
       - name: Validate the public site
         run: |
+          python3 scripts/check_secrets.py
           python3 scripts/check_site.py
           node --check dist/app.js
           node --check dist/theme.js
+          python3 scripts/check_wrapped_js.py
       - name: Upload the static site
         uses: actions/upload-pages-artifact@v4
         with:

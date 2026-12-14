@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 STATIC = ROOT / "static"
 BUILD_MARKER = ".fn-squad-build"
-DATA = json.loads((ROOT / "content/reference.json").read_text())
+DATA = json.loads((ROOT / "content/reference.json").read_text(encoding="utf-8"))
 CONFIG = DATA["links"]
 EMAIL = "fnsquadofficial@gmail.com"
 DISCORD = CONFIG["discordInviteUrl"]
@@ -46,7 +46,6 @@ ISO_SECURITY = "https://www.iso.org/standard/27001"
 ISO_PRIVACY = "https://www.iso.org/standard/27701"
 BEFRIENDERS = "https://www.befrienders.org.my/"
 TALIAN_KASIH = "https://www.malaysia.gov.my/en/topics/talian-kasih-15999"
-WHATSAPP_CHANNEL_GUIDELINES = "https://faq.whatsapp.com/1318001139066835"
 W3C = "https://www.w3.org/TR/WCAG22/"
 WHATSAPP_PRIVACY = "https://www.whatsapp.com/legal/privacy-policy"
 WHATSAPP_CHANNELS = "https://faq.whatsapp.com/1318001139066835"
@@ -68,6 +67,8 @@ JURISDICTION_NOTE = ("FN Squad is based in Malaysia. Our privacy approach is inf
 JURISDICTION_NOTE_MS = ("FN Squad berpangkalan di Malaysia. Pendekatan privasi kami berpandukan undang-undang Malaysia dan amalan "
                         "baik privasi serta keselamatan antarabangsa. Pemakaian undang-undang luar negara bergantung pada aktiviti "
                         "kami dan bidang kuasa anda. Tiada pengiktirafan pengawal selia atau pensijilan ISO dituntut.")
+# Short forms for the FreakyNews feed intro.
+LABEL_SHORT = {"Confirmed": "an official source", "Reported": "a news outlet says it", "Rumour": "unverified", "Opinion": "a view, not a report"}
 NEWS_LABELS = {
     "Confirmed": "Confirmed by an official source or the company involved.",
     "Reported": "A reputable outlet reports it. We have not confirmed it independently.",
@@ -396,8 +397,10 @@ def news():
         label = " · ".join(TOPICS[key] for key in tags.split())
         published = date.fromisoformat(item["date"]).strftime("%d %b %Y")
         cards.append(f'''<article class="story" id="{item["id"]}" data-topics="{esc(tags)}"><div class="story-meta"><span>{label}</span><time datetime="{item["date"]}">{published}</time></div><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p><div class="story-source">{link(item["source"], item["sourceUrl"], cls="text-link", arrow=True)}<small><strong class="story-label">{esc(item["label"])}</strong> · {esc(item["sourceType"])}</small></div></article>''')
+    used = [name for name in NEWS_LABELS if any(story["label"] == name for story in stories)]
+    label_text = ", ".join(f"<strong>{name}</strong> ({LABEL_SHORT[name]})" for name in used)
     return f'''<div class="split-intro">{intro("News and culture", "FreakyNews", "A community-curated feed about gaming, tech, Malaysia and culture. Each summary links to its source and says whether it is confirmed or reported.", button("Follow on WhatsApp", platform_links("news"), "whatsapp", "whatsapp") + button("Editorial standards", "/editorial/"))}<div class="news-intro-art" aria-hidden="true"><div class="news-lines"></div><div class="news-stamp"><span>FREAKY</span><strong>NEWS</strong></div></div></div>
-    <section class="section" id="feed"><div id="how-it-works">{section_head("The feed", f"Last curated on {last_updated}. Every story carries a label: <strong>Confirmed</strong> (an official source) or <strong>Reported</strong> (a news outlet says it). See the <a href=\"/editorial/#labels\">labels</a>.")}</div>
+    <section class="section" id="feed"><div id="how-it-works">{section_head("The feed", f"Last curated on {last_updated}. Every story carries a label. Labels used here: {label_text}. See the <a href=\"/editorial/#labels\">labels</a>.")}</div>
       <div id="news-controls" hidden><div class="filters" role="group" aria-label="Filter news by topic">{filters}</div><div class="search-row"><label for="news-search">Search stories</label><input id="news-search" type="search" autocomplete="off" placeholder="Title, topic or source"><span id="story-count" role="status"></span></div></div>
       <div class="story-grid">{''.join(cards)}</div>
       <aside class="notice" id="no-stories" aria-labelledby="no-stories-title" hidden><div><h3 id="no-stories-title">No stories found</h3><p>Try another search or clear your filters.</p></div><button class="button button-plain" id="clear-news" type="button">Clear filters</button></aside>
@@ -556,7 +559,7 @@ def legal():
         <h3><time datetime="2026-10-18">18 October 2026</time>: WhatsApp channel closed in Belarus</h3>
         <p>WhatsApp told us through Channel alerts that the FN Squad WhatsApp channel is closed in Belarus. The notice says some updates may contain copyrighted material that a rights holder claimed or reported under WhatsApp’s licensing agreements. It did not name the posts or the rights holder.</p>
         <ul><li>People with a Belarus (+375) phone number can’t see or follow the channel.</li><li>Everyone else is unaffected and keeps getting updates as normal.</li><li>The notice reported no change to channel ownership, admin access or existing posts.</li><li>This is a regional restriction for a copyright claim. It is not a worldwide ban, a deletion or a safety violation.</li></ul>
-        <p>What we are doing: reviewing recent posts for music, clips, images, screenshots or articles used without permission; removing or replacing anything that may belong to someone else; checking the {link("WhatsApp Channels guidance", WHATSAPP_CHANNEL_GUIDELINES)} for a review option; and crediting owners and asking permission whenever we share other people’s work. See our <a href="/editorial/#copyright">copyright standards</a>.</p>
+        <p>What we are doing: reviewing recent posts for music, clips, images, screenshots or articles used without permission; removing or replacing anything that may belong to someone else; checking the {link("WhatsApp Channels guidance", WHATSAPP_CHANNELS)} for a review option; and crediting owners and asking permission whenever we share other people’s work. See our <a href="/editorial/#copyright">copyright standards</a>.</p>
       </section>
       <section id="contact"><h2>Contact and requests</h2><p>Use the <a href="/contact/">FN Squad contact page</a> for private questions, reports, tips and corrections.</p></section>
       <section id="accessibility"><h2>Accessibility</h2><p>FN Squad aims to meet the {link("W3C Web Content Accessibility Guidelines (WCAG 2.2)", W3C, arrow=True)} at Level AA. On 8 December 2026, automated checks with axe-core and Lighthouse found no issues on the main pages, in light and dark mode, on desktop and mobile. Automated tools can’t catch everything and a full manual audit is still pending, so <a href="/contact/">contact FN Squad</a> if you hit a barrier.</p></section>
@@ -582,7 +585,7 @@ def editorial():
     labels = "".join(f"<li><strong>{name}:</strong> {esc(meaning)}</li>" for name, meaning in NEWS_LABELS.items())
     return document("Editorial standards", "How FreakyNews chooses sources, labels stories, handles tips and corrects mistakes.", [
         ("purpose", "Scope", "<p>FreakyNews is FN Squad’s community news channel for gaming, tech, pop culture, sports, Malaysia and memes. We aim to be fast, fun and accurate, and speed never beats accuracy. A late post is better than a false one.</p>"),
-        ("labels", "Labels", f"<p>Every story says how sure we are:</p><ul>{labels}</ul><p>Leaks are always labelled Rumour or Leak and never presented as confirmed. Sponsored or partner posts are labelled clearly, and advertising never changes what we report.</p>"),
+        ("labels", "Labels", f"<p>Every story says how sure we are:</p><ul>{labels}</ul><p>Leaks are always labelled Rumour and never presented as confirmed. Sponsored or partner posts are labelled clearly, and advertising never changes what we report.</p>"),
         ("sources", "Sourcing and verification", "<p>Every story needs a traceable source: a link, or a screenshot showing the account and date. Anonymous forwards alone are not a source. We confirm stories with at least one other reliable source, and aim for two for sensitive ones.</p><p>Before posting we check who the original source is, whether a credible outlet or official page has it, the date, whether images or video are genuine and not old footage with a new caption, and whether it could harm someone if wrong. Headlines must match the facts, with no clickbait.</p>"),
         ("sensitive", "Sensitive stories", "<p>Crime, accidents, deaths, health claims, politics, race, religion, royalty, court cases and anything involving minors or private individuals need two editors: one prepares the post and another approves it. We report police and court matters only as officially stated, don’t name suspects before official confirmation, and don’t post graphic images or identify victims or minors. When unsure, we don’t post.</p>"),
         ("tips", "Tips from the community", '<p>Anyone can send a tip through the <a href="/contact/#tips">tip contact</a> or to an editor. Tips are treated as leads, not facts, until verified. We credit tipsters only with their consent, protect those who want to stay anonymous, and don’t pay for tips. Every tipster hears back: received, published or not used.</p>'),
