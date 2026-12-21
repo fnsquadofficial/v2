@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
-# Deploys only when started by hand: Actions → Deploy to GitHub Pages → Run workflow.
-# Run it after merging to main, or the live site stays on the previous version.
+# Deploys automatically on every push to main, which includes every merged pull request.
+# Manual fallback: Actions → Deploy to GitHub Pages → Run workflow (e.g. to redeploy without a new commit).
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,9 +12,11 @@ permissions:
   pages: write
   id-token: write
 
+# One deploy at a time. A newer push waits for the running deploy instead of cancelling it,
+# so a half-finished deployment is never cut off; only the latest queued run goes out.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
