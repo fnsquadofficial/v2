@@ -49,7 +49,7 @@ The checks cover missing local files and `#section` links, duplicate IDs, images
 
 ## Deploy
 
-Deploys are manual. After merging to `main`, open **Actions → Deploy to GitHub Pages → Run workflow**, select `main` and run it. The workflow (`.github/workflows/pages.yml`) builds the site, runs the checks and publishes `dist/`. Until it runs, the live site stays on the previous version. The repository's **Settings → Pages → Source** must be set to **GitHub Actions**.
+Deploys are automatic. Every push to `main` (including every merged pull request) runs `.github/workflows/pages.yml`, which builds the site, runs the checks and publishes `dist/`. If a check fails, nothing is published and the live site stays on the previous version. To redeploy without a new commit, open **Actions → Deploy to GitHub Pages → Run workflow** and pick `main`. The repository's **Settings → Pages → Source** must be set to **GitHub Actions**.
 
 ## Security and privacy notes
 
