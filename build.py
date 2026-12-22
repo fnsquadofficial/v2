@@ -15,6 +15,7 @@ import shutil
 from base64 import b64encode
 from datetime import date
 from hashlib import sha256
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -815,10 +816,32 @@ def minify(output):
         wrapped.write_text(page, encoding="utf-8")
 
 
+class InlineScripts(HTMLParser):
+    """Collect the text of every script written in a page. Scripts loaded from a file, and data blocks, are left out."""
+    def __init__(self, page):
+        super().__init__()
+        self.found = []
+        self.inside = False
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.inside = tag == "script" and "src" not in attrs and attrs.get("type") != "application/ld+json"
+        if self.inside:
+            self.found.append("")
+
+    def handle_endtag(self, tag):
+        self.inside = False
+
+    def handle_data(self, data):
+        if self.inside:
+            self.found[-1] += data
+
+
 def script_hashes(page):
     """CSP sources that allow exactly the inline scripts in this page, and no others."""
-    scripts = re.findall(r"<script>(.*?)</script>", page, re.S)
-    return " ".join(f"'sha256-{b64encode(sha256(script.encode()).digest()).decode()}'" for script in scripts)
+    return " ".join(f"'sha256-{b64encode(sha256(script.encode()).digest()).decode()}'" for script in InlineScripts(page).found)
 
 
 def lock_scripts(page, name):
