@@ -12,7 +12,10 @@ import html
 import json
 import re
 import shutil
+from base64 import b64encode
 from datetime import date
+from hashlib import sha256
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -32,7 +35,10 @@ TAGLINE = "Independent creator and gaming community in Malaysia."
 # Pages are static and load nothing from other sites, so they can use a strict policy.
 # GitHub Pages cannot send custom headers; a <meta> policy covers everything except frame-ancestors.
 STATS_ID = DATA.get("statsWebsiteId", "")
-CSP = "default-src 'self'; connect-src 'self' https://gateway.umami.is; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"
+# Everything is blocked unless it is listed here. A new kind of file (video, say) needs its own entry.
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; "
+       "connect-src 'self' https://gateway.umami.is; base-uri 'self'; form-action 'none'; upgrade-insecure-requests")
+MOVED_SCRIPT = 'const target = document.getElementById("destination"); window.location.replace(target.href + window.location.search + window.location.hash);'
 # FN Wrapped editions, oldest first. Each lives in static/wrapped/YEAR/ and keeps that address for good.
 # /wrapped/ always opens the last one, so a new edition goes live when its year is added here.
 WRAPPED_EDITIONS = ("2026",)
@@ -142,6 +148,7 @@ def structured_data(route, name, description):
         graph += [
             {"@type": "Organization", "@id": f"{PAGES_URL}/#organization", "name": SITE_NAME, "url": f"{PAGES_URL}/",
              "logo": f"{PAGES_URL}/assets/fn-icon-512.png", "email": EMAIL, "description": TAGLINE,
+             "publishingPrinciples": f"{PAGES_URL}/editorial/",
              "sameAs": [item["url"] for item in CONFIG["socialLinks"]]},
             {"@type": "WebSite", "@id": f"{PAGES_URL}/#website", "url": f"{PAGES_URL}/", "name": SITE_NAME,
              "inLanguage": "en-MY", "publisher": {"@id": f"{PAGES_URL}/#organization"}},
@@ -440,6 +447,12 @@ def smp():
 TOPICS = {"all": "All stories", "gaming": "Gaming", "tech": "Tech", "malaysia": "Malaysia", "entertainment": "Entertainment", "sports": "Sports"}
 
 
+def correction_notes(story):
+    """Dated notes for a story that was changed after it was published because something in it was wrong."""
+    return "".join(f'<p class="story-correction"><strong>Corrected <time datetime="{note["date"]}">{note["date"]}</time>:</strong> {esc(note["note"])}</p>'
+                   for note in story.get("corrections", []))
+
+
 def news():
     stories = sorted(DATA["stories"], key=lambda story: story["date"], reverse=True)
     last_updated = f'<time datetime="{DATA["updated"]}">{DATA["updated"]}</time>'
@@ -449,7 +462,7 @@ def news():
         tags = " ".join(key for key in item["category"].split() if key in TOPICS)
         label = " · ".join(TOPICS[key] for key in tags.split())
         published = date.fromisoformat(item["date"]).isoformat()
-        cards.append(f'''<article class="story" id="{item["id"]}" data-topics="{esc(tags)}" data-label="{esc(item["label"])}"><div class="story-meta"><span>{label}</span><time datetime="{item["date"]}">{published}</time></div><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p><div class="story-source">{link(item["source"], item["sourceUrl"], cls="text-link", arrow=True)}<small><strong class="story-label">{esc(item["label"])}</strong> · {esc(item["sourceType"])}</small></div></article>''')
+        cards.append(f'''<article class="story" id="{item["id"]}" data-topics="{esc(tags)}" data-label="{esc(item["label"])}"><div class="story-meta"><span>{label}</span><time datetime="{item["date"]}">{published}</time></div><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p>{correction_notes(item)}<div class="story-source">{link(item["source"], item["sourceUrl"], cls="text-link", arrow=True)}<small><strong class="story-label">{esc(item["label"])}</strong> · {esc(item["sourceType"])}</small></div></article>''')
     used = [name for name in NEWS_LABELS if any(story["label"] == name for story in stories)]
     label_text = ", ".join(f"<strong>{name}</strong> ({LABEL_SHORT[name]})" for name in used)
     return f'''{intro("/freakynews/", "News and culture", "Freaky<br><em>News.</em>", "A community-curated feed about gaming, tech, Malaysia and culture. Each summary links to its source and says whether it is confirmed or reported.", button("Follow on WhatsApp", platform_links("news"), "whatsapp", "whatsapp") + button("Editorial standards", "/editorial/"), '<div class="block-art stamp" aria-hidden="true"><div class="news-stamp"><span>Freaky</span><strong>News</strong></div></div>')}
@@ -645,16 +658,18 @@ def editorial():
     labels = "".join(f"<li><strong>{name}:</strong> {esc(meaning)}</li>" for name, meaning in NEWS_LABELS.items())
     return document("/editorial/", "Editorial standards", "How FreakyNews chooses sources, labels stories, handles tips and corrects mistakes.", [
         ("purpose", "Scope", "<p>FreakyNews is FN Squad’s community news channel for gaming, tech, pop culture, sports, Malaysia and memes. We aim to be fast, fun and accurate, and speed never beats accuracy. A late post is better than a false one.</p>"),
+        ("who", "Who runs it", '<p>FreakyNews is run by FN Squad, an independent community in Malaysia. It is owned by Faiz (founder) and Harkesh (co-founder). The <a href="/about/#the-four">team page</a> lists the people behind it and what each one does. Contact the editors through the <a href="/contact/#editorial">editorial contact</a>.</p>'),
         ("labels", "Labels", f"<p>Every story says how sure we are:</p><ul>{labels}</ul><p>Leaks are always labelled Rumour and never presented as confirmed. Sponsored or partner posts are labelled clearly, and advertising never changes what we report.</p>"),
         ("sources", "Sourcing and verification", "<p>Every story needs a traceable source: a link, or a screenshot showing the account and date. Anonymous forwards alone are not a source. We confirm stories with at least one other reliable source, and aim for two for sensitive ones.</p><p>Before posting we check who the original source is, whether a credible outlet or official page has it, the date, whether images or video are genuine and not old footage with a new caption, and whether it could harm someone if wrong. Headlines must match the facts, with no clickbait.</p>"),
         ("sensitive", "Sensitive stories", "<p>Crime, accidents, deaths, health claims, politics, race, religion, royalty, court cases and anything involving minors or private individuals need two editors: one prepares the post and another approves it. We report police and court matters only as officially stated, don’t name suspects before official confirmation, and don’t post graphic images or identify victims or minors. When unsure, we don’t post.</p>"),
         ("tips", "Tips from the community", '<p>Anyone can send a tip through the <a href="/contact/#tips">tip contact</a> or to an editor. Tips are treated as leads, not facts, until verified. We credit tipsters only with their consent, protect those who want to stay anonymous, and don’t pay for tips. Every tipster hears back: received, published or not used.</p>'),
+        ("ai", "AI and automation", "<p>We use an AI assistant to help find leads, check sources and draft the story summaries on this website. FN Squad approves stories before they are published here and is responsible for what they say.</p><p>The FreakyNews page shows the newest stories first, in the same order for everyone. It doesn’t pick stories based on who you are or what you read.</p>"),
         ("copyright", "Copyright and credit", "<p>We summarise in our own words and link to the original instead of copying articles. We use images and clips only when they are official press material, openly licensed, our own, or shared with permission and credit, and we never remove watermarks. Memes are credited where the creator is known and removed on request.</p><p>After a copyright claim closed the FN Squad WhatsApp channel in Belarus in <time datetime=\"2026-10\">2026-10</time>, we are reviewing older posts and replacing anything we don’t have the rights to. See the <a href=\"/legal/#notices\">service notice</a>.</p>"),
-        ("corrections", "Corrections and takedowns", '<p>Use the <a href="/contact/#editorial">editorial contact</a> and include the story link, the statement in question and any source that can help verify it. Editors reply within 24 hours. When we get something wrong, we post a visible correction and edit or remove the original. If a post could cause serious harm or legal risk, we remove it first and review it after.</p>'),
+        ("corrections", "Corrections and takedowns", '<p>Use the <a href="/contact/#editorial">editorial contact</a> and include the story link, the statement in question and any source that can help verify it. Editors reply within 24 hours. When we get something wrong, we post a visible correction and edit or remove the original. On this website, a corrected story shows a dated note that says what changed. If a post could cause serious harm or legal risk, we remove it first and review it after.</p>'),
         ("fairness", "Fairness and conflicts of interest", "<p>Staff declare personal ties to a story and step away from it. We report facts about esports and online drama without piling on individuals, and our memes punch up, never down.</p>"),
     ], '''<section id="bm" lang="ms-MY"><h2>Piawaian Editorial FreakyNews</h2>
-    <p>Utamakan sumber asal dan laporan yang boleh dipercayai. Semak tarikh, konteks dan bukti sokongan. Setiap berita dilabel <strong>Disahkan</strong> (sumber rasmi), <strong>Dilaporkan</strong> (dilaporkan oleh media, belum disahkan sendiri), <strong>Khabar angin</strong> atau <strong>Pendapat</strong>.</p>
-    <p>Berhati-hati dengan dakwaan dan maklumat yang mengenal pasti individu, terutamanya kanak-kanak. Hormati hak cipta dan nyatakan sumber. Untuk pembetulan, berikan pautan artikel dan butiran kesilapan melalui <a href="/contact/#editorial">saluran editorial</a>; editor akan membalas dalam masa 24 jam.</p></section>''')
+    <p>Utamakan sumber asal dan laporan yang boleh dipercayai. Semak tarikh, konteks dan bukti sokongan. Rumusan berita di laman ini dirangka dengan bantuan AI, dan FN Squad meluluskannya sebelum diterbitkan. Setiap berita dilabel <strong>Disahkan</strong> (sumber rasmi), <strong>Dilaporkan</strong> (dilaporkan oleh media, belum disahkan sendiri), <strong>Khabar angin</strong> atau <strong>Pendapat</strong>.</p>
+    <p>Berhati-hati dengan dakwaan dan maklumat yang mengenal pasti individu, terutamanya kanak-kanak. Hormati hak cipta dan nyatakan sumber. Untuk pembetulan, berikan pautan artikel dan butiran kesilapan melalui <a href="/contact/#editorial">saluran editorial</a>; editor akan membalas dalam masa 24 jam. Berita yang dibetulkan di laman ini memaparkan nota bertarikh tentang perubahan yang dibuat.</p></section>''')
 
 
 PAGES = [
@@ -719,6 +734,10 @@ def validate_content():
             errors.append(f"{where}: label must be one of {', '.join(NEWS_LABELS)}")
         if story.get("sourceUrl") and not story["sourceUrl"].startswith("https://"):
             errors.append(f"{where}: sourceUrl must start with https://")
+        for note in story.get("corrections", []):
+            check_date(f"{where} correction", note.get("date"))
+            if not note.get("note"):
+                errors.append(f"{where}: each correction needs a note that says what changed")
         if not any(topic in TOPICS for topic in str(story.get("category", "")).split()):
             errors.append(f"{where}: category needs at least one of {', '.join(key for key in TOPICS if key != 'all')}")
     for number, item in enumerate(DATA.get("squadUpdates", []), 1):
@@ -797,6 +816,42 @@ def minify(output):
         wrapped.write_text(page, encoding="utf-8")
 
 
+class InlineScripts(HTMLParser):
+    """Collect the text of every script written in a page. Scripts loaded from a file, and data blocks, are left out."""
+    def __init__(self, page):
+        super().__init__()
+        self.found = []
+        self.inside = False
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.inside = tag == "script" and "src" not in attrs and attrs.get("type") != "application/ld+json"
+        if self.inside:
+            self.found.append("")
+
+    def handle_endtag(self, tag):
+        self.inside = False
+
+    def handle_data(self, data):
+        if self.inside:
+            self.found[-1] += data
+
+
+def script_hashes(page):
+    """CSP sources that allow exactly the inline scripts in this page, and no others."""
+    return " ".join(f"'sha256-{b64encode(sha256(script.encode()).digest()).decode()}'" for script in InlineScripts(page).found)
+
+
+def lock_scripts(page, name):
+    """Swap 'unsafe-inline' for hashes, so a script slipped into the page can't run. Do this last: any later edit breaks the hash."""
+    page, swaps = re.subn(r"(script-src [^;]*)'unsafe-inline'", lambda match: match[1] + script_hashes(page), page, count=1)
+    if not swaps:
+        raise SystemExit(f"{name}: the Content-Security-Policy needs script-src with 'unsafe-inline', which the build replaces with hashes.")
+    return page
+
+
 def write_wrapped(output):
     """Check every FN Wrapped edition, then make /wrapped/ open the latest one."""
     folders = sorted(path.name for path in (output / "wrapped").iterdir())
@@ -812,12 +867,13 @@ def write_wrapped(output):
         for path in sorted(set(re.findall(r"""\.\./\.\./([^"'`)#\s]*)""", page))):
             if not (output / path).exists():
                 raise SystemExit(f"static/wrapped/{year}/index.html uses static/{path}, which does not exist.")
+        (folder / "index.html").write_text(lock_scripts(page, f"static/wrapped/{year}/index.html"), encoding="utf-8")
     # The page is copied, not redirected, so it opens at once and link previews work. Its address changes to
     # the edition's own before stats.js runs, so copied links stay right and each edition has one set of counts.
     home = f"{PAGES_BASE_PATH}/wrapped/{year}/"
     page = page.replace("../../", f"{PAGES_BASE_PATH}/")
     page = page.replace("</title>", f"</title><script>history.replaceState(null,'','{home}'+location.search+location.hash)</script>", 1)
-    (output / "wrapped/index.html").write_text(page, encoding="utf-8")
+    (output / "wrapped/index.html").write_text(lock_scripts(page, "wrapped/index.html"), encoding="utf-8")
 
 
 def build(output=DIST):
@@ -842,8 +898,8 @@ def build(output=DIST):
             # Old flat URLs (/about.html) forward to the current pages and keep any #section.
             legacy = output / (route.strip("/") + ".html")
             write_page(legacy, f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
-<body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>const target = document.getElementById("destination"); window.location.replace(target.href + window.location.search + window.location.hash);</script></body></html>''')
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {script_hashes(f"<script>{MOVED_SCRIPT}</script>")}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
+<body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>{MOVED_SCRIPT}</script></body></html>''')
     write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("/404/", "404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), error=True))
 
     def entry(route):

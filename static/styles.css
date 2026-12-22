@@ -317,6 +317,7 @@ code { color:var(--ink);border-radius:4px;padding:1px 5px;background:var(--panel
 .story-meta span { text-transform:uppercase }
 .story h3 { font-size:1.42rem;line-height:1.12;letter-spacing:-.04em;margin:var(--s3) 0 9px }
 .story p { color:var(--muted);font-size:.92rem;margin-bottom:var(--s4) }
+.story-correction { border-left:4px solid var(--c,var(--lime));padding-left:var(--s3);font-size:.88rem }
 .story-source { margin-top:auto;border-top:1px solid var(--line);padding-top:var(--s3) }
 .story-source a { font-size:.88rem }
 .story-source small { display:block;font-size:.75rem;color:var(--muted) }
