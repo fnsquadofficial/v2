@@ -23,4 +23,5 @@ jobs:
         run: |
           node --check dist/app.js
           node --check dist/theme.js
+          node --check dist/stats.js
           python3 scripts/check_wrapped_js.py

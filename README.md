@@ -14,7 +14,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | --- | --- | --- |
 | `build.py` | Page templates (Home, FreakyNews, FN SMP, Community, About, Help, Contact and the policies) and the build script | Yes |
 | `content/reference.json` | Official links, FreakyNews stories and homepage Squad updates | Yes |
-| `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, images and fonts in `assets/`, and the FN Wrapped page in `wrapped/` | Yes |
+| `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, `stats.js`, images and fonts in `assets/`, and the FN Wrapped page in `wrapped/` | Yes |
 | `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
 | `scripts/check_site.py` | Checks run on the build before every deploy and pull request | Yes |
 | `scripts/make_fonts.py` | Makes the small font files. Only needed when a font changes | Yes |
@@ -65,6 +65,7 @@ python3 scripts/check_secrets.py
 python3 scripts/check_site.py
 node --check dist/app.js
 node --check dist/theme.js
+node --check dist/stats.js
 python3 scripts/check_wrapped_js.py
 ```
 
@@ -74,9 +75,19 @@ The checks cover missing local files and `#section` links, duplicate IDs, images
 
 Deploys are automatic. Every push to `main` (including every merged pull request) runs `.github/workflows/pages.yml`, which builds the site, runs the checks and publishes `dist/`. If a check fails, nothing is published and the live site stays on the previous version. To redeploy without a new commit, open **Actions → Deploy to GitHub Pages → Run workflow** and pick `main`. The repository's **Settings → Pages → Source** must be set to **GitHub Actions**.
 
+## Visitor stats
+
+`static/stats.js` sends anonymous, cookie-free counts from every page and FN Wrapped to [Umami Cloud](https://cloud.umami.is/). The dashboard is private to the Umami account that owns the site. Keep Umami's **Share URL** off, or anyone with that link can see it.
+
+- **Setup:** `statsWebsiteId` in `content/reference.json` is the Website ID from Umami. It is visible in the page source and is not a secret. The build stops without it, because the privacy notice says visits are counted.
+- **Events:** `link-out`, `news-topic`, `news-search` (never the words), `question-open`, `theme`, `copy-address`, `leave` (time and reading depth), and in FN Wrapped `wrapped-start`, `wrapped-slide`, `wrapped-finish`, `wrapped-song`, `wrapped-player`, `wrapped-save-card`, `wrapped-share` and `wrapped-replay`.
+- **Never counted:** the safety, reporting and support sections, links to helplines, local previews, and visitors who opted out or whose browser sends Global Privacy Control or Do Not Track.
+- **Adding an event:** call `send()` in `stats.js`, or `stat()` in FN Wrapped, and add it to the privacy notice in both languages and to this list. Never send names, typed text or anything about reports.
+- **Not counting yourself:** press "Don't count my visits" on the privacy page, once per browser.
+
 ## Security and privacy notes
 
-- GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. The pages load nothing from other sites. Keep it that way, or update `CSP` in `build.py` when adding an embed.
+- GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. The pages load nothing from other sites and connect only to `gateway.umami.is` for visit counts. Keep it that way, or update `CSP` in `build.py` when adding an embed.
 - FN Wrapped has its own Content-Security-Policy in `static/wrapped/index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy.
 - Each FN Wrapped slide has its own song: the slide's `data-song` matches an `id` in the `T` list in `static/wrapped/index.html`. To swap a song, edit its line there.
 - FN Wrapped has one chapter per app (WhatsApp, then Instagram), then a chapter that combines them. Combined totals, talkers and yearly counts are added up from the `APPS` list in the page's script. To add an app, add its entry there and its slides above the combined chapter, then recheck the hand-written headlines and `SUM`.
