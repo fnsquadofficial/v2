@@ -13,7 +13,7 @@
   function setTheme(theme) {
     root.dataset.theme = theme;
     const dark = theme === "dark";
-    const color = dark ? "#111214" : "#f2f3f4";
+    const color = dark ? "#111214" : "#f4f5f1";
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
       meta.content = color;
     }

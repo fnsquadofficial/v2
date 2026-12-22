@@ -21,6 +21,18 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 
 FN Wrapped (`static/wrapped/index.html`) is a self-contained page. It uses the site's shared fonts and logos from `static/assets/`, is kept out of search engines on purpose (it names members next to their chat stats), and is not in the sitemap.
 
+## Design system
+
+Since 2026-12-21 the whole site shares FN Wrapped's look, so moving between the site and Wrapped feels like one product:
+
+- **Colours:** lime `#d8f478`, periwinkle `#c2c5ff` and mist `#e0e7ee` blocks with near-black `#151613` ink. Every page opens with a colour block (`intro()` in `build.py`, tone set in `TONES`), and the last word of its headline sits in a black highlight bar (`headline()`).
+- **Story order:** pages in the main menu are numbered in menu order (`STORY`) and show a progress bar like Wrapped's slides. Sections on a page are numbered automatically by CSS.
+- **Tokens:** colours, type sizes, a 4px spacing grid and radii are CSS variables at the top of `static/styles.css`. Change them there, not in components.
+- **Cards:** flat surfaces with a 4px colour edge; no shadows or glass.
+- **Dates and language:** dates are shown as `YYYY-MM-DD` (ISO 8601) inside `<time datetime>`, times use the 24-hour clock, and pages are tagged `en-MY` / `ms-MY`. Write new dates in `content/reference.json` the same way.
+- **Accessibility and print:** colour pairs meet WCAG 2.2 AA contrast, focus rings change colour on blocks and the dark header, and pages print cleanly on A4.
+- **Wording:** describe formats only. Never say the site is ISO certified or compliant (handbook Part 11).
+
 ## Build and preview locally
 
 Needs Python 3.10 or newer and nothing else.

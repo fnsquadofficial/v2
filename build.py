@@ -129,7 +129,7 @@ def footer_socials():
 def structured_data(route, name, description):
     """JSON-LD for search engines. Data blocks are not executed, so the CSP does not apply to them."""
     page = {"@type": "WebPage", "@id": f"{PAGES_URL}{route}", "url": f"{PAGES_URL}{route}", "name": name,
-            "description": description, "inLanguage": "en", "isPartOf": {"@id": f"{PAGES_URL}/#website"}}
+            "description": description, "inLanguage": "en-MY", "isPartOf": {"@id": f"{PAGES_URL}/#website"}}
     graph = [page]
     if route == "/":
         graph += [
@@ -137,7 +137,7 @@ def structured_data(route, name, description):
              "logo": f"{PAGES_URL}/assets/fn-icon-512.png", "email": EMAIL, "description": TAGLINE,
              "sameAs": [item["url"] for item in CONFIG["socialLinks"]]},
             {"@type": "WebSite", "@id": f"{PAGES_URL}/#website", "url": f"{PAGES_URL}/", "name": SITE_NAME,
-             "inLanguage": "en", "publisher": {"@id": f"{PAGES_URL}/#organization"}},
+             "inLanguage": "en-MY", "publisher": {"@id": f"{PAGES_URL}/#organization"}},
         ]
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
     return '<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>"
@@ -154,7 +154,7 @@ def layout(route, title, description, body, *, error=False):
     preload = "".join(f'\n  <link rel="preload" href="/assets/{font}" as="font" type="font/woff2" crossorigin>' for font in FONTS)
     support_links = {**SUPPORT, "Terms of use": "/terms/", "Editorial standards": "/editorial/"}
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en-MY">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="{CSP}">
@@ -162,7 +162,7 @@ def layout(route, title, description, body, *, error=False):
   <title>{esc(name)}</title>
   <meta name="description" content="{esc(description)}">
   {indexing}
-  <meta name="theme-color" content="#f2f3f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{SITE_NAME}">
@@ -205,13 +205,42 @@ def layout(route, title, description, body, *, error=False):
       <nav aria-label="Community platforms"><h2>Connect</h2>{link("Discord", DISCORD, mark="discord")}{link("WhatsApp directory", "/community/#official-links", mark="whatsapp")}{link("Social accounts", "/community/#socials")}</nav>
     </div>
     <nav class="footer-socials" aria-label="Follow FN Squad"><h2>Follow FN Squad</h2><div class="footer-social-links">{footer_socials()}{link("All social accounts", "/community/#socials", cls="footer-social-more", arrow=True)}</div></nav>\n    <p class="footer-legal">{esc(JURISDICTION_NOTE)} <a href="/privacy/#standards">Privacy and laws</a></p>
-    <div class="footer-bottom"><span>© FN Squad</span><span>Platform names and marks identify their respective services.</span></div>
+    <div class="footer-bottom"><span>© FN Squad</span><span>Dates are written YYYY-MM-DD (ISO 8601) and times use the 24-hour clock.</span><span>Platform names and marks identify their respective services.</span></div>
   </div></footer>
 </body></html>"""
 
 
-def intro(label, title, description, actions=""):
-    return f'<header class="page-intro"><p class="eyebrow"><i></i>{label}</p><h1>{title}</h1><p class="lede">{description}</p>{f"<div class=actions>{actions}</div>" if actions else ""}</header>'
+# Each page opens with a colour block, like a slide in FN Wrapped. Pages in the main menu are numbered
+# in menu order and show a story-style progress bar; support and policy pages share the mist tone.
+STORY = ["/", "/freakynews/", "/fn-smp/", "/community/", "/wrapped/", "/about/", "/help/"]
+TONES = {"/": "lime", "/freakynews/": "peri", "/fn-smp/": "lime", "/community/": "peri", "/about/": "lime",
+         "/help/": "peri", "/contact/": "lime", "/404/": "peri"}
+
+
+def headline(title):
+    """Put the last word of a headline in a black highlight bar, the way FN Wrapped titles do."""
+    if "<em>" in title:
+        return title
+    if title[-1] not in ".!?":
+        title += "."
+    first, _, last = title.rpartition(" ")
+    return f"{first}<br><em>{last}</em>" if first else f"<em>{last}</em>"
+
+
+def progress(route):
+    if route not in STORY:
+        return ""
+    now = STORY.index(route)
+    steps = "".join(f'<li class="{"now" if i == now else "done" if i < now else ""}"></li>' for i in range(len(STORY)))
+    return f'<ol class="progress" aria-hidden="true">{steps}</ol>'
+
+
+def intro(route, label, title, description, actions="", art=""):
+    number = f"{STORY.index(route) + 1:02d} / " if route in STORY else ""
+    copy = (f'<div><p class="index">{number}{label}</p><h1>{headline(title)}</h1><p class="lede">{description}</p>'
+            f'{f"<div class=actions>{actions}</div>" if actions else ""}</div>')
+    inner = f'<div class="block-grid">{copy}{art}</div>' if art else copy
+    return f'<header class="page-intro block" data-tone="{TONES.get(route, "mist")}">{progress(route)}{inner}</header>'
 
 
 def section_head(title, detail="", action=""):
@@ -226,11 +255,11 @@ def faq(items):
     return '<div class="faq">' + "".join(f'<details><summary>{question}</summary><div>{answer}</div></details>' for question, answer in items) + '</div>'
 
 
-def document(title, description, entries, malay=""):
+def document(route, title, description, entries, malay=""):
     toc = "".join(f'<a href="#{key}">{section_title}</a>' for key, section_title, _ in entries)
     if malay:
-        toc += '<a href="#bm" lang="ms">Bahasa Melayu</a>'
-    return f'''{intro("FN Squad policies", title, description)}
+        toc += '<a href="#bm" lang="ms-MY">Bahasa Melayu</a>'
+    return f'''{intro(route, "FN Squad policies", title, description)}
     <div class="document-layout"><nav class="toc" aria-label="On this page"><span>On this page</span>{toc}</nav>
     <div class="prose">{''.join(writing_section(*entry) for entry in entries)}{malay}</div></div>'''
 
@@ -242,23 +271,25 @@ def home():
         ("community", "Chat & updates", "Community", "Find our WhatsApp groups, Discord server and announcement channels.", "/community/"),
     ]
     art = {
-        "smp": '<div class="voxel-layer" aria-hidden="true"></div><img src="/assets/fn-smp-logo-512.webp" alt="" width="100" height="100">',
-        "news": '<div class="news-lines"></div><div class="news-stamp"><span>FREAKY</span><strong>NEWS</strong></div>',
-        "community": f'<div class="community-orbit"></div><div class="chat-visual"><div>{icon("discord")}</div><div>{icon("whatsapp")}</div></div>',
+        "smp": '<img src="/assets/fn-smp-logo-512.webp" alt="" width="100" height="100">',
+        "news": '<div class="news-stamp"><span>Freaky</span><strong>News</strong></div>',
+        "community": f'<div class="chat-visual"><div>{icon("discord")}</div><div>{icon("whatsapp")}</div></div>',
     }
     cards = "".join(f'''<a class="project-card" id="{"smp" if key == "smp" else url.strip("/")}" href="{url}"><div class="project-art art-{key}" aria-hidden="true">{art[key]}</div><div class="project-body"><span class="meta-label">{kind}</span><h3>{title}</h3><p>{desc}</p><span class="circle-arrow" aria-hidden="true"><span class="arrow arrow-up"></span></span></div></a>''' for key, kind, title, desc, url in projects)
     return f'''
-    <section class="hero" aria-labelledby="home-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><i></i> Malaysian creator community</p>
-        <h1 id="home-title">Good games.<br>Good company.</h1>
-        <p class="lede">Play Minecraft, catch up with FreakyNews, or find the squad on Discord and WhatsApp.</p>
-        <div class="actions">{button("Join Discord", DISCORD, "discord", "discord")}{button("Find your group", "/community/#official-links")}</div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-grid"></div><div class="hero-ring ring-1"></div><div class="hero-ring ring-2"></div><div class="hero-ring ring-3"></div><div class="hero-track"></div><span class="hero-dot"></span><span class="corner top-left"></span><span class="corner bottom-right"></span>
-        <img width="668" height="412" src="/assets/fn-hero.webp" alt="" fetchpriority="high">
-        <div class="hero-tags"><span>FN SQUAD</span><span>MY</span></div>
+    <section class="hero block" data-tone="lime" aria-labelledby="home-title">
+      {progress("/")}
+      <div class="block-grid">
+        <div>
+          <p class="index">01 / Malaysian creator community</p>
+          <h1 id="home-title">Good games.<br><em>Good company.</em></h1>
+          <p class="lede">Play Minecraft, catch up with FreakyNews, or find the squad on Discord and WhatsApp.</p>
+          <div class="actions">{button("Join Discord", DISCORD, "discord", "discord")}{button("Find your group", "/community/#official-links")}</div>
+        </div>
+        <div class="block-art" aria-hidden="true">
+          <img width="668" height="412" src="/assets/fn-hero.webp" alt="" fetchpriority="high">
+          <div class="tags"><span>FN SQUAD</span><span>MY</span></div>
+        </div>
       </div>
     </section>
     <section id="projects" class="section projects">{section_head("Explore FN Squad")}{f'<div class="project-grid">{cards}</div>'}</section>
@@ -276,7 +307,7 @@ def home():
 def squad_updates():
     cards = []
     for item in sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True):
-        posted = date.fromisoformat(item["date"]).strftime("%d %b %Y")
+        posted = date.fromisoformat(item["date"]).isoformat()
         if item.get("image"):
             art = f'<img src="{esc(item["image"])}" alt="{esc(item["imageAlt"])}" width="800" height="500" loading="lazy">'
         else:
@@ -306,7 +337,7 @@ def channel_notice():
     """Public summary of the 18 Oct 2026 WhatsApp channel incident report (Transparency Reports, FN Squad Drive)."""
     return ('<aside class="notice channel-notice" id="channel-notice" aria-labelledby="channel-notice-title"><div>'
             '<h3 id="channel-notice-title">WhatsApp channel availability</h3>'
-            '<p>Since 18 October 2026, WhatsApp has closed the FN Squad WhatsApp channel in Belarus after a copyright claim. '
+            '<p>Since <time datetime="2026-10-18">2026-10-18</time>, WhatsApp has closed the FN Squad WhatsApp channel in Belarus after a copyright claim. '
             'People with a Belarus (+375) phone number can’t see or follow it. Everywhere else it works as normal, and WhatsApp’s '
             'notice reported no change to our account or existing posts. The stated cause is a copyright claim, not a safety or behaviour issue.</p></div>'
             f'{button("Read the notice", "/legal/#notices")}</aside>')
@@ -322,7 +353,7 @@ def community():
     ]
     directory = "".join(shortcut(title, desc, platform_links(key), platform, note) for title, desc, key, platform, note in primary)
     socials = "".join(social_link(item["name"], item["url"]) for item in CONFIG["socialLinks"])
-    return f'''{intro("Community", "Find your people.", "Join the squad on Discord or WhatsApp, follow announcements, and see how to get help.", button("Official links", "#official-links", "ink") + button("Community rules", "#rules"))}
+    return f'''{intro("/community/", "Community", "Find your<br><em>people.</em>", "Join the squad on Discord or WhatsApp, follow announcements, and see how to get help.", button("Official links", "#official-links", "ink") + button("Community rules", "#rules"))}
     <section id="official-links" class="section inset">
       {section_head("Official links", "Groups are for conversation. Channels are for following updates.")}
       <div class="shortcut-grid community-grid">{directory}</div>
@@ -365,7 +396,7 @@ def smp():
         f'<p>Address <code id="server-address">{esc(address)}</code> <button type="button" class="button button-plain" data-copy="{esc(address)}" hidden>Copy address</button></p><p>{esc(CONFIG["minecraftEdition"])} {esc(CONFIG["minecraftVersion"])}</p>'
         if address else '<p>Ask the team for the confirmed address, edition and version after your whitelist application is approved.</p>'
     )
-    return f'''<div class="split-intro">{intro("Minecraft community", "FN SMP", "Build, explore and play Minecraft with the squad. Apply for the whitelist in Discord to get started.", button("Open Discord to apply", DISCORD, "discord", "discord") + button("How to join", "#join"))}<div class="smp-intro-art"><img src="/assets/fn-smp-logo-512.webp" width="170" height="170" alt=""></div></div>
+    return f'''{intro("/fn-smp/", "Minecraft community", "Build with<br><em>FN SMP.</em>", "Build, explore and play Minecraft with the squad. Apply for the whitelist in Discord to get started.", button("Open Discord to apply", DISCORD, "discord", "discord") + button("How to join", "#join"), '<div class="block-art logo" aria-hidden="true"><img src="/assets/fn-smp-logo-512.webp" width="170" height="170" alt=""></div>')}
     <section id="join" class="section">{section_head("How to join")}
       <ol class="steps"><li><h3>Join Discord</h3><p>Open the FN Squad server and read <code>#rules</code>. Check the {link("age requirements", DISCORD_AGE)} for your country.</p></li><li><h3>Apply for the whitelist</h3><p>Find <code>#whitelist-apply</code> and give real answers to the questions there.</p></li><li><h3>Wait for approval</h3><p>The team will follow up in Discord. Use the connection details they confirm.</p></li></ol>
     </section>
@@ -389,17 +420,17 @@ TOPICS = {"all": "All stories", "gaming": "Gaming", "tech": "Tech", "malaysia": 
 
 def news():
     stories = sorted(DATA["stories"], key=lambda story: story["date"], reverse=True)
-    last_updated = date.fromisoformat(DATA["updated"]).strftime("%d %B %Y")
+    last_updated = f'<time datetime="{DATA["updated"]}">{DATA["updated"]}</time>'
     filters = "".join(f'<button class="chip" type="button" data-filter="{key}" aria-pressed="{str(key == "all").lower()}">{label}</button>' for key, label in TOPICS.items())
     cards = []
     for item in stories:
         tags = " ".join(key for key in item["category"].split() if key in TOPICS)
         label = " · ".join(TOPICS[key] for key in tags.split())
-        published = date.fromisoformat(item["date"]).strftime("%d %b %Y")
-        cards.append(f'''<article class="story" id="{item["id"]}" data-topics="{esc(tags)}"><div class="story-meta"><span>{label}</span><time datetime="{item["date"]}">{published}</time></div><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p><div class="story-source">{link(item["source"], item["sourceUrl"], cls="text-link", arrow=True)}<small><strong class="story-label">{esc(item["label"])}</strong> · {esc(item["sourceType"])}</small></div></article>''')
+        published = date.fromisoformat(item["date"]).isoformat()
+        cards.append(f'''<article class="story" id="{item["id"]}" data-topics="{esc(tags)}" data-label="{esc(item["label"])}"><div class="story-meta"><span>{label}</span><time datetime="{item["date"]}">{published}</time></div><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p><div class="story-source">{link(item["source"], item["sourceUrl"], cls="text-link", arrow=True)}<small><strong class="story-label">{esc(item["label"])}</strong> · {esc(item["sourceType"])}</small></div></article>''')
     used = [name for name in NEWS_LABELS if any(story["label"] == name for story in stories)]
     label_text = ", ".join(f"<strong>{name}</strong> ({LABEL_SHORT[name]})" for name in used)
-    return f'''<div class="split-intro">{intro("News and culture", "FreakyNews", "A community-curated feed about gaming, tech, Malaysia and culture. Each summary links to its source and says whether it is confirmed or reported.", button("Follow on WhatsApp", platform_links("news"), "whatsapp", "whatsapp") + button("Editorial standards", "/editorial/"))}<div class="news-intro-art" aria-hidden="true"><div class="news-lines"></div><div class="news-stamp"><span>FREAKY</span><strong>NEWS</strong></div></div></div>
+    return f'''{intro("/freakynews/", "News and culture", "Freaky<br><em>News.</em>", "A community-curated feed about gaming, tech, Malaysia and culture. Each summary links to its source and says whether it is confirmed or reported.", button("Follow on WhatsApp", platform_links("news"), "whatsapp", "whatsapp") + button("Editorial standards", "/editorial/"), '<div class="block-art stamp" aria-hidden="true"><div class="news-stamp"><span>Freaky</span><strong>News</strong></div></div>')}
     <section class="section" id="feed"><div id="how-it-works">{section_head("The feed", f"Last curated on {last_updated}. Every story carries a label. Labels used here: {label_text}. See the <a href=\"/editorial/#labels\">labels</a>.")}</div>
       <div id="news-controls" hidden><div class="filters" role="group" aria-label="Filter news by topic">{filters}</div><div class="search-row"><label for="news-search">Search stories</label><input id="news-search" type="search" autocomplete="off" placeholder="Title, topic or source"><span id="story-count" role="status"></span></div></div>
       <div class="story-grid">{''.join(cards)}</div>
@@ -414,7 +445,7 @@ def help_page():
             ("Which WhatsApp group is the main one?", f'<p>{link("FreakyHomie", platform_links("main"), mark="whatsapp")} is the main FN Squad WhatsApp group. {GROUP_NOTE}</p>'),
             ("What is FN Wrapped?", '<p><a href="/wrapped/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only after you start it with Sound on. See the <a href="/privacy/#wrapped-stats">privacy notice</a>.</p>'),
             ("Where do I follow announcements?", f'<p>Follow the {link("FreakyNews WhatsApp channel", platform_links("news"))} for news and {link("FN Squad Updates", platform_links("updates"))} for community announcements.</p>'),
-            ("Why can’t I open the FN Squad WhatsApp channel?", '<p>Since 18 October 2026, WhatsApp has closed the FN Squad channel for Belarus (+375) phone numbers after a copyright claim. It works everywhere else. If you are outside Belarus and still can’t open it, update WhatsApp and try the link again. See the <a href="/legal/#notices">service notice</a>.</p>'),
+            ("Why can’t I open the FN Squad WhatsApp channel?", '<p>Since <time datetime="2026-10-18">2026-10-18</time>, WhatsApp has closed the FN Squad channel for Belarus (+375) phone numbers after a copyright claim. It works everywhere else. If you are outside Belarus and still can’t open it, update WhatsApp and try the link again. See the <a href="/legal/#notices">service notice</a>.</p>'),
         ]),
         ("Minecraft", [
             ("How do I join FN SMP?", '<p>Apply for the whitelist in Discord. The <a href="/fn-smp/#join">FN SMP joining guide</a> shows where to apply and where to get the connection details.</p>'),
@@ -431,9 +462,9 @@ def help_page():
         ]),
     ]
     topic_sections = "".join(f'<section class="section" id="{key}">{section_head(title)}{faq(questions)}</section>' for key, (title, questions) in zip(("joining", "minecraft", "news", "safety"), topics))
-    return f'''{intro("Support", "Help centre", "Find out where to join, how to apply for FN SMP, and who to contact when something goes wrong.", button("Contact FN Squad", "/contact/", "ink"))}
+    return f'''{intro("/help/", "Support", "Help centre", "Find out where to join, how to apply for FN SMP, and who to contact when something goes wrong.", button("Contact FN Squad", "/contact/", "ink"))}
     <div id="help-topics">{topic_sections}</div>
-    <section class="notice" id="bm" lang="ms"><div><h2>Bantuan dalam Bahasa Melayu</h2><p>Gunakan <a href="/community/#official-links">direktori rasmi</a> untuk menyertai komuniti. Untuk pertanyaan atau bantuan, gunakan <a href="/contact/#bm">saluran hubungan FN Squad</a>. Dalam kecemasan, hubungi 999. Untuk sokongan emosi 24 jam, hubungi Befrienders KL di 03-7627 2929, dan untuk penderaan atau gangguan, hubungi Talian Kasih di 15999.</p></div></section>'''
+    <section class="notice" id="bm" lang="ms-MY"><div><h2>Bantuan dalam Bahasa Melayu</h2><p>Gunakan <a href="/community/#official-links">direktori rasmi</a> untuk menyertai komuniti. Untuk pertanyaan atau bantuan, gunakan <a href="/contact/#bm">saluran hubungan FN Squad</a>. Dalam kecemasan, hubungi 999. Untuk sokongan emosi 24 jam, hubungi Befrienders KL di 03-7627 2929, dan untuk penderaan atau gangguan, hubungi Talian Kasih di 15999.</p></div></section>'''
 
 
 def contact():
@@ -445,12 +476,12 @@ def contact():
         ("privacy", "Privacy & personal data", "Request access, a correction or deletion.", "Privacy or personal data request"),
     ]
     cards = "".join(f'<article class="contact-card" id="{key}"><h3>{esc(title)}</h3><p>{desc}</p>{link("Open email draft", email(subject), cls="text-link", arrow=True)}</article>' for key, title, desc, subject in options)
-    return f'''{intro("Support", "Contact FN Squad", "Email the team directly or choose a topic to open a draft with a subject line.")}
+    return f'''{intro("/contact/", "Support", "Contact<br><em>FN Squad.</em>", "Email the team directly or choose a topic to open a draft with a subject line.")}
     <section class="notice email-notice"><div><h2>Official inbox</h2><p>{link(EMAIL, email())}</p></div><div class="actions">{button("Open email", email(), "ink")}<button type="button" class="button button-plain" data-copy="{EMAIL}" hidden>Copy address</button></div><span class="status-copy" role="status"></span></section>
     <section class="section">{section_head("Choose a topic")}<div class="contact-grid">{cards}</div></section>
     <section class="notice" id="safety"><div><h2>Community reports</h2><p>Contact an admin or moderator privately and redact unrelated information from evidence. In an emergency, call 999.</p></div>{button("Reporting instructions", "/community/#report")}</section>
     <p class="subtle">FN Squad staff will never ask for your password or payment details. Report anyone who does.</p>
-    <section class="section compact-prose" id="bm" lang="ms"><h2>Hubungi FN Squad</h2><p>Hantar pertanyaan, maklumat berita (tip) untuk FreakyNews atau permohonan pembetulan ke {link(EMAIL, email())}. Untuk melaporkan isu keselamatan dalam komuniti, hubungi pentadbir atau moderator secara peribadi. Kakitangan FN Squad tidak akan meminta kata laluan atau butiran pembayaran anda.</p></section>'''
+    <section class="section compact-prose" id="bm" lang="ms-MY"><h2>Hubungi FN Squad</h2><p>Hantar pertanyaan, maklumat berita (tip) untuk FreakyNews atau permohonan pembetulan ke {link(EMAIL, email())}. Untuk melaporkan isu keselamatan dalam komuniti, hubungi pentadbir atau moderator secara peribadi. Kakitangan FN Squad tidak akan meminta kata laluan atau butiran pembayaran anda.</p></section>'''
 
 
 def about():
@@ -461,48 +492,47 @@ def about():
         ("Firas", "Daredevil", "Producer / Director", "Organises productions, scheduling and creative workflows."),
     ]
     cards = "".join(f'<article class="contact-card member"><span class="initial" aria-hidden="true">{title[0]}</span><span class="meta-label">{esc(alias)}</span><h3>{title}</h3><strong>{esc(role)}</strong><p>{description}</p></article>' for title, alias, role, description in team)
-    return f'''{intro("About FN Squad", "Meet the squad.", "We’re an independent Malaysian creator and gaming community. Our projects bring together Minecraft, news, culture and the people who make them happen.", button("Contact the team", "/contact/", "ink") + button("Website history", "#origins"))}
+    return f'''{intro("/about/", "About FN Squad", "Meet the<br><em>squad.</em>", "We’re an independent Malaysian creator and gaming community. Our projects bring together Minecraft, news, culture and the people who make them happen.", button("Contact the team", "/contact/", "ink") + button("Website history", "#origins"))}
     <section class="section" id="the-four">{section_head("The team")}<div class="team-grid">{cards}</div></section>
     <section class="section" id="origins" aria-labelledby="history-title">
-      <div class="section-heading"><h2 id="history-title">How this site was built</h2></div>
+      <div class="section-heading"><div><h2 id="history-title">How this site was built</h2></div></div>
       <ol class="site-history" role="list">
         <li>
           <span class="meta-label">Original Era archive</span>
           <h3>From a gaming homepage</h3>
-          <p>The archive repository’s first commit dates to <time datetime="2024-09">September 2024</time>. The <time datetime="2026-04">April 2026</time> snapshot shows the site’s dark gaming layout, animated FN branding, Minecraft server pages and feedback page.</p>
+          <p>The archive repository’s first commit dates to <time datetime="2024-09">2024-09</time>. The <time datetime="2026-04">2026-04</time> snapshot shows the site’s dark gaming layout, animated FN branding, Minecraft server pages and feedback page.</p>
           <p>The archive retains its historical wording and artwork. Use the <a href="/fn-smp/#join">current FN SMP guide</a> for joining and connection information.</p>
           <div class="history-links">{link("Browse the archive", ARCHIVE, cls="text-link", arrow=True)}{link("Commit history", ARCHIVE_HISTORY, cls="text-link", arrow=True)}</div>
         </li>
         <li>
           <span class="meta-label">Previous FN Squad website</span>
           <h3>Into a community hub</h3>
-          <p>The previous website’s GitHub repository began in <time datetime="2026-10">October 2026</time>. It brought FreakyNews, FN SMP and community links together under the FN Squad name, using the monochrome FN identity, light and dark modes, and a frosted, floating menu.</p>
+          <p>The previous website’s GitHub repository began in <time datetime="2026-10">2026-10</time>. It brought FreakyNews, FN SMP and community links together under the FN Squad name, using the monochrome FN identity, light and dark modes, and a frosted, floating menu.</p>
           <p>The following updates added cleaner URLs, an official links directory and source links for FreakyNews.</p>
           <div class="history-links">{link("Explore the previous repository", PREVIOUS_SOURCE, cls="text-link", arrow=True)}</div>
         </li>
         <li>
           <span class="meta-label">V2 · Current official website</span>
           <h3>A clearer way to explore</h3>
-          <p>All four leaders agreed to use V2 as the sole official FN Squad website, confirmed on <time datetime="2026-11-17">17 November 2026</time>. The earlier websites remain available as historical archives.</p>
-          <p>The redesign builds on the frosted menu with a Liquid Glass header and controls that work in both themes. It reworks the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
+          <p>All four leaders agreed to use V2 as the sole official FN Squad website, confirmed on <time datetime="2026-11-17">2026-11-17</time>. The earlier websites remain available as historical archives.</p>
+          <p>V2 first launched with a frosted Liquid Glass header. It reworked the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
           <p>FreakyNews search and topic filters run in the browser. Saved links to the old page URLs lead to the new pages.</p>
-          <p>In <time datetime="2026-12">December 2026</time>, V2 added <a href="/wrapped/">FN Wrapped 2025–26</a>, a look back at the squad’s year, and a Squad updates section on the homepage.</p>
+          <p>In <time datetime="2026-12">2026-12</time>, V2 added <a href="/wrapped/">FN Wrapped 2025–26</a>, a look back at the squad’s year, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, a dark header and footer, and dates written YYYY-MM-DD.</p>
           <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div>
         </li>
       </ol>
-      <aside class="craft-notes"><h3>Under the hood</h3><p>A small Python build script generates the static HTML from shared templates. CSS shapes the responsive layout and glass effects. JavaScript handles the menu, theme switch and news filters. Fonts and logos are served with the site, and the public build is packaged for GitHub Pages.</p></aside>
+      <aside class="craft-notes"><h3>Under the hood</h3><p>A small Python build script generates the static HTML from shared templates. One shared stylesheet holds the design system: colour, type and spacing tokens, flat cards and an A4 print layout. JavaScript handles the menu, theme switch and news filters. Fonts and logos are served with the site, and the public build is packaged for GitHub Pages.</p></aside>
     </section>
-    <section class="section compact-prose" id="bm" lang="ms"><h2>Mengenali FN Squad</h2><p>FN Squad ialah komuniti permainan video dan kumpulan pencipta kandungan bebas yang berpangkalan di Malaysia. Kami mengendalikan FN SMP dan FreakyNews serta berhubung melalui WhatsApp dan Discord.</p><p>Laman asal bermula sebagai laman permainan. Kini, FN Squad menghimpunkan FreakyNews, FN SMP dan pautan komuniti dalam reka bentuk Liquid Glass. {link("Lihat arkib laman asal", ARCHIVE)}.</p></section>'''
+    <section class="section compact-prose" id="bm" lang="ms-MY"><h2>Mengenali FN Squad</h2><p>FN Squad ialah komuniti permainan video dan kumpulan pencipta kandungan bebas yang berpangkalan di Malaysia. Kami mengendalikan FN SMP dan FreakyNews serta berhubung melalui WhatsApp dan Discord.</p><p>Laman asal bermula sebagai laman permainan. Kini, FN Squad menghimpunkan FreakyNews, FN SMP dan pautan komuniti dalam reka bentuk blok warna yang sepadan dengan FN Wrapped. {link("Lihat arkib laman asal", ARCHIVE)}.</p></section>'''
 
 
 def privacy():
-    day = date.fromisoformat(PRIVACY_UPDATED)
-    updated = f"{day.day} {day:%B %Y}"
+    updated = date.fromisoformat(PRIVACY_UPDATED).isoformat()
     hosting = (f'<p>GitHub Pages hosts the public FN Squad site and records visitor IP addresses for security. '
                f'See {link("GitHub Pages data collection", GITHUB_PRIVACY)}.</p>')
     hosting_ms = (f'<p>GitHub Pages mengehoskan laman awam FN Squad dan merekodkan alamat IP untuk tujuan keselamatan. '
                   f'Rujuk {link("maklumat GitHub Pages", GITHUB_PRIVACY)}.</p>')
-    return document("Privacy notice", f"How FN Squad handles information on this website and in our community spaces. Last updated {updated}.", [
+    return document("/privacy/", "Privacy notice", f"How FN Squad handles information on this website and in our community spaces. Last updated {updated}.", [
         ("who", "Who we are", f'''<p>FN Squad is an independent creator and gaming community based in Malaysia, run by the leadership team on the <a href="/about/">About page</a>. It is a community, not a registered company. We have not yet appointed a dedicated privacy officer, so privacy questions and requests go to the official inbox, {link(EMAIL, email("Privacy or personal data request"))}, which the leadership team reads.</p>'''),
         ("website", "Website visits", f'''<p>The website itself has no registration or upload forms, analytics scripts, advertising trackers or social embeds. FreakyNews search and topic filters run in your browser.</p>
         <p>Your browser saves your appearance choice under <code>fn-theme</code>. It is a functional setting, not a tracking or advertising cookie. Clear the site’s browser data to remove it.</p>
@@ -531,7 +561,7 @@ def privacy():
         <p>Malaysia’s Personal Data Protection Act 2010 and its 2024 amendments address personal data processing in connection with commercial transactions. Applicable obligations depend on the activity and circumstances. The JPDP sources explain the Act and its scope.</p><p>{link("Act 709 and amendments", MY_PRIVACY, arrow=True)} · {link("JPDP guidance on scope", MY_SCOPE, arrow=True)}</p>'''),
         ("transparency", "Transparency", f'''<p>The statement on GitHub records the public site’s privacy review and the governance questions it identified, with {link("ISO/IEC 27001", ISO_SECURITY)} and {link("ISO/IEC 27701", ISO_PRIVACY)} as planning references. They are benchmarks only; FN Squad holds no ISO certification.</p><p>{link("Public transparency statement on GitHub", PUBLIC_POLICY, arrow=True)}</p>'''),
         ("changes", "Changes to this notice", f'''<p>This notice was last updated on <time datetime="{PRIVACY_UPDATED}">{updated}</time>. We update it when the website, our community spaces or the law change, and every earlier version stays in the {link("site’s public change history", PUBLIC_HISTORY, arrow=True)}.</p>'''),
-    ], f'''<section id="bm" lang="ms"><h2>Notis Privasi FN Squad</h2>
+    ], f'''<section id="bm" lang="ms-MY"><h2>Notis Privasi FN Squad</h2>
     <p>Dikemas kini pada <time datetime="{PRIVACY_UPDATED}">{updated}</time>.</p>
     <h3>Siapa kami</h3><p>FN Squad ialah komuniti bebas yang berpangkalan di Malaysia dan dikendalikan oleh pasukan kepimpinan di <a href="/about/">halaman Perihal</a>. Pegawai privasi khusus belum dilantik, jadi pertanyaan privasi dihantar ke {link(EMAIL, email("Privacy or personal data request"))}.</p>
     <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan analitik, penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar.</p>
@@ -552,47 +582,47 @@ def legal():
         ("Editorial standards", "Labels, sourcing, tips, corrections and copyright.", "/editorial/"),
     ]
     cards = "".join(f'<a class="policy-card" href="{url}"><div><h2>{title}</h2><p>{description}</p></div><span class="arrow arrow-right" aria-hidden="true"></span></a>' for title, description, url in policies)
-    return f'''{intro("FN Squad policies", "Policies & notices", "Find the rules and notices that apply to the website and our community spaces.")}
+    return f'''{intro("/legal/", "FN Squad policies", "Policies &amp;<br><em>notices.</em>", "Find the rules and notices that apply to the website and our community spaces.")}
     <div class="policy-grid" id="directory">{cards}</div>
     <div class="prose compact-prose section">
       <section id="notices"><h2>Service notices</h2>
-        <h3><time datetime="2026-10-18">18 October 2026</time>: WhatsApp channel closed in Belarus</h3>
+        <h3><time datetime="2026-10-18">2026-10-18</time>: WhatsApp channel closed in Belarus</h3>
         <p>WhatsApp told us through Channel alerts that the FN Squad WhatsApp channel is closed in Belarus. The notice says some updates may contain copyrighted material that a rights holder claimed or reported under WhatsApp’s licensing agreements. It did not name the posts or the rights holder.</p>
         <ul><li>People with a Belarus (+375) phone number can’t see or follow the channel.</li><li>Everyone else is unaffected and keeps getting updates as normal.</li><li>The notice reported no change to channel ownership, admin access or existing posts.</li><li>This is a regional restriction for a copyright claim. It is not a worldwide ban, a deletion or a safety violation.</li></ul>
         <p>What we are doing: reviewing recent posts for music, clips, images, screenshots or articles used without permission; removing or replacing anything that may belong to someone else; checking the {link("WhatsApp Channels guidance", WHATSAPP_CHANNELS)} for a review option; and crediting owners and asking permission whenever we share other people’s work. See our <a href="/editorial/#copyright">copyright standards</a>.</p>
       </section>
       <section id="contact"><h2>Contact and requests</h2><p>Use the <a href="/contact/">FN Squad contact page</a> for private questions, reports, tips and corrections.</p></section>
-      <section id="accessibility"><h2>Accessibility</h2><p>FN Squad aims to meet the {link("W3C Web Content Accessibility Guidelines (WCAG 2.2)", W3C, arrow=True)} at Level AA. On 8 December 2026, automated checks with axe-core and Lighthouse found no issues on the main pages, in light and dark mode, on desktop and mobile. Automated tools can’t catch everything and a full manual audit is still pending, so <a href="/contact/">contact FN Squad</a> if you hit a barrier.</p></section>
+      <section id="accessibility"><h2>Accessibility</h2><p>FN Squad aims to meet the {link("W3C Web Content Accessibility Guidelines (WCAG 2.2)", W3C, arrow=True)} at Level AA. WCAG 2.2 is also published as the international standard ISO/IEC 40500:2025. On <time datetime="2026-12-21">2026-12-21</time>, after the redesign, automated checks with axe-core and Lighthouse found no issues on the main pages, in light and dark mode, on desktop and mobile. Automated tools can’t catch everything and a full manual audit is still pending, so <a href="/contact/">contact FN Squad</a> if you hit a barrier.</p></section>
       <section id="references"><h2>Privacy and transparency references</h2><p>{esc(JURISDICTION_NOTE)} See the <a href="/privacy/#standards">Malaysian legal references</a> and the <a href="/privacy/#transparency">transparency statement</a> for context and links to primary sources.</p></section>
-      <section id="bm" lang="ms"><h2>Dasar dan notis FN Squad</h2><p>Semak <a href="/privacy/#bm">notis privasi</a>, <a href="/terms/#bm">terma penggunaan</a> dan <a href="/editorial/#bm">piawaian editorial</a> dalam Bahasa Melayu.</p><p>Notis perkhidmatan: sejak 18 Oktober 2026, WhatsApp menutup saluran WhatsApp FN Squad di Belarus kerana tuntutan hak cipta. Pengguna dengan nombor telefon Belarus (+375) tidak dapat melihat atau mengikuti saluran ini. Pengguna lain tidak terjejas. Kami sedang menyemak hantaran dan hanya berkongsi kandungan milik kami, berlesen atau dengan kebenaran.</p></section>
+      <section id="bm" lang="ms-MY"><h2>Dasar dan notis FN Squad</h2><p>Semak <a href="/privacy/#bm">notis privasi</a>, <a href="/terms/#bm">terma penggunaan</a> dan <a href="/editorial/#bm">piawaian editorial</a> dalam Bahasa Melayu.</p><p>Notis perkhidmatan: sejak <time datetime="2026-10-18">2026-10-18</time>, WhatsApp menutup saluran WhatsApp FN Squad di Belarus kerana tuntutan hak cipta. Pengguna dengan nombor telefon Belarus (+375) tidak dapat melihat atau mengikuti saluran ini. Pengguna lain tidak terjejas. Kami sedang menyemak hantaran dan hanya berkongsi kandungan milik kami, berlesen atau dengan kebenaran.</p></section>
     </div>'''
 
 
 def terms():
-    return document("Terms of use", "Terms for visiting this website and participating in FN Squad community spaces.", [
+    return document("/terms/", "Terms of use", "Terms for visiting this website and participating in FN Squad community spaces.", [
         ("scope", "Scope and operator", "<p>FN Squad is an independent Malaysian creator and gaming community. WhatsApp, Discord and Minecraft have their own terms, privacy policies and minimum age requirements.</p>"),
         ("conduct", "Acceptable use", '<p>Follow the <a href="/community/#rules">community rules</a>. Do not harass, defraud, dox or impersonate others, share harmful material, or attempt to interfere with the site or platforms. Moderators apply the published <a href="/community/#consequences">enforcement and appeal process</a>.</p>'),
         ("content", "Content and attribution", '<p>Creators and rights holders retain their rights. Credit the original source and obtain permission when required before reuse. Send rights and credit concerns through the <a href="/contact/#editorial">editorial contact</a>.</p>'),
         ("platforms", "External links and privacy", '<p>Linked services operate separately and may change availability or require sign-in. Read the <a href="/privacy/">privacy notice</a> before sending personal information or evidence.</p>'),
         ("risk", "Availability and corrections", '<p>Site content and community services may change or be interrupted. FreakyNews summaries link to the original sources. Use our <a href="/editorial/#corrections">correction process</a> to flag an error.</p>'),
         ("law", "Applicable rights and contact", '<p>Rights and duties under applicable law continue to apply. <a href="/contact/">Contact FN Squad</a> for questions or concerns.</p>'),
-    ], '''<section id="bm" lang="ms"><h2>Terma Penggunaan FN Squad</h2>
+    ], '''<section id="bm" lang="ms-MY"><h2>Terma Penggunaan FN Squad</h2>
     <p>FN Squad ialah komuniti bebas di Malaysia. Patuhi <a href="/community/#rules">peraturan komuniti</a> serta terma dan had umur platform yang anda gunakan. Gangguan, penipuan, penyamaran dan pendedahan maklumat peribadi tanpa izin adalah dilarang.</p>
     <p>Hak cipta kekal pada pemilik masing-masing. Nyatakan sumber asal dan dapatkan kebenaran jika perlu. Perkhidmatan dan kandungan boleh berubah. Hak di bawah undang-undang yang terpakai terus berkuat kuasa. <a href="/contact/#bm">Hubungi FN Squad</a> bagi pertanyaan, aduan atau pembetulan.</p></section>''')
 
 
 def editorial():
     labels = "".join(f"<li><strong>{name}:</strong> {esc(meaning)}</li>" for name, meaning in NEWS_LABELS.items())
-    return document("Editorial standards", "How FreakyNews chooses sources, labels stories, handles tips and corrects mistakes.", [
+    return document("/editorial/", "Editorial standards", "How FreakyNews chooses sources, labels stories, handles tips and corrects mistakes.", [
         ("purpose", "Scope", "<p>FreakyNews is FN Squad’s community news channel for gaming, tech, pop culture, sports, Malaysia and memes. We aim to be fast, fun and accurate, and speed never beats accuracy. A late post is better than a false one.</p>"),
         ("labels", "Labels", f"<p>Every story says how sure we are:</p><ul>{labels}</ul><p>Leaks are always labelled Rumour and never presented as confirmed. Sponsored or partner posts are labelled clearly, and advertising never changes what we report.</p>"),
         ("sources", "Sourcing and verification", "<p>Every story needs a traceable source: a link, or a screenshot showing the account and date. Anonymous forwards alone are not a source. We confirm stories with at least one other reliable source, and aim for two for sensitive ones.</p><p>Before posting we check who the original source is, whether a credible outlet or official page has it, the date, whether images or video are genuine and not old footage with a new caption, and whether it could harm someone if wrong. Headlines must match the facts, with no clickbait.</p>"),
         ("sensitive", "Sensitive stories", "<p>Crime, accidents, deaths, health claims, politics, race, religion, royalty, court cases and anything involving minors or private individuals need two editors: one prepares the post and another approves it. We report police and court matters only as officially stated, don’t name suspects before official confirmation, and don’t post graphic images or identify victims or minors. When unsure, we don’t post.</p>"),
         ("tips", "Tips from the community", '<p>Anyone can send a tip through the <a href="/contact/#tips">tip contact</a> or to an editor. Tips are treated as leads, not facts, until verified. We credit tipsters only with their consent, protect those who want to stay anonymous, and don’t pay for tips. Every tipster hears back: received, published or not used.</p>'),
-        ("copyright", "Copyright and credit", "<p>We summarise in our own words and link to the original instead of copying articles. We use images and clips only when they are official press material, openly licensed, our own, or shared with permission and credit, and we never remove watermarks. Memes are credited where the creator is known and removed on request.</p><p>After a copyright claim closed the FN Squad WhatsApp channel in Belarus in October 2026, we are reviewing older posts and replacing anything we don’t have the rights to. See the <a href=\"/legal/#notices\">service notice</a>.</p>"),
+        ("copyright", "Copyright and credit", "<p>We summarise in our own words and link to the original instead of copying articles. We use images and clips only when they are official press material, openly licensed, our own, or shared with permission and credit, and we never remove watermarks. Memes are credited where the creator is known and removed on request.</p><p>After a copyright claim closed the FN Squad WhatsApp channel in Belarus in <time datetime=\"2026-10\">2026-10</time>, we are reviewing older posts and replacing anything we don’t have the rights to. See the <a href=\"/legal/#notices\">service notice</a>.</p>"),
         ("corrections", "Corrections and takedowns", '<p>Use the <a href="/contact/#editorial">editorial contact</a> and include the story link, the statement in question and any source that can help verify it. Editors reply within 24 hours. When we get something wrong, we post a visible correction and edit or remove the original. If a post could cause serious harm or legal risk, we remove it first and review it after.</p>'),
         ("fairness", "Fairness and conflicts of interest", "<p>Staff declare personal ties to a story and step away from it. We report facts about esports and online drama without piling on individuals, and our memes punch up, never down.</p>"),
-    ], '''<section id="bm" lang="ms"><h2>Piawaian Editorial FreakyNews</h2>
+    ], '''<section id="bm" lang="ms-MY"><h2>Piawaian Editorial FreakyNews</h2>
     <p>Utamakan sumber asal dan laporan yang boleh dipercayai. Semak tarikh, konteks dan bukti sokongan. Setiap berita dilabel <strong>Disahkan</strong> (sumber rasmi), <strong>Dilaporkan</strong> (dilaporkan oleh media, belum disahkan sendiri), <strong>Khabar angin</strong> atau <strong>Pendapat</strong>.</p>
     <p>Berhati-hati dengan dakwaan dan maklumat yang mengenal pasti individu, terutamanya kanak-kanak. Hormati hak cipta dan nyatakan sumber. Untuk pembetulan, berikan pautan artikel dan butiran kesilapan melalui <a href="/contact/#editorial">saluran editorial</a>; editor akan membalas dalam masa 24 jam.</p></section>''')
 
@@ -710,7 +740,7 @@ def build(output=DIST):
             write_page(legacy, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
 <body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>const target = document.getElementById("destination"); window.location.replace(target.href + window.location.search + window.location.hash);</script></body></html>''')
-    write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), error=True))
+    write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("/404/", "404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), error=True))
 
     def entry(route):
         lastmod = f"<lastmod>{DATA['updated']}</lastmod>" if route in DATED_ROUTES else ""
