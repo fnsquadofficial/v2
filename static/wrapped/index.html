@@ -9,10 +9,13 @@
 <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Manrope;src:url(../assets/manrope.woff2) format("woff2");font-weight:400 800;font-display:swap}
-@font-face{font-family:"Space Grotesk";src:url(../assets/space-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* The -ext files hold accents and rare symbols and load only when a page uses one. Made by scripts/make_fonts.py. */
+@font-face{font-family:Manrope;src:url(../assets/manrope.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B7,U+D7,U+E1,U+E3,U+E7,U+E9,U+ED,U+F1,U+F3,U+F6,U+FA,U+FC,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2193,U+2212}
+@font-face{font-family:Manrope;src:url(../assets/manrope-ext.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+A1-A8,U+AA-B6,U+B8-D6,U+D8-E0,U+E2,U+E4-E6,U+E8,U+EA-EC,U+EE-F0,U+F2,U+F4-F5,U+F7-F9,U+FB,U+FD-17F,U+2C6-2DC,U+2010-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-2044,U+20AC,U+2122,U+2191,U+2215}
+@font-face{font-family:"Space Grotesk";src:url(../assets/space-grotesk.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B7,U+D7,U+E1,U+E3,U+E7,U+E9,U+ED,U+F1,U+F3,U+F6,U+FA,U+FC,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2193,U+2212}
+@font-face{font-family:"Space Grotesk";src:url(../assets/space-grotesk-ext.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+A1-A8,U+AA-B6,U+B8-D6,U+D8-E0,U+E2,U+E4-E6,U+E8,U+EA-EC,U+EE-F0,U+F2,U+F4-F5,U+F7-F9,U+FB,U+FD-17F,U+2C6-2DC,U+2010-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-2044,U+20AC,U+2122,U+2191,U+2215}
 @property --acc{syntax:'<color>';inherits:true;initial-value:#d8f478}
-:root{--surf:#ffffff08;--surf-hi:#ffffff12;--track:#ffffff20;--rule:#ffffff2e;--barfill:linear-gradient(90deg,#c2c5ff,#d8f478);--rankno:#d8f478;--barcol:linear-gradient(#ffffff55,#ffffff16);color-scheme:dark;--page:#111214;--ink:#f1f3e8;--muted:#b6b9ad;--stroke:#383b31;--surface:#1d1e1a;--lime:#d8f478;--peri:#c2c5ff;--mist:#e0e7ee;--strong-ink:#151613;--acc:#d8f478;--line:#ffffff1f;--glass:rgba(28,32,38,.74);--glass-rim:#e1eeff44;--glass-line:#0009;--glass-hi:#ffffff33;--ctl:#ffffff0d;--ctl-hover:#ffffff20;--headline:"Space Grotesk",Manrope,system-ui,sans-serif;--sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--gap:0.75rem;--hh:3.5rem;--seg:1.125rem;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--top:calc(var(--sat) + var(--gap) + var(--hh) + var(--seg) + 0.875rem);--bot:calc(var(--sab) + 5.5rem);--gx:clamp(1.125rem,4vw,3.75rem);transition:--acc .9s ease}
+:root{--surf:#ffffff08;--surf-hi:#ffffff12;--track:#ffffff20;--rule:#ffffff2e;--barfill:linear-gradient(90deg,#c2c5ff,#d8f478);--rankno:#d8f478;--barcol:linear-gradient(#ffffff55,#ffffff16);color-scheme:dark;--page:#111214;--ink:#f1f3e8;--muted:#b6b9ad;--stroke:#383b31;--surface:#1d1e1a;--lime:#d8f478;--peri:#c2c5ff;--mist:#e0e7ee;--strong-ink:#151613;--acc:#d8f478;--line:#ffffff1f;--glass:rgba(28,32,38,.74);--glass-rim:#e1eeff44;--glass-line:#0009;--glass-hi:#ffffff33;--ctl:#ffffff0d;--ctl-hover:#ffffff20;--headline:"Space Grotesk",Manrope,system-ui,sans-serif;--sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--gap:0.75rem;--hh:3.5rem;--seg:1.125rem;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--top:calc(var(--sat) + var(--gap) + var(--hh) + var(--seg) + 0.875rem);--bot:calc(var(--sab) + 5.5rem);--gx:clamp(1.125rem,4vw,3.75rem)}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--page);font-size:clamp(1rem,min(1.25vw,2.22vh),3rem)}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -20,10 +23,10 @@ body{color:var(--ink);font:500 1rem/1.58 var(--sans);-webkit-font-smoothing:anti
 button{font:inherit;color:inherit}
 a{color:inherit;text-underline-offset:.21em}
 button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outline:3px solid var(--peri);outline-offset:3px}
-.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at calc(70% + var(--px,0)*1.875rem) calc(45% + var(--py,0)*1.875rem),color-mix(in srgb,var(--acc) 15%,transparent),transparent 70%)}
+.glow{position:fixed;inset:-1rem;z-index:0;pointer-events:none;transition:--acc .9s ease;background:radial-gradient(ellipse 60% 50% at 70% 45%,color-mix(in srgb,var(--acc) 15%,transparent),transparent 70%)}
 
 /* ---------- chrome: header, progress, nav, dock ---------- */
-.top{position:fixed;z-index:20;top:calc(var(--sat) + var(--gap));left:max(0.75rem,var(--sal));right:max(0.75rem,var(--sar));margin-inline:auto;max-width:76rem;height:var(--hh);display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.375rem 0.5rem 0.375rem 0.875rem;border:1px solid var(--glass-rim);border-radius:1.5625rem;background:var(--glass);-webkit-backdrop-filter:blur(1.125rem) saturate(1.2);backdrop-filter:blur(1.125rem) saturate(1.2);box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 1px var(--glass-line),0 0.875rem 2.375rem #0006}
+.top{position:fixed;z-index:20;top:calc(var(--sat) + var(--gap));left:max(0.75rem,var(--sal));right:max(0.75rem,var(--sar));margin-inline:auto;max-width:76rem;height:var(--hh);display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.375rem 0.5rem 0.375rem 0.875rem;border:1px solid var(--glass-rim);border-radius:1.5625rem;background:var(--glass);box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 1px var(--glass-line),0 0.875rem 2.375rem #0006}
 .brand{display:inline-flex;align-items:center;gap:0.625rem;color:var(--ink);text-decoration:none;white-space:nowrap;font:700 1.25rem var(--headline);letter-spacing:-.06em;min-width:0}
 .brand img{width:2.25rem;height:2.25rem;border-radius:0.5625rem;flex:none}
 .brand-sub{font:800 .71rem var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);padding-left:0.625rem;border-left:1px solid var(--line)}
@@ -34,18 +37,19 @@ button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outli
 .progress{position:fixed;z-index:21;top:calc(var(--sat) + var(--gap) + var(--hh) + 0.375rem);left:max(0.75rem,var(--sal));right:max(0.75rem,var(--sar));margin-inline:auto;max-width:76rem;display:flex;gap:0.25rem;padding:0 0.875rem}
 .seg{height:var(--seg);flex:1;cursor:pointer;display:flex;align-items:center;border:0;background:none;padding:0}
 .seg b{display:block;width:100%;height:3px;background:#ffffff26;border-radius:0.625rem;overflow:hidden}
-.seg i{display:block;height:100%;width:0;background:var(--lime)}
+.seg i{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:var(--lime)}
 
 .nav{position:fixed;z-index:22;bottom:calc(var(--sab) + 1rem);left:0;right:0;display:flex;justify-content:center;gap:0.625rem;pointer-events:none}
-.nav button{pointer-events:auto;min-height:2.75rem;padding:0 1.375rem;border:1px solid var(--glass-rim);border-radius:62.4375rem;background:var(--glass);-webkit-backdrop-filter:blur(1rem);backdrop-filter:blur(1rem);color:var(--ink);cursor:pointer;font:800 .85rem var(--sans);transition:background-color .16s,opacity .16s}
+.nav button{pointer-events:auto;min-height:2.75rem;padding:0 1.375rem;border:1px solid var(--glass-rim);border-radius:62.4375rem;background:var(--glass);color:var(--ink);cursor:pointer;font:800 .85rem var(--sans);transition:background-color .16s,opacity .16s}
 .nav .next{background:var(--lime);border-color:var(--lime);color:var(--strong-ink)}
 .nav button:disabled{opacity:.3;cursor:default}
 .counter{position:fixed;z-index:20;right:max(var(--gx),var(--sar));bottom:calc(var(--sab) + 1.75rem);font:800 .72rem var(--sans);color:var(--muted);letter-spacing:.1em;font-variant-numeric:tabular-nums}
 
-.dock{position:fixed;z-index:23;left:max(var(--gx),var(--sal));bottom:calc(var(--sab) + 1rem);width:19.5rem;display:grid;grid-template-columns:3rem 1fr auto;gap:0.75rem;align-items:center;padding:0.5rem 0.625rem 0.5rem 0.5rem;background:var(--glass);border:1px solid var(--glass-rim);-webkit-backdrop-filter:blur(1.125rem);backdrop-filter:blur(1.125rem);border-radius:1rem;box-shadow:inset 0 1px 0 var(--glass-hi),0 0.875rem 2.375rem #0006;transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.dock{position:fixed;z-index:23;left:max(var(--gx),var(--sal));bottom:calc(var(--sab) + 1rem);width:19.5rem;display:grid;grid-template-columns:3rem 1fr auto;gap:0.75rem;align-items:center;padding:0.5rem 0.625rem 0.5rem 0.5rem;background:var(--glass);border:1px solid var(--glass-rim);border-radius:1rem;box-shadow:inset 0 1px 0 var(--glass-hi),0 0.875rem 2.375rem #0006;transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
 .dock.show{transform:none;opacity:1;pointer-events:auto}
 .dock img{width:3rem;height:3rem;object-fit:cover;border-radius:0.5625rem;background:#1a1620}
-.dock.playing img{animation:pulse 2.4s ease-in-out infinite}
+.dock::before{content:"";position:absolute;z-index:-1;left:0.5rem;top:50%;width:3rem;height:3rem;margin-top:-1.5rem;border-radius:0.5625rem;background:#d8f47822;visibility:hidden}
+.dock.playing::before{visibility:visible;animation:pulse 2.4s ease-in-out infinite}
 .dmeta{min-width:0}
 .dmeta b{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dmeta span{font:700 .66rem var(--sans);color:var(--muted);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
@@ -57,8 +61,9 @@ button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outli
 .ctl .pp:hover{background:#e6f69b}
 .eq{display:none;align-items:flex-end;gap:2px;height:0.75rem;margin-top:0.25rem}
 .dock.playing .eq{display:flex}
-.eq i{width:3px;background:var(--lime);height:3px;animation:eq .9s ease-in-out infinite}
-.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+.eq i{width:3px;background:var(--lime);height:0.75rem;transform:scaleY(.25);transform-origin:bottom}
+.dock.playing .eq i{animation:eq .9s ease-in-out infinite}
+.dock.playing .eq i:nth-child(2){animation-delay:-.3s}.dock.playing .eq i:nth-child(3){animation-delay:-.6s}.dock.playing .eq i:nth-child(4){animation-delay:-.15s}
 .toast{position:fixed;z-index:40;top:calc(var(--top) + 0.5rem);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--strong-ink);padding:0.625rem 1rem;border-radius:62.4375rem;font:800 .75rem var(--sans);opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
 
@@ -93,7 +98,7 @@ button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outli
 .note{font:700 .72rem/1.7 var(--sans);color:var(--muted);letter-spacing:.06em;margin-top:clamp(0.625rem,2vh,1.125rem)}
 .note b{color:var(--ink);font-weight:800}
 .fine{font:600 .7rem/1.5 var(--sans);color:var(--muted);margin-top:0.625rem;max-width:30rem}
-.hero-art{overflow:clip;display:grid;place-items:center;position:relative;transform:translate(calc(var(--px,0)*0.875rem),calc(var(--py,0)*0.875rem));transition:transform .3s}
+.hero-art{overflow:clip;display:grid;place-items:center;position:relative;transition:transform .3s}
 .hero-art::before{content:"";position:absolute;width:100%;aspect-ratio:1;border:1px solid #ffffff26;border-radius:50%;animation:spin 30s linear infinite;background:radial-gradient(circle at 18% 14%,var(--lime) 0 0.3125rem,transparent 0.375rem),radial-gradient(circle at 82% 90%,var(--peri) 0 0.3125rem,transparent 0.375rem)}
 .hero-logo{position:relative;width:clamp(9rem,min(24vw,46vh),24rem);aspect-ratio:1;object-fit:cover;border-radius:clamp(0.875rem,2.4vw,1.75rem);box-shadow:0 0 0 1px var(--glass-rim),0 1.875rem 5rem #000a;transform:rotate(3deg);animation:float 6s ease-in-out infinite}
 
@@ -168,8 +173,11 @@ button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outli
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes float{50%{transform:translateY(-0.75rem) rotate(-2deg)}}
 @keyframes drift{50%{transform:translate(2.1875rem,-1.5625rem) scale(1.1)}}
-@keyframes eq{50%{height:0.75rem}}
-@keyframes pulse{50%{box-shadow:0 0 0 0.375rem #d8f47822}}
+@keyframes eq{50%{transform:none}}
+@keyframes pulse{50%{transform:scale(1.25)}}
+
+/* decorations on slides that aren't open stand still */
+.slide:not(.active) :is(.orb,.ring,.disc,.hero-logo),.slide:not(.active) .hero-art::before{animation-play-state:paused}
 
 /* ---------- device adaptation ---------- */
 @media (hover:hover){.card:hover{transform:translateX(0.375rem);border-color:var(--rule)}.tile:hover{transform:translateY(-0.3125rem);background:var(--surf-hi)}.tr:hover{background:#ffffff14}.pill:hover{background:var(--ctl-hover)}.btn:hover{background:#e6f69b;transform:translateY(-2px)}.btn.ghost:hover{background:var(--ctl-hover)}.nav button:hover:not(:disabled){background:#2a2f37}.nav .next:hover:not(:disabled){background:#e6f69b}.bars i:hover{filter:brightness(1.6)}}
@@ -222,8 +230,9 @@ button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outli
 .dock{left:env(viewport-segment-left 1 0,50vw)}
 .counter{right:calc(100vw - env(viewport-segment-right 0 0,50vw) + 1rem)}
 }
-@media (prefers-reduced-transparency:reduce){.top,.nav button,.dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-transparency:reduce){.top,.nav button,.dock{background:var(--surface)}}
+/* transition:none, not a very short one: fitSlide() measures right after changing --fit, and any transition makes it read the old size */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- added slides: heatmap, awards, timeline ---------- */
 .heat{display:grid;grid-template-columns:auto repeat(24,minmax(0,1fr));gap:3px;align-items:center;margin-top:clamp(0.625rem,2.4vh,1.375rem)}
@@ -264,7 +273,7 @@ button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outli
 .tr.next{border-color:#ffffff40}
 .tr.next b::after{content:" · up next";font:800 .58rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .dock .xf{position:absolute;left:0.75rem;right:0.75rem;bottom:0;height:2px;border-radius:2px;overflow:hidden;background:#ffffff14}
-.dock .xf i{display:block;height:100%;width:0;background:var(--lime);transition:width .25s linear}
+.dock .xf i{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:var(--lime);transition:transform .3s linear}
 /* the img height attribute was overriding aspect-ratio, so the phone logo got squeezed and cropped */
 .hero-logo{height:auto}
 .hero-art{overflow:visible}
@@ -360,12 +369,15 @@ html.started .stage :is(a,button){cursor:pointer}
 <script>
 (()=>{
 'use strict';
-const MARK='../assets/fn-mark-128.webp',ICON='../assets/fn-icon-512.png',SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+const MARK='../assets/fn-mark-128.webp',ICON='../assets/fn-icon-512.webp',SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 const $=id=>document.getElementById(id),slides=[...document.querySelectorAll('.slide')],N=slides.length,root=document.documentElement;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* TVs and set-top browsers: no mouse, no touch, only a remote. We put keyboard focus on the main button there. */
 const tv=matchMedia('(any-pointer:none)').matches||(!matchMedia('(any-hover:hover)').matches&&!matchMedia('(any-pointer:coarse)').matches);
 document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src==='icon'?ICON:MARK});
+/* The accent colour is set per slide and on the glow, not on the whole page: changing it on <html> restyles every element. */
+const glow=document.querySelector('.glow'),heroArt=document.querySelector('.hero-art');
+slides.forEach(s=>{if(!s.dataset.theme)s.style.setProperty('--acc',s.dataset.acc)});
 let cur=0,started=false,auto=false,hold=false,el=0,wheelLock=0,announced=-1;
 
 /* ---------- data-driven bits ---------- */
@@ -414,6 +426,10 @@ if(window.visualViewport)visualViewport.addEventListener('resize',refit);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
 
 /* ---------- story engine ---------- */
+/* The song list needs a small cover per song. They load when its slide is next, not all at the start. */
+const mixSlide=slides.findIndex(s=>s.querySelector('#list'));let coversOn=false;
+function setCover(i){const x=T[i],pic=rows[i].querySelector('img');if(x.ok&&!pic.dataset.on){pic.dataset.on=1;pic.src=x.thumb}}
+function showCovers(){if(!coversOn){coversOn=true;T.forEach((x,i)=>setCover(i))}}
 const progress=$('progress');progress.innerHTML=slides.map((s,i)=>`<button class="seg" type="button" aria-label="Go to slide ${i+1} of ${N}"><b><i></i></b></button>`).join('');
 const segs=[...progress.children];
 const smallDots=matchMedia('(max-width:600px)'),syncDots=()=>{progress.inert=smallDots.matches;progress.toggleAttribute('aria-hidden',smallDots.matches)};syncDots();smallDots.addEventListener&&smallDots.addEventListener('change',syncDots);segs.forEach((s,i)=>s.onclick=()=>{if(i>0&&!started)begin(i);else go(i)});
@@ -421,16 +437,19 @@ const canAuto=()=>auto&&started&&cur>0&&cur<N-1;
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 function countUp(s){s.querySelectorAll('[data-count]').forEach(e=>{const to=+e.dataset.count;if(reduce){e.textContent=fmt(to);return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1500);e.textContent=fmt(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}
 function render(){slides.forEach((s,i)=>{s.classList.toggle('active',i===cur);s.classList.toggle('past',i<cur)});
- segs.forEach((s,i)=>{s.firstChild.firstChild.style.width=i<cur?'100%':i>cur?'0':canAuto()?'0':'100%';i===cur?s.setAttribute('aria-current','step'):s.removeAttribute('aria-current')});
+ segs.forEach((s,i)=>{s.firstChild.firstChild.style.transform=`scaleX(${i<cur||i===cur&&!canAuto()?1:0})`;i===cur?s.setAttribute('aria-current','step'):s.removeAttribute('aria-current')});
  $('prev').disabled=cur===0;$('next').disabled=cur===N-1;$('next').textContent=cur===N-1?'The end':'Next →';
  $('counter').textContent=String(cur+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
- root.style.setProperty('--acc',slides[cur].dataset.acc||'#d8f478');const th=slides[cur].dataset.theme;$('paint').style.backgroundColor=th?getComputedStyle(slides[cur]).getPropertyValue('--bgc'):'transparent';root.classList.toggle('lt',!!th);slides[cur].scrollTop=0;el=0;fitSoon(cur);countUp(slides[cur]);
+ glow.style.setProperty('--acc',slides[cur].dataset.acc||'#d8f478');const th=slides[cur].dataset.theme;$('paint').style.backgroundColor=th?getComputedStyle(slides[cur]).getPropertyValue('--bgc'):'transparent';root.classList.toggle('lt',!!th);slides[cur].scrollTop=0;el=0;startClock();fitSoon(cur);countUp(slides[cur]);if(cur>=mixSlide-1)showCovers();
  if(announced!==cur){if(announced>=0)$('announce').textContent=`Slide ${cur+1} of ${N}: ${slides[cur].getAttribute('aria-label')}`;announced=cur}
  if(tv&&started)(cur===N-1?$('replay'):$('next')).focus({preventScroll:true})}
 function go(n){n=Math.max(0,Math.min(N-1,n));if(n===cur)return;cur=n;render();follow()}
 const advance=d=>{if(d>0&&!started&&cur===0)begin();else go(cur+d)};
 function setAuto(v){auto=v;const b=$('autoBtn');b.querySelector('.st').textContent=v?' on':' off';b.setAttribute('aria-pressed',v);render()}
-let last=0;(function tick(ts){const dt=ts-(last||ts);last=ts;if(canAuto()&&!hold&&!document.hidden){el+=dt;const d=+slides[cur].dataset.dur||10000;segs[cur].firstChild.firstChild.style.width=Math.min(100,el/d*100)+'%';if(el>=d)go(cur+1)}requestAnimationFrame(tick)})(0);
+/* the auto-advance clock only runs while a story is playing */
+let last=0,ticking=0;
+function tick(ts){ticking=0;if(!canAuto()){last=0;return}const dt=ts-(last||ts);last=ts;if(!hold&&!document.hidden){el+=dt;const d=+slides[cur].dataset.dur||10000;segs[cur].firstChild.firstChild.style.transform=`scaleX(${Math.min(1,el/d)})`;if(el>=d)go(cur+1)}startClock()}
+function startClock(){if(!ticking&&canAuto())ticking=requestAnimationFrame(tick)}
 function begin(to=1){started=true;root.classList.add('started');wantPlay=true;unlock();if(!muted)initMusic(Math.max(0,storySong(to)));setAuto(!reduce);cur=0;go(to)}
 $('start').onclick=()=>begin();$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>advance(1);
 $('replay').onclick=()=>{go(0);started=false;root.classList.remove('started');setAuto(false);if(tv)$('start').focus({preventScroll:true})};
@@ -478,7 +497,10 @@ let x0=0,y0=0;addEventListener('touchstart',e=>{x0=e.changedTouches[0].clientX;y
 addEventListener('touchend',e=>{hold=false;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2)advance(dx<0?1:-1)},{passive:true});
 addEventListener('touchcancel',()=>{hold=false},{passive:true});
 addEventListener('wheel',e=>{if(e.target.closest('.list')||Math.abs(e.deltaY)<30||Date.now()<wheelLock)return;const s=slides[cur];if(s.scrollHeight>s.clientHeight+4&&((e.deltaY>0&&s.scrollTop+s.clientHeight<s.scrollHeight-4)||(e.deltaY<0&&s.scrollTop>0)))return;wheelLock=Date.now()+900;advance(e.deltaY>0?1:-1)},{passive:true});
-addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;root.style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));root.style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))});
+/* the glow and the intro logo lean towards the mouse: at most once per frame, and only on slides that show them */
+let mx=0,my=0,leanT=0;
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce)return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(leanT||slides[cur].dataset.theme)return;
+ leanT=requestAnimationFrame(()=>{leanT=0;const at=k=>`translate(${(mx*k).toFixed(2)}rem,${(my*k).toFixed(2)}rem)`;glow.style.transform=at(1.875);if(cur===0)heroArt.style.transform=at(.875)})});
 
 /* ---------- music ----------
    Nothing is requested from Apple until the visitor presses Start (or taps a song / play).
@@ -544,19 +566,23 @@ const isSilent=a=>!a.src||a.src===SILENT;
 function setV(k,v){v=Math.max(0,Math.min(1,v));if(gains){gains[k].gain.value=v}else if(volOK){try{deck[k].volume=v}catch(e){}}}
 /* per-deck volume ramps, driven by one timer so they keep going when the tab is in the background */
 const ramp=[null,null];
-function fadeTo(k,to,sec,done){const from=gains?gains[k].gain.value:deck[k].volume;if(!canFade()||sec<=0){setV(k,to);ramp[k]=null;done&&done();return}ramp[k]={from,to,t0:performance.now(),len:sec*1000,done}}
+function fadeTo(k,to,sec,done){const from=gains?gains[k].gain.value:deck[k].volume;if(!canFade()||sec<=0){setV(k,to);ramp[k]=null;done&&done();return}ramp[k]={from,to,t0:performance.now(),len:sec*1000,done};startMixer()}
 function stopDeck(k){ramp[k]=null;const a=deck[k];try{a.pause()}catch(e){}}
-setInterval(()=>{const now=performance.now();
+let mixer=0,barAt='';
+function startMixer(){if(!mixer)mixer=setInterval(mix,50)}
+function setBar(p){p=p.toFixed(2);if(p!==barAt)$('dBar').style.transform=`scaleX(${barAt=p})`}
+function mix(){const now=performance.now();
  for(let k=0;k<2;k++){const r=ramp[k];if(!r)continue;const p=Math.min(1,(now-r.t0)/r.len);
   /* equal-power: rising sin, falling cos, so the overall loudness stays even through the blend */
   const v=r.to>r.from?r.from+(r.to-r.from)*Math.sin(p*Math.PI/2):r.to+(r.from-r.to)*Math.cos(p*Math.PI/2);
   setV(k,v);if(p>=1){ramp[k]=null;r.done&&r.done()}}
  const a=deck[live];
  if(inited&&!a.paused&&!isSilent(a)&&a.duration&&isFinite(a.duration)){
-  const left=a.duration-a.currentTime;$('dBar').style.width=(a.currentTime/a.duration*100).toFixed(1)+'%';
+  const left=a.duration-a.currentTime;setBar(a.currentTime/a.duration);
   /* start the next song early so the two overlap */
   if(canFade()&&M>1&&left<=XF&&!(ramp[live]&&ramp[live].to===0))songOver(Math.min(XF,Math.max(.4,left)))}
-},50);
+ else if(!ramp[0]&&!ramp[1]&&deck.every(d=>d.paused)){clearInterval(mixer);mixer=0} /* nothing is playing or fading: stop until the next song */
+}
 
 function unlock(){if(unlocked)return;unlocked=true;
  /* iOS/Safari only lets sound start inside a tap: start both players silently right now so later songs are allowed to start. */
@@ -573,7 +599,7 @@ async function tryWebAudio(src){if(corsTried||volOK||!ctx)return;corsTried=true;
 
 /* is this Apple result the right recording of song x? */
 function fits(x,r){if(!r.previewUrl||!x.re.test(norm(r.artistName||'')))return false;const Tt=norm(x.t),need=x.m||Tt,n=norm(r.trackName||''),hit=need instanceof RegExp?need.test(n):n.includes(need);return hit&&!BAD.test(n.replace(need instanceof RegExp?'':need,'').replace(Tt,''))}
-function found(x,i,r){x.src=r.previewUrl;x.img=r.artworkUrl100.replace('100x100','400x400');x.ok=1;rows[i].classList.remove('off');rows[i].querySelector('.trb').disabled=false;rows[i].querySelector('img').src=x.img}
+function found(x,i,r){x.src=r.previewUrl;x.img=r.artworkUrl100.replace('100x100','400x400');x.thumb=r.artworkUrl100.replace('100x100','150x150');x.ok=1;rows[i].classList.remove('off');rows[i].querySelector('.trb').disabled=false;if(coversOn)setCover(i)}
 /* One request covers every song with a track number, because Apple limits how many searches a visitor can make
    per minute. Only songs it doesn't return are searched for one by one. */
 function lookups(){const byId=jsonp('https://itunes.apple.com/lookup?country=us&id='+T.filter(x=>x.n).map(x=>x.n).join(',')).then(d=>new Map((d.results||[]).map(r=>[r.trackId,r]))).catch(()=>new Map());
@@ -583,13 +609,14 @@ function lookups(){const byId=jsonp('https://itunes.apple.com/lookup?country=us&
 async function find(i,d){for(let k=0;k<M;k++){const j=((i+k*d)%M+M)%M,x=T[j];await x.p;if(x.ok)return j}return -1}
 function show(j){const x=T[j];$('dCover').src=x.img;$('dT').textContent=x.t;$('dA').textContent=x.a+' · '+x.g;rows.forEach((r,n)=>{r.classList.toggle('now',n===j);const b=r.querySelector('.trb');n===j?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
  if('mediaSession'in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:x.t,artist:x.a,album:'FN Wrapped',artwork:[{src:x.img,sizes:'400x400'}]})}catch(e){}}
-/* load the song that will most likely play next (the next slide's, or the next in the list) into the idle player so it can start instantly */
-async function prep(){const want=ci,at=cur,up=ci===storySong(cur)?storySong(cur+1):-1;if(up>=0)await T[up].p;const n=up>=0&&T[up].ok?up:await find(ci+1,1);if(at!==cur)return;if(want!==ci||n<0||n===ci)return;const a=deck[1-live];if(!a.paused&&!isSilent(a))return;
+const saver=!!(navigator.connection&&navigator.connection.saveData);
+/* load the song that will most likely play next (the next slide's, or the next in the list) into the idle player so it can start instantly. Skipped when the visitor's phone asks sites to save data. */
+async function prep(){if(saver)return;const want=ci,at=cur,up=ci===storySong(cur)?storySong(cur+1):-1;if(up>=0)await T[up].p;const n=up>=0&&T[up].ok?up:await find(ci+1,1);if(at!==cur)return;if(want!==ci||n<0||n===ci)return;const a=deck[1-live];if(!a.paused&&!isSilent(a))return;
  prepped=n;a.preload='auto';if(a.src!==T[n].src){a.src=T[n].src;try{a.load()}catch(e){}}rows.forEach((r,i)=>r.classList.toggle('next',i===n))}
 /* switch to song n on the other player, crossfading over sec seconds */
 function swapTo(n,sec,play){const from=live,to=1-live,a=deck[to],b=deck[from];
  ramp[to]=null;if(a.src!==T[n].src)a.src=T[n].src;try{a.currentTime=0}catch(e){}
- ci=n;live=to;prepped=-1;rows.forEach(r=>r.classList.remove('next'));show(n);$('dBar').style.width='0';
+ ci=n;live=to;prepped=-1;rows.forEach(r=>r.classList.remove('next'));show(n);setBar(0);
  const overlap=play&&canFade()&&!b.paused&&!isSilent(b)&&sec>0;
  if(overlap){setV(to,0);fadeTo(from,0,sec,()=>{stopDeck(from);prep()});fadeTo(to,MAXV,sec)}
  else{stopDeck(from);if(canFade()){setV(to,0);fadeTo(to,MAXV,play?Math.min(FADE_IN,sec||FADE_IN):0)}else setV(to,MAXV)}
@@ -618,7 +645,7 @@ function pauseAll(){userPaused=true;for(let k=0;k<2;k++){if(k!==live)stopDeck(k)
 function wait(){if(armed)return;armed=true;const f=()=>{armed=false;['pointerdown','keydown','touchend'].forEach(e=>removeEventListener(e,f,true));const a=deck[live];if(!userPaused&&a.paused&&!isSilent(a)){setV(live,MAXV);a.play().catch(()=>{})}};['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,f,true))}
 const playing=()=>deck.some(a=>!a.paused&&!isSilent(a));
 function ui(){const on=playing();$('dock').classList.toggle('playing',on);if(on)$('dock').classList.add('show');$('dPlay').innerHTML=on?I.pause:I.play;if('mediaSession'in navigator)try{navigator.mediaSession.playbackState=on?'playing':'paused'}catch(e){}}
-deck.forEach((a,k)=>{a.onplay=a.onpause=ui;a.onplaying=()=>{if(k===live&&!isSilent(a))bad=0;ui()};
+deck.forEach((a,k)=>{a.onpause=ui;a.onplay=()=>{startMixer();ui()};a.onplaying=()=>{if(k===live&&!isSilent(a))bad=0;ui()};
  /* no overlap happened (iOS without Web Audio, or a very short file): start the next one right away */
  a.onended=()=>{if(k!==live||isSilent(a))return;songOver(canFade()?.6:0)};
  a.onerror=()=>{if(!inited||isSilent(a)||k!==live)return;if(++bad<M)next(1,0);else $('dA').textContent='Audio is blocked on this network'}});

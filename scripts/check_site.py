@@ -107,6 +107,12 @@ def check_links(root, pages, path, page, errors):
                 target_ids = {a.get('id') for _, a in pages[target].tags}
                 if unquote(url.fragment) not in target_ids:
                     errors.append(f'{label}: missing anchor: {attrs[key]}')
+            elif url.fragment and target.suffix == '.svg' and f'id="{unquote(url.fragment)}"' not in target.read_text(encoding='utf-8'):
+                errors.append(f'{label}: missing icon: {attrs[key]}')
+        for candidate in (attrs.get('srcset') or '').split(','):
+            source = candidate.split()[0] if candidate.split() else ''
+            if source and not (source.startswith(BASE) and (root / source[len(BASE):]).is_file()):
+                errors.append(f'{label}: missing srcset image: {source}')
     return references
 
 

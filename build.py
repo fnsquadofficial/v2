@@ -34,6 +34,7 @@ TAGLINE = "Independent creator and gaming community in Malaysia."
 CSP = "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"
 FONTS = ("manrope.woff2", "space-grotesk.woff2")
 ROOT_LINK = re.compile(r'(\b(?:href|src)=")(/(?!/)[^"]*)')
+ROOT_SRCSET = re.compile(r'\bsrcset="[^"]*"')
 NAV = {"Home": HOME, "FreakyNews": "/freakynews/", "FN SMP": "/fn-smp/", "Community": "/community/", "Wrapped": "/wrapped/", "About": "/about/"}
 SUPPORT = {"Help centre": "/help/", "Contact": "/contact/", "Policies": "/legal/", "Privacy": "/privacy/"}
 GROUP_NOTE = "Other group members can see your phone number."
@@ -82,7 +83,8 @@ def esc(value):
 
 
 def icon(name):
-    return f'<img class="platform-icon" src="/assets/{name}.svg" alt="" width="22" height="22">'
+    """A platform mark from icons.svg, one small file that every page shares (see write_icons)."""
+    return f'<svg class="platform-icon" width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#{name}"/></svg>'
 
 
 def link(label, url, *, cls="", mark="", arrow=False):
@@ -271,7 +273,7 @@ def home():
         ("community", "Chat & updates", "Community", "Find our WhatsApp groups, Discord server and announcement channels.", "/community/"),
     ]
     art = {
-        "smp": '<img src="/assets/fn-smp-logo-512.webp" alt="" width="100" height="100">',
+        "smp": '<img src="/assets/fn-smp-logo-256.webp" alt="" width="100" height="100">',
         "news": '<div class="news-stamp"><span>Freaky</span><strong>News</strong></div>',
         "community": f'<div class="chat-visual"><div>{icon("discord")}</div><div>{icon("whatsapp")}</div></div>',
     }
@@ -304,12 +306,25 @@ def home():
     <aside class="notice home-notice"><div><h2>Need a hand?</h2><p>Find joining instructions, contact options and help with community reports.</p></div>{button("Visit Help Centre", "/help/")}</aside>'''
 
 
+def update_image(item):
+    """An update picture. If smaller copies sit next to it (name-480.webp, name-640.webp), browsers pick the lightest that fits."""
+    source = STATIC / item["image"].lstrip("/")
+    base = item["image"].rsplit(".", 1)[0]
+    sizes = [(f"{base}-{width}{source.suffix}", width) for width in (480, 640) if source.with_name(f"{source.stem}-{width}{source.suffix}").is_file()]
+    responsive = ""
+    if sizes:
+        candidates = ", ".join(f"{esc(url)} {width}w" for url, width in [*sizes, (item["image"], 800)])
+        # Phones have very dense screens, so half the card width in the hint is still sharp.
+        responsive = f' srcset="{candidates}" sizes="(max-width: 640px) 50vw, (max-width: 900px) 46vw, 384px"'
+    return f'<img src="{esc(item["image"])}"{responsive} alt="{esc(item["imageAlt"])}" width="800" height="500" loading="lazy" decoding="async">'
+
+
 def squad_updates():
     cards = []
     for item in sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True):
         posted = date.fromisoformat(item["date"]).isoformat()
         if item.get("image"):
-            art = f'<img src="{esc(item["image"])}" alt="{esc(item["imageAlt"])}" width="800" height="500" loading="lazy">'
+            art = update_image(item)
         else:
             art = '<div class="wrapped-art" aria-hidden="true"><span>FN</span><strong>Wrapped</strong><small>2025–26</small></div>'
         action = link(item["cta"], item["url"], cls="text-link", arrow=True) if item.get("url") else ""
@@ -396,7 +411,7 @@ def smp():
         f'<p>Address <code id="server-address">{esc(address)}</code> <button type="button" class="button button-plain" data-copy="{esc(address)}" hidden>Copy address</button></p><p>{esc(CONFIG["minecraftEdition"])} {esc(CONFIG["minecraftVersion"])}</p>'
         if address else '<p>Ask the team for the confirmed address, edition and version after your whitelist application is approved.</p>'
     )
-    return f'''{intro("/fn-smp/", "Minecraft community", "Build with<br><em>FN SMP.</em>", "Build, explore and play Minecraft with the squad. Apply for the whitelist in Discord to get started.", button("Open Discord to apply", DISCORD, "discord", "discord") + button("How to join", "#join"), '<div class="block-art logo" aria-hidden="true"><img src="/assets/fn-smp-logo-512.webp" width="170" height="170" alt=""></div>')}
+    return f'''{intro("/fn-smp/", "Minecraft community", "Build with<br><em>FN SMP.</em>", "Build, explore and play Minecraft with the squad. Apply for the whitelist in Discord to get started.", button("Open Discord to apply", DISCORD, "discord", "discord") + button("How to join", "#join"), '<div class="block-art logo" aria-hidden="true"><img src="/assets/fn-smp-logo-512.webp" srcset="/assets/fn-smp-logo-256.webp 256w, /assets/fn-smp-logo-512.webp 512w" sizes="(max-width: 640px) 100px, 220px" width="170" height="170" alt=""></div>')}
     <section id="join" class="section">{section_head("How to join")}
       <ol class="steps"><li><h3>Join Discord</h3><p>Open the FN Squad server and read <code>#rules</code>. Check the {link("age requirements", DISCORD_AGE)} for your country.</p></li><li><h3>Apply for the whitelist</h3><p>Find <code>#whitelist-apply</code> and give real answers to the questions there.</p></li><li><h3>Wait for approval</h3><p>The team will follow up in Discord. Use the connection details they confirm.</p></li></ol>
     </section>
@@ -721,13 +736,60 @@ def prepare_output(output):
     shutil.copy2(policy, output / "docs" / policy.name)
 
 
+def write_icons(output):
+    """Combine the platform marks into one file, so a page makes one request instead of one per icon."""
+    symbols = []
+    for path in sorted((output / "assets").glob("*.svg")):
+        icon_file = re.fullmatch(r'\s*<svg xmlns="http://www.w3.org/2000/svg" (viewBox="[^"]+" fill="[^"]+")>(.*)</svg>\s*', path.read_text(encoding="utf-8"), re.S)
+        if not icon_file:
+            raise SystemExit(f"static/assets/{path.name}: icons must be <svg xmlns viewBox fill> with plain shapes inside, like the others.")
+        symbols.append(f'<symbol id="{path.stem}" {icon_file[1]}>{icon_file[2]}</symbol>')
+    (output / "assets/icons.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{"".join(symbols)}</svg>', encoding="utf-8")
+
+
+def minify_css(css):
+    """Drop comments and spare whitespace. Quoted strings are kept exactly as written."""
+    def tidy(part):
+        if part.startswith(('"', "'")):
+            return part
+        return re.sub(r"\s*([{};,])\s*", r"\1", re.sub(r"\s+", " ", part)).replace(";}", "}")
+    css = re.sub(r"""("[^"\n]*"|'[^'\n]*')|/\*.*?\*/""", lambda match: match[1] or "", css, flags=re.S)
+    return "".join(tidy(part) for part in re.split(r"""("[^"\n]*"|'[^'\n]*')""", css)).strip()
+
+
+def minify_js(js):
+    """Drop indentation and comments that start a line. Code is left alone, so this stays safe without a JavaScript parser.
+
+    Don't start a line with /* or // inside a multi-line template string.
+    """
+    js = re.sub(r"^[ \t]*/\*.*?\*/[ \t]*", "", js, flags=re.S | re.M)
+    lines = (line.strip() for line in js.splitlines())
+    return "\n".join(line for line in lines if line and not line.startswith("//")) + "\n"
+
+
+def minify(output):
+    """Shrink the hand-written CSS and JavaScript in the build. The readable versions stay in static/."""
+    stylesheet = output / "styles.css"
+    stylesheet.write_text(minify_css(stylesheet.read_text(encoding="utf-8")), encoding="utf-8")
+    for script in output.glob("*.js"):
+        script.write_text(minify_js(script.read_text(encoding="utf-8")), encoding="utf-8")
+    wrapped = output / "wrapped/index.html"
+    page = wrapped.read_text(encoding="utf-8")
+    page = re.sub(r"(<style>)(.*?)(</style>)", lambda match: match[1] + minify_css(match[2]) + match[3], page, flags=re.S)
+    page = re.sub(r"(<script>)(.*?)(</script>)", lambda match: match[1] + minify_js(match[2]) + match[3], page, flags=re.S)
+    wrapped.write_text(page, encoding="utf-8")
+
+
 def build(output=DIST):
     validate_content()
     prepare_output(output)
+    write_icons(output)
+    minify(output)
 
     def write_page(path, document):
         # Templates use site-relative paths. Mount navigation and assets under the Pages project path.
         document = ROOT_LINK.sub(lambda link: f"{link[1]}{PAGES_BASE_PATH}{link[2]}", document)
+        document = ROOT_SRCSET.sub(lambda srcset: re.sub(r'(["\s])/(?!/)', rf"\1{PAGES_BASE_PATH}/", srcset[0]), document)
         path.write_text(document, encoding="utf-8")
 
     for route, title, description, render in PAGES:

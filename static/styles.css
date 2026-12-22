@@ -2,8 +2,11 @@
    One visual language with FN Wrapped: lime, periwinkle and mist colour blocks, near-black ink,
    black highlight bars on headlines, numbered index labels and flat cards with a colour edge.
    Spacing follows a 4px grid, type follows one scale, and every colour pair meets WCAG 2.2 AA contrast. */
-@font-face{font-family:Manrope;src:url(assets/manrope.woff2) format("woff2");font-weight:400 800;font-display:swap}
-@font-face{font-family:"Space Grotesk";src:url(assets/space-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* The -ext files hold accents and rare symbols and load only when a page uses one. Made by scripts/make_fonts.py. */
+@font-face{font-family:Manrope;src:url(assets/manrope.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B7,U+D7,U+E1,U+E3,U+E7,U+E9,U+ED,U+F1,U+F3,U+F6,U+FA,U+FC,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2193,U+2212}
+@font-face{font-family:Manrope;src:url(assets/manrope-ext.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+A1-A8,U+AA-B6,U+B8-D6,U+D8-E0,U+E2,U+E4-E6,U+E8,U+EA-EC,U+EE-F0,U+F2,U+F4-F5,U+F7-F9,U+FB,U+FD-17F,U+2C6-2DC,U+2010-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-2044,U+20AC,U+2122,U+2191,U+2215}
+@font-face{font-family:"Space Grotesk";src:url(assets/space-grotesk.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B7,U+D7,U+E1,U+E3,U+E7,U+E9,U+ED,U+F1,U+F3,U+F6,U+FA,U+FC,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2193,U+2212}
+@font-face{font-family:"Space Grotesk";src:url(assets/space-grotesk-ext.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+A1-A8,U+AA-B6,U+B8-D6,U+D8-E0,U+E2,U+E4-E6,U+E8,U+EA-EC,U+EE-F0,U+F2,U+F4-F5,U+F7-F9,U+FB,U+FD-17F,U+2C6-2DC,U+2010-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-2044,U+20AC,U+2122,U+2191,U+2215}
 
 /* 1. Tokens ---------------------------------------------------------------- */
 :root {
@@ -110,7 +113,7 @@ time { white-space:nowrap }
 .button-whatsapp { background:var(--whatsapp);color:#fff }
 .button-whatsapp:hover { background:#20523a }
 .icon-button { width:44px;min-height:44px;padding:0;flex:none }
-.platform-icon { width:21px;height:21px;object-fit:contain;flex:none }
+.platform-icon { display:block;width:21px;height:21px;flex:none }
 .menu-button span { display:block;width:17px;height:12px;border-top:2px solid;border-bottom:2px solid;position:relative }
 .menu-button span::before { content:"";position:absolute;inset:3px 0 auto;height:2px;background:currentColor }
 .menu-button[aria-expanded="true"] span { border-color:transparent }
