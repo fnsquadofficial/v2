@@ -327,7 +327,8 @@ def update_image(item):
 
 def squad_updates():
     cards = []
-    for item in sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True):
+    # The desktop grid has three columns, so the homepage shows the three newest updates.
+    for item in sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True)[:3]:
         posted = date.fromisoformat(item["date"]).isoformat()
         if item.get("image"):
             art = update_image(item)

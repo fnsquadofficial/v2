@@ -13,7 +13,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | Path | What it holds | Edit it? |
 | --- | --- | --- |
 | `build.py` | Page templates (Home, FreakyNews, FN SMP, Community, About, Help, Contact and the policies) and the build script | Yes |
-| `content/reference.json` | Official links, FreakyNews stories and homepage Squad updates | Yes |
+| `content/reference.json` | Official links, FreakyNews stories and homepage Squad updates (the three newest show) | Yes |
 | `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, `stats.js`, images and fonts in `assets/`, and one folder per FN Wrapped edition in `wrapped/` | Yes |
 | `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
 | `scripts/check_site.py` | Checks run on the build before every deploy and pull request | Yes |
