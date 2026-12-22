@@ -17,6 +17,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, images and fonts in `assets/`, and the FN Wrapped page in `wrapped/` | Yes |
 | `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
 | `scripts/check_site.py` | Checks run on the build before every deploy and pull request | Yes |
+| `scripts/make_fonts.py` | Makes the small font files. Only needed when a font changes | Yes |
 | `dist/` | The built site. Recreated from scratch on every build and not committed | No |
 
 FN Wrapped (`static/wrapped/index.html`) is a self-contained page. It uses the site's shared fonts and logos from `static/assets/`, is kept out of search engines on purpose (it names members next to their chat stats), and is not in the sitemap.
@@ -32,6 +33,16 @@ Since 2026-12-21 the whole site shares FN Wrapped's look, so moving between the 
 - **Dates and language:** dates are shown as `YYYY-MM-DD` (ISO 8601) inside `<time datetime>`, times use the 24-hour clock, and pages are tagged `en-MY` / `ms-MY`. Write new dates in `content/reference.json` the same way.
 - **Accessibility and print:** colour pairs meet WCAG 2.2 AA contrast, focus rings change colour on blocks and the dark header, and pages print cleanly on A4.
 - **Wording:** describe formats only. Never say the site is ISO certified or compliant (handbook Part 11).
+
+## Keeping it light
+
+A first visit to most pages downloads about 40 KB. To keep it that way:
+
+- **Fonts:** Manrope and Space Grotesk are cut to the weights and characters the design uses. Accents and rare symbols sit in the `-ext` files, which browsers fetch only when a page needs them. Manrope covers weights 500 to 800 and Space Grotesk is 700 only; to change that, run `scripts/make_fonts.py`.
+- **Icons:** the build joins `static/assets/*.svg` into one `icons.svg`. A new icon must be `<svg xmlns viewBox fill>` with plain shapes inside.
+- **Squad update pictures:** save an 800 × 500 WebP, plus optional `NAME-480.webp` and `NAME-640.webp` copies. The build offers phones the smaller ones automatically.
+- **CSS and JavaScript:** comments and spare whitespace are removed from `dist/` by the build, so comment freely in `static/`.
+- **FN Wrapped:** animate only `transform` and `opacity`, set changing CSS variables on the element that uses them (never on `<html>`), and stop timers when nothing is playing.
 
 ## Build and preview locally
 
