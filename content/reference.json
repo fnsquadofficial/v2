@@ -45,8 +45,107 @@
     "minecraftVersion": "",
     "serverStatusUrl": ""
   },
-  "updated": "2026-12-07",
+  "updated": "2026-12-22",
   "stories": [
+    {
+      "date": "2026-12-20",
+      "category": "news entertainment trending",
+      "title": "Avengers: Doomsday has the second-biggest global opening ever",
+      "body": "Disney says Avengers: Doomsday made US$977.2 million worldwide in its opening weekend, behind only Avengers: Endgame. Its US$365 million in the US and Canada is the biggest domestic opening on record. These are the studio’s own figures. No spoilers here: it has been in Malaysian cinemas since 2026-12-17.",
+      "source": "The Walt Disney Company",
+      "sourceUrl": "https://thewaltdisneycompany.com/news/avengers-doomsday-record-box-office-opening/",
+      "sourceType": "Company announcement",
+      "label": "Confirmed",
+      "id": "avengers-doomsday-opening-2026-12-20"
+    },
+    {
+      "date": "2026-12-16",
+      "category": "news entertainment",
+      "title": "Dune: Part Three opens in Malaysia a day before Doomsday",
+      "body": "Two of the year’s biggest films reached Malaysian cinemas back to back: Dune: Part Three on 2026-12-16 and Avengers: Doomsday on 2026-12-17. Check your cinema for showtimes and formats.",
+      "source": "The Rakyat Post",
+      "sourceUrl": "https://www.therakyatpost.com/living/2026/12/16/dune-and-avengers-roll-out-in-malaysia-amid-rm4-6-billion-global-opening-forecast/",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "dune-part-three-malaysia-2026-12-16"
+    },
+    {
+      "date": "2026-12-15",
+      "category": "news gaming",
+      "title": "Astro Bot joins the PlayStation Plus Game Catalog",
+      "body": "Sony added Astro Bot to the PlayStation Plus Game Catalog on 2026-12-15 for Extra and Premium members. Sony notes that catalog line-ups may differ by region, so check the PlayStation Store in your country.",
+      "source": "PlayStation Blog",
+      "sourceUrl": "https://blog.playstation.com/2026/12/15/astro-bot-joins-the-game-catalog-today-as-we-look-back-at-playstation-plus-in-2026/",
+      "sourceType": "Company announcement",
+      "label": "Confirmed",
+      "id": "playstation-plus-astro-bot-2026-12-15"
+    },
+    {
+      "date": "2026-12-12",
+      "category": "news malaysia trending",
+      "title": "ECRL starts running from Gombak to Kota Bharu",
+      "body": "The East Coast Rail Link began commercial service on 2026-12-12. Transport Minister Anthony Loke said 120,000 tickets were sold in the first seven days of sales. He said tickets for the Chinese New Year, Ramadan and Hari Raya peak periods were not on sale yet and would be released after the official opening ceremony.",
+      "source": "Malay Mail",
+      "sourceUrl": "https://www.malaymail.com/news/malaysia/2026/12/12/ecrl-sells-120000-tickets-in-first-seven-days-more-bookings-expected-ahead-of-festive-seasons/246957",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "ecrl-starts-2026-12-12"
+    },
+    {
+      "date": "2026-12-12",
+      "category": "news sports malaysia",
+      "title": "Goh Sze Fei and Nur Izzuddin reach World Tour Finals last four",
+      "body": "Malaysia’s run at the BWF World Tour Finals in Hangzhou ended in the men’s doubles semi-finals, where Goh Sze Fei and Nur Izzuddin lost 18-21, 17-21 to China’s Chen Boyang and Liu Yi. Pearly Tan and M. Thinaah went out in the women’s doubles group stage.",
+      "source": "The Star",
+      "sourceUrl": "https://www.thestar.com.my/sport/badminton/2026/12/12/sze-fei-izzuddin-go-down-fighting-in-last-four-of-world-tour-finals",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "bwf-world-tour-finals-result-2026-12-12"
+    },
+    {
+      "date": "2026-12-11",
+      "category": "news gaming entertainment trending",
+      "title": "GTA VI wins Game of the Year at The Game Awards",
+      "body": "Grand Theft Auto VI took Game of the Year and seven more awards, including Best Game Direction, Best Narrative and the fan-voted Player’s Voice. Other winners include Phantom Blade Zero (Best Action Game), Mina the Hollower (Best Independent Game) and Where Winds Meet (Best Mobile Game).",
+      "source": "Gematsu",
+      "sourceUrl": "https://www.gematsu.com/2026/12/the-game-awards-2026-winners-announced",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "game-awards-winners-2026-12-11"
+    },
+    {
+      "date": "2026-12-09",
+      "category": "news sports",
+      "title": "F1 sets its 2027 start times, with Singapore on 2027-10-10",
+      "body": "Formula 1 has confirmed start times for its 24-race 2027 season, which opens in Bahrain on 2027-03-14 and ends in Abu Dhabi on 2027-12-12. The Singapore Grand Prix is on 2027-10-10 at 20:00 local time, the same as Malaysian time. There is no race in Malaysia on the 2027 list.",
+      "source": "Formula 1",
+      "sourceUrl": "https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G",
+      "sourceType": "Official announcement",
+      "label": "Confirmed",
+      "id": "f1-2027-start-times-2026-12-09"
+    },
+    {
+      "date": "2026-12-09",
+      "category": "news gaming malaysia",
+      "title": "Malaysia studies age limits for online gaming platforms",
+      "body": "Deputy Communications Minister Teo Nie Ching told the Dewan Negara that possible age limits and age verification for online gaming platforms are being studied to protect children and teens. The Malaysian Communications and Multimedia Commission (MCMC) is still reviewing the risks, and no decision has been announced.",
+      "source": "Malay Mail (Bernama)",
+      "sourceUrl": "https://www.malaymail.com/news/malaysia/2026/12/09/govt-mulls-age-limits-age-verification-for-online-gaming-platforms-to-protect-children-and-teens/246560",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "malaysia-gaming-age-limits-2026-12-09"
+    },
+    {
+      "date": "2026-12-05",
+      "category": "news malaysia trending",
+      "title": "Eight SPM papers now run from 2027-01-11 to 2027-01-18",
+      "body": "The Malaysian Examinations Board has shortened the period for the repeated and postponed SPM 2026 papers. Mathematics Paper 2 is on 2027-01-11, Science Papers 1 and 2 and Physics Paper 1 on 2027-01-12, History Paper 1 and Business Paper 2 on 2027-01-13, and Biology Papers 1 and 2 on 2027-01-18. Candidates should check the times with their school or the board.",
+      "source": "Bernama",
+      "sourceUrl": "https://www.bernama.com/bm/am/news.php?id=2644250",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "spm-new-dates-2026-12-05"
+    },
     {
       "date": "2026-12-06",
       "category": "news sports trending",
@@ -324,6 +423,14 @@
     }
   ],
   "squadUpdates": [
+    {
+      "date": "2026-12-22",
+      "title": "Battleworld special edition logo",
+      "body": "A brand-new world begins. The newest FN special edition logo sets the FN mark over a cracked, glowing planet, inspired by Avengers: Secret Wars.",
+      "image": "/assets/updates/fn-logo-battleworld-edition.webp",
+      "imageAlt": "FN logo in white over a dark, cracked planet glowing gold from inside",
+      "art": "image"
+    },
     {
       "date": "2026-12-07",
       "title": "FN Wrapped 2025–26 is live",
