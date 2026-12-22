@@ -38,6 +38,7 @@ jobs:
           python3 scripts/check_site.py
           node --check dist/app.js
           node --check dist/theme.js
+          node --check dist/stats.js
           python3 scripts/check_wrapped_js.py
       - name: Upload the static site
         uses: actions/upload-pages-artifact@v4

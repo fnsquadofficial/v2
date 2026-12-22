@@ -31,7 +31,8 @@ SITE_NAME = "FN Squad"
 TAGLINE = "Independent creator and gaming community in Malaysia."
 # Pages are static and load nothing from other sites, so they can use a strict policy.
 # GitHub Pages cannot send custom headers; a <meta> policy covers everything except frame-ancestors.
-CSP = "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"
+STATS_ID = DATA.get("statsWebsiteId", "")
+CSP = "default-src 'self'; connect-src 'self' https://gateway.umami.is; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"
 FONTS = ("manrope.woff2", "space-grotesk.woff2")
 ROOT_LINK = re.compile(r'(\b(?:href|src)=")(/(?!/)[^"]*)')
 ROOT_SRCSET = re.compile(r'\bsrcset="[^"]*"')
@@ -53,6 +54,7 @@ WHATSAPP_CHANNELS = "https://faq.whatsapp.com/1318001139066835"
 WHATSAPP_GROUPS = "https://faq.whatsapp.com/3307102709559968/"
 DISCORD_PRIVACY = "https://discord.com/privacy"
 APPLE_PRIVACY = "https://www.apple.com/legal/privacy/"
+UMAMI_PRIVACY = "https://umami.is/privacy"
 DISCORD_AGE = "https://support.discord.com/hc/en-us/articles/360040724612-Why-is-Discord-asking-for-my-birthday"
 PUBLIC_POLICY = "https://github.com/fnsquadofficial/v2/blob/main/docs/fn-squad-public-transparency-policy.md"
 ARCHIVE = "https://faizzzlol.github.io/freakyniggas/"
@@ -60,7 +62,7 @@ ARCHIVE_HISTORY = "https://github.com/faizzzlol/freakyniggas/commits/"
 PUBLIC_SOURCE = "https://github.com/fnsquadofficial/v2"
 PUBLIC_HISTORY = "https://github.com/fnsquadofficial/v2/commits/main/"
 PREVIOUS_SOURCE = "https://github.com/fnsquadofficial/fnsquadofficial.github.io"
-PRIVACY_UPDATED = "2026-12-08"
+PRIVACY_UPDATED = "2026-12-22"
 # Wording set by the FN Squad operations handbook (Part 11.10). Keep it word for word.
 JURISDICTION_NOTE = ("FN Squad is based in Malaysia. Our privacy approach is informed by Malaysian law and international privacy "
                      "and security good practices. The applicability of overseas laws depends on our activities and your "
@@ -182,6 +184,7 @@ def layout(route, title, description, body, *, error=False):
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/stats.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -549,20 +552,27 @@ def privacy():
                   f'Rujuk {link("maklumat GitHub Pages", GITHUB_PRIVACY)}.</p>')
     return document("/privacy/", "Privacy notice", f"How FN Squad handles information on this website and in our community spaces. Last updated {updated}.", [
         ("who", "Who we are", f'''<p>FN Squad is an independent creator and gaming community based in Malaysia, run by the leadership team on the <a href="/about/">About page</a>. It is a community, not a registered company. We have not yet appointed a dedicated privacy officer, so privacy questions and requests go to the official inbox, {link(EMAIL, email("Privacy or personal data request"))}, which the leadership team reads.</p>'''),
-        ("website", "Website visits", f'''<p>The website itself has no registration or upload forms, analytics scripts, advertising trackers or social embeds. FreakyNews search and topic filters run in your browser.</p>
+        ("website", "Website visits", f'''<p>The website itself has no registration or upload forms, advertising trackers or social embeds. We count visits as described in <a href="#visit-stats">Visit counts</a>. FreakyNews search runs in your browser, and the words you type are never sent to us.</p>
         <p>Your browser saves your appearance choice under <code>fn-theme</code>. It is a functional setting, not a tracking or advertising cookie. Clear the site’s browser data to remove it.</p>
         {hosting}'''),
+        ("visit-stats", "Visit counts", f'''<p>We count visits to learn which pages and features people use. A service called Umami does the counting. It sets no cookies, and we don’t send it your name, phone number, account or anything you type. We don’t use the counts for advertising or sell them.</p>
+        <p>When you visit, your browser sends Umami:</p>
+        <ul><li>the page you open and the page or site you came from;</li><li>your browser language, screen size and browser type;</li><li>what you use: links to other sites, FreakyNews topics, whether you searched (not the words), questions you open in the Help centre, the theme button and copy buttons;</li><li>in FN Wrapped, whether you started it with sound, the slides you reach, songs you pick, player buttons you press, and whether you save or share it; and</li><li>roughly how long you stayed and how far you read.</li></ul>
+        <p>Like any website, Umami receives your IP address. It uses it to estimate your country, region and city, and to make a scrambled visitor code that groups one visitor’s actions together. Umami says it does not save the address with the counts, though it may appear in security logs. We see activity by code, not by name. We don’t count anything you open or click in the safety, reporting and support sections, or links to helplines and complaint bodies.</p>
+        <p>Only one member of the leadership team has the sign-in for these counts. {link("Umami privacy policy", UMAMI_PRIVACY, arrow=True)}</p>
+        <p><strong>Your choice:</strong> visits are not counted if your browser sends a Global Privacy Control or Do Not Track signal. You can also turn counting off here. That saves a setting called <code>fn-stats</code> in this browser and covers FN Wrapped too.</p>
+        <p><button class="button button-plain" id="stats-toggle" type="button" hidden>Don’t count my visits</button></p><p id="stats-status" role="status"></p>'''),
         ("wrapped-stats", "FN Wrapped stats", f'''<p><a href="/wrapped/">FN Wrapped</a> is built from exports of FN Squad’s own WhatsApp groups and its Instagram group chat. It shows counts for each app separately and then added together, such as messages per month, per hour and per chat, plus the most-used words and emoji added up across everyone. It does not publish message text, phone numbers or photos.</p>
         <p>The most active members are named by the display name they use in the groups. Contacts saved only as a phone number are counted in totals but never named. The private staff group appears only as a message total. The page is not listed in search engines.</p>
         <p>To have your name taken out of FN Wrapped, email {link(EMAIL, email("Remove me from FN Wrapped"))} or ask an admin. Your messages then count only in the totals.</p>'''),
-        ("wrapped", "FN Wrapped music previews", f'''<p>The optional <a href="/wrapped/">FN Wrapped</a> page loads nothing from other companies until you start it with Sound on. After that, your browser asks Apple’s iTunes Search service for 30-second previews and artwork for the songs on the page, so Apple receives your IP address and those song searches. {link("Apple privacy policy", APPLE_PRIVACY, arrow=True)}</p>
-        <p>The page stores nothing in your browser. To look through it without these requests, switch Sound off before you start.</p>'''),
+        ("wrapped", "FN Wrapped music previews", f'''<p>The optional <a href="/wrapped/">FN Wrapped</a> page loads no music or artwork until you start it with Sound on. After that, your browser asks Apple’s iTunes Search service for 30-second previews and artwork for the songs on the page, so Apple receives your IP address and those song searches. {link("Apple privacy policy", APPLE_PRIVACY, arrow=True)}</p>
+        <p>The page stores nothing in your browser. To look through it without contacting Apple, switch Sound off before you start. <a href="#visit-stats">Visit counts</a> work separately.</p>'''),
         ("community-data", "What we use information for", '''<p>In our community spaces, staff may see the names or handles, phone numbers (on WhatsApp), messages and Minecraft usernames that those platforms show to group admins. We use information only to:</p>
         <ul><li>run the community and its groups, and add or remove members;</li><li>keep members safe and enforce the rules, including reports, strikes and appeals;</li><li>run FN SMP, including whitelist applications and server logs that may include IP addresses;</li><li>check FreakyNews tips and stories before publishing;</li><li>answer enquiries and privacy requests; and</li><li>respond to a lawful request from a platform or authority.</li></ul>
         <p>We collect only what these purposes need and keep it where only the staff who need it can see it. We never sell or rent personal data.</p>'''),
         ("platforms", "External platforms", f'''<p>When you open a link to a third-party service, that provider handles your visit, account activity and settings under its own policies. In a WhatsApp group, other members can see your phone number. WhatsApp Channels apply different visibility rules for followers.</p>
         <p>{link("WhatsApp privacy policy", WHATSAPP_PRIVACY, arrow=True)} · {link("Group privacy settings", WHATSAPP_GROUPS, arrow=True)} · {link("Channel privacy", WHATSAPP_CHANNELS, arrow=True)} · {link("Discord privacy policy", DISCORD_PRIVACY, arrow=True)}</p>'''),
-        ("transfers", "Sharing and services outside Malaysia", '''<p>GitHub (website hosting), Apple (FN Wrapped music previews), Meta (WhatsApp and Instagram), Discord and our Minecraft host process data on their own systems, which may be outside Malaysia, under their own terms. Those providers are responsible for the data they hold about you.</p>
+        ("transfers", "Sharing and services outside Malaysia", '''<p>GitHub (website hosting), Umami (visit counts), Apple (FN Wrapped music previews), Meta (WhatsApp and Instagram), Discord and our Minecraft host process data on their own systems, which may be outside Malaysia, under their own terms. Those providers are responsible for the data they hold about you.</p>
         <p>We share personal information ourselves only when it is necessary and limited, for example reporting an account to the platform it is on, or answering a competent authority where the law allows. Our staff rules require every such disclosure to be documented.</p>'''),
         ("reports", "Community reports", '''<p>Staff may receive usernames, messages, screenshots, timestamps and relevant Minecraft server logs when investigating reports, enforcing rules or reviewing appeals. Send reports privately and limit them to relevant information. Redact unrelated personal details from screenshots.</p>
         <p>Reports are confidential. We never tell the person you reported who made the report. Our staff rules keep evidence in a restricted folder and never in public chats.</p>'''),
@@ -579,11 +589,12 @@ def privacy():
     ], f'''<section id="bm" lang="ms-MY"><h2>Notis Privasi FN Squad</h2>
     <p>Dikemas kini pada <time datetime="{PRIVACY_UPDATED}">{updated}</time>.</p>
     <h3>Siapa kami</h3><p>FN Squad ialah komuniti bebas yang berpangkalan di Malaysia dan dikendalikan oleh pasukan kepimpinan di <a href="/about/">halaman Perihal</a>. Pegawai privasi khusus belum dilantik, jadi pertanyaan privasi dihantar ke {link(EMAIL, email("Privacy or personal data request"))}.</p>
-    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan analitik, penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar.</p>
+    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar.</p>
     {hosting_ms}
+    <h3>Kiraan lawatan</h3><p>Kami mengira lawatan untuk mengetahui halaman dan ciri yang digunakan, melalui perkhidmatan bernama Umami. Ia tidak menggunakan kuki, dan kami tidak menghantar nama, nombor telefon, akaun atau apa-apa yang anda taip. Pelayar anda menghantar halaman yang dibuka dan asal lawatan, bahasa, saiz skrin dan jenis pelayar, ciri yang digunakan (termasuk slaid dan lagu dalam FN Wrapped), serta anggaran tempoh lawatan dan sejauh mana halaman dibaca. Umami menerima alamat IP anda untuk menganggar negara, wilayah dan bandar serta menghasilkan kod pelawat yang diacak; Umami menyatakan alamat itu tidak disimpan bersama kiraan, tetapi mungkin ada dalam log keselamatannya. Bahagian keselamatan, laporan dan sokongan serta pautan talian bantuan tidak dikira. Hanya seorang ahli pasukan kepimpinan mempunyai akses. Lawatan tidak dikira jika pelayar anda menghantar isyarat Global Privacy Control atau Do Not Track, atau jika anda menekan butang di bahagian <a href="#visit-stats">Visit counts</a>.</p>
     <h3>Statistik FN Wrapped</h3><p><a href="/wrapped/">FN Wrapped</a> dihasilkan daripada eksport kumpulan WhatsApp FN Squad dan sembang kumpulan Instagramnya. Halaman ini menunjukkan kiraan sahaja, bagi setiap aplikasi secara berasingan dan kemudian digabungkan, bukan teks mesej, nombor telefon atau gambar. Ahli paling aktif dinamakan menggunakan nama paparan mereka, manakala kenalan yang disimpan sebagai nombor telefon sahaja tidak dinamakan. Untuk mengeluarkan nama anda, e-mel {link(EMAIL, email("Remove me from FN Wrapped"))} atau hubungi pentadbir.</p>
-    <h3>Pratonton muzik FN Wrapped</h3><p>Halaman pilihan <a href="/wrapped/">FN Wrapped</a> tidak memuatkan apa-apa daripada pihak lain sehingga anda memulakannya dengan bunyi dihidupkan (Sound on). Selepas itu, pelayar anda meminta pratonton 30 saat dan arca daripada perkhidmatan iTunes Search Apple, jadi Apple menerima alamat IP anda dan carian lagu tersebut. Halaman ini tidak menyimpan apa-apa dalam pelayar anda.</p>
-    <h3>Penggunaan maklumat</h3><p>Kami menggunakan maklumat hanya untuk mengendalikan komuniti, menjaga keselamatan ahli dan menguatkuasakan peraturan, mengendalikan FN SMP, menyemak maklumat berita FreakyNews, menjawab pertanyaan dan mematuhi permintaan yang sah. Kami tidak menjual data peribadi. Penyedia seperti GitHub, Apple, Meta dan Discord mungkin memproses data di luar Malaysia di bawah terma mereka sendiri.</p>
+    <h3>Pratonton muzik FN Wrapped</h3><p>Halaman pilihan <a href="/wrapped/">FN Wrapped</a> tidak memuatkan muzik atau gambar daripada Apple sehingga anda memulakannya dengan bunyi dihidupkan (Sound on). Selepas itu, pelayar anda meminta pratonton 30 saat dan arca daripada perkhidmatan iTunes Search Apple, jadi Apple menerima alamat IP anda dan carian lagu tersebut. Halaman ini tidak menyimpan apa-apa dalam pelayar anda.</p>
+    <h3>Penggunaan maklumat</h3><p>Kami menggunakan maklumat hanya untuk mengendalikan komuniti, menjaga keselamatan ahli dan menguatkuasakan peraturan, mengendalikan FN SMP, menyemak maklumat berita FreakyNews, menjawab pertanyaan dan mematuhi permintaan yang sah. Kami tidak menjual data peribadi. Penyedia seperti GitHub, Umami, Apple, Meta dan Discord mungkin memproses data di luar Malaysia di bawah terma mereka sendiri.</p>
     <h3>Platform luar dan laporan</h3><p>Ahli kumpulan WhatsApp boleh melihat nombor telefon anda. Saluran WhatsApp menggunakan tetapan keterlihatan yang berbeza. Hantar laporan terus kepada pentadbir atau moderator dan padamkan butiran peribadi yang tidak berkaitan. Laporan adalah sulit. Sila tanya tempoh penyimpanan bagi laporan anda.</p>
     <h3>Pertanyaan dan aduan</h3><p>E-mel {link(EMAIL, email("Privacy or personal data request"))} untuk akses, pembetulan, pemadaman atau hak lain yang diberikan oleh undang-undang. Kami cuba mengakui permintaan dalam masa 7 hari dan menjawab dalam masa 14 hari, atau lebih awal jika undang-undang menetapkannya. Rujuk {link("JPDP", MY_COMPLAINT)} bagi aduan berkaitan data peribadi dan {link("portal aduan MCMC", MCMC_COMPLAINTS)} bagi perkara komunikasi dan multimedia. Skop {link("Akta 709", MY_PRIVACY)} bergantung pada aktiviti dan keadaan.</p>
     <p>{esc(JURISDICTION_NOTE_MS)}</p></section>''')
@@ -679,6 +690,8 @@ def validate_content():
         elif not (value.startswith("https://") or value.startswith("/")):
             errors.append(f"{where}: URL must start with https:// or /: {value!r}")
 
+    if not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", STATS_ID):
+        errors.append("statsWebsiteId: paste the Website ID from Umami (Websites, Edit)")
     check_date("updated", DATA.get("updated"))
     for key in ("discordInviteUrl", "whatsappGroupUrl", "whatsappChannelUrl", "updatesChannelUrl", "minecraftWhatsappUrl"):
         check_url(f"links.{key}", CONFIG.get(key))
@@ -784,6 +797,8 @@ def build(output=DIST):
     validate_content()
     prepare_output(output)
     write_icons(output)
+    stats = output / "stats.js"
+    stats.write_text(stats.read_text(encoding="utf-8").replace("__STATS_WEBSITE_ID__", STATS_ID), encoding="utf-8")
     minify(output)
 
     def write_page(path, document):

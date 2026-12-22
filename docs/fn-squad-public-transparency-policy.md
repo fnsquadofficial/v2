@@ -1,8 +1,8 @@
 # FN Squad — Public Transparency and Privacy Governance Statement
 
-**Version:** 1.2  
+**Version:** 1.3  
 **Published:** 2026-11-13  
-**Website references updated:** 2026-12-08  
+**Website references updated:** 2026-12-22  
 **Owner:** FN Squad (independent Malaysia-based community)  
 **Official site:** https://fnsquadofficial.github.io/v2/  
 **Privacy notice:** https://fnsquadofficial.github.io/v2/privacy/
@@ -13,7 +13,16 @@
 
 FN Squad operates a public community website and links to WhatsApp, Discord, Minecraft community activities, FreakyNews and social platforms. The website is hosted by GitHub Pages. External services are operated by their respective providers and subject to their own terms and notices.
 
-The website is informational. On the 2026-11-13 source review, its own code had **no account registration or evidence upload form, analytics scripts, advertising pixels or embedded social-media widgets**. Public site search/category filtering run in the visitor's browser; FN Squad's code does not transmit the entered search terms to FN Squad. The optional FN Wrapped page (`/wrapped/`) is a static page that uses the site's own fonts and logos. Only when a visitor starts it with Sound on does it request 30-second song previews and artwork from Apple's iTunes Search service, so Apple receives the visitor's IP address and the song searches. With Sound off it makes no requests to other companies, and it stores nothing in the browser. It shows aggregate chat statistics and names the most active members by display name; members can ask to be removed (see the privacy notice, section "FN Wrapped stats").
+The website is informational. On the 2026-11-13 source review, its own code had **no account registration or evidence upload form, analytics scripts, advertising pixels or embedded social-media widgets**. Public site search/category filtering run in the visitor's browser; FN Squad's code does not transmit the entered search terms to FN Squad. The optional FN Wrapped page (`/wrapped/`) is a static page that uses the site's own fonts and logos. Only when a visitor starts it with Sound on does it request 30-second song previews and artwork from Apple's iTunes Search service, so Apple receives the visitor's IP address and the song searches. With Sound off it makes no requests to Apple, and it stores nothing in the browser. It shows aggregate chat statistics and names the most active members by display name; members can ask to be removed (see the privacy notice, section "FN Wrapped stats").
+
+**Visit counts, added 2026-12-22.** The site and FN Wrapped now send anonymous usage counts to Umami, an analytics provider, so the 2026-11-13 finding of no analytics scripts no longer applies. The counting code is the site's own (`static/stats.js`), sets no cookies and sends no names, accounts or typed text.
+
+- **Purpose:** learn which pages and features are used. Not used for advertising and not sold.
+- **Data:** pages opened, where the visit came from, language, screen size, browser type, features used, approximate time on page and reading depth. Umami receives the IP address to estimate location and create a scrambled visitor code.
+- **Left out on purpose:** the safety, reporting and support sections, and links to helplines and complaint bodies.
+- **Access:** one member of the leadership team. The dashboard is not shared or public.
+- **Choice:** Global Privacy Control and Do Not Track are respected, and the privacy notice has a button to turn counting off (stored as **fn-stats** in the browser).
+- **Open:** a retention period will be published once deletion has been tested.
 
 The site's **fn-theme** value records an optional light/dark appearance preference in browser local storage. The visitor can clear it through browser settings. GitHub Pages separately collects technical hosting information, including IP addresses, under GitHub's privacy policies. Browsing must not be treated as anonymous.
 
