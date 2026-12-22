@@ -16,6 +16,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | `content/reference.json` | Official links, FreakyNews stories and homepage Squad updates (the three newest show) | Yes |
 | `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, `stats.js`, images and fonts in `assets/`, and one folder per FN Wrapped edition in `wrapped/` | Yes |
 | `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
+| `SECURITY.md` | How to report a security problem privately | Yes |
 | `scripts/check_site.py` | Checks run on the build before every deploy and pull request | Yes |
 | `scripts/make_fonts.py` | Makes the small font files. Only needed when a font changes | Yes |
 | `dist/` | The built site. Recreated from scratch on every build and not committed | No |
@@ -73,6 +74,8 @@ Open [localhost:8000/v2/](http://localhost:8000/v2/). The preview uses the same 
 
 The build stops with a clear message if `content/reference.json` has a problem, such as a story without a source link or a `label` (Confirmed, Reported, Rumour or Opinion), a duplicate story ID or a Squad update image that doesn't exist.
 
+To correct a published story, fix its text in `content/reference.json` and add `"corrections": [{"date": "YYYY-MM-DD", "note": "What was wrong and what it says now."}]` to it. The story then shows a dated correction note. Keep the note when you edit the story again.
+
 ## Checks
 
 Every pull request runs **Check the site** in GitHub Actions. To run the same checks locally after building:
@@ -86,7 +89,7 @@ node --check dist/stats.js
 python3 scripts/check_wrapped_js.py
 ```
 
-The checks cover missing local files and `#section` links, duplicate IDs, images without alt text or a set size, URLs outside `/v2/`, new-tab links without `rel="noopener"`, page titles, descriptions and canonical URLs, structured data, and whether the sitemap matches the indexable pages. `check_secrets.py` fails if a webhook, token or private key appears anywhere in the repository, and `check_wrapped_js.py` syntax-checks the inline script in every FN Wrapped edition. The deploy runs the same checks. Dependabot (`.github/dependabot.yml`) proposes GitHub Actions updates monthly.
+The checks cover missing local files and `#section` links, duplicate IDs, images without alt text or a set size, URLs outside `/v2/`, new-tab links without `rel="noopener"`, page titles, descriptions and canonical URLs, structured data, and whether the sitemap matches the indexable pages. `check_secrets.py` fails if a webhook, token or private key appears anywhere in the repository, and `check_wrapped_js.py` syntax-checks the inline script in every FN Wrapped edition. The deploy runs the same checks. `codeql.yml` also scans the code for security problems on every pull request and once a week. Workflows name each GitHub Action by its full commit, with the version in a comment, so a changed tag can't swap the code. Dependabot (`.github/dependabot.yml`) proposes updates monthly and changes both.
 
 ## Deploy
 
@@ -104,8 +107,8 @@ Deploys are automatic. Every push to `main` (including every merged pull request
 
 ## Security and privacy notes
 
-- GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. The pages load nothing from other sites and connect only to `gateway.umami.is` for visit counts. Keep it that way, or update `CSP` in `build.py` when adding an embed.
-- FN Wrapped has its own Content-Security-Policy in each edition's `index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy.
+- GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. It blocks everything that isn't listed. The pages load nothing from other sites and connect only to `gateway.umami.is` for visit counts. Keep it that way, or update `CSP` in `build.py` when adding an embed or a new kind of file.
+- FN Wrapped has its own Content-Security-Policy in each edition's `index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy. In `static/` the policy says `'unsafe-inline'` for scripts; the build replaces that with a hash of each script, so only the page's own scripts can run. Don't use `onclick=""` attributes there, because the hashes block them.
 - Each FN Wrapped slide has its own song: the slide's `data-song` matches an `id` in the `T` list in the edition's `index.html`. To swap a song, edit its line there.
 - FN Wrapped has one chapter per app (WhatsApp, then Instagram), then a chapter that combines them. Combined totals, talkers and yearly counts are added up from the `APPS` list in the page's script. To add an app, add its entry there and its slides above the combined chapter, then recheck the hand-written headlines and `SUM`.
 - FN Wrapped requests song previews from Apple only after a visitor starts it with Sound on. The privacy notice (`privacy()` in `build.py`) describes this and how members can ask to be removed. Update both together.
