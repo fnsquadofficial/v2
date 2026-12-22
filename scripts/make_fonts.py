@@ -8,7 +8,7 @@ Needs `pip install fonttools brotli`, plus the original fonts from Google Fonts
 
 Each family becomes two files. NAME.woff2 has the characters the site normally uses. NAME-ext.woff2 has
 accents and rarer symbols, and browsers download it only on a page that uses one (see `unicode-range` in
-static/styles.css and static/wrapped/index.html). Weights are cut to the ones the design uses.
+static/styles.css and static/wrapped/2026/index.html). Weights are cut to the ones the design uses.
 """
 from io import BytesIO
 from pathlib import Path
