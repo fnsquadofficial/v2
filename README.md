@@ -67,6 +67,7 @@ Deploys are automatic. Every push to `main` (including every merged pull request
 
 - GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. The pages load nothing from other sites. Keep it that way, or update `CSP` in `build.py` when adding an embed.
 - FN Wrapped has its own Content-Security-Policy in `static/wrapped/index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy.
+- Each FN Wrapped slide has its own song: the slide's `data-song` matches an `id` in the `T` list in `static/wrapped/index.html`. To swap a song, edit its line there.
 - FN Wrapped requests song previews from Apple only after a visitor starts it with Sound on. The privacy notice (`privacy()` in `build.py`) describes this and how members can ask to be removed. Update both together.
 
 The domain-root `robots.txt` is managed in `fnsquadofficial/fnsquadofficial.github.io` and advertises the V2 sitemap. The copy under `/v2/robots.txt` is informational; crawlers use the host-root file.
