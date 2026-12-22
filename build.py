@@ -1,7 +1,7 @@
 """Build the FN Squad V2 site into dist/ using only the Python standard library.
 
 Pages are rendered from the templates below and content/reference.json. Hand-written files
-(CSS, JavaScript, images, fonts and the FN Wrapped page) live in static/ and are copied as is.
+(CSS, JavaScript, images, fonts and the FN Wrapped editions) live in static/ and are copied as is.
 dist/ is generated output: it is rebuilt from scratch on every run and is not committed.
 
     python3 build.py            # build dist/ for https://fnsquadofficial.github.io/v2/
@@ -33,6 +33,9 @@ TAGLINE = "Independent creator and gaming community in Malaysia."
 # GitHub Pages cannot send custom headers; a <meta> policy covers everything except frame-ancestors.
 STATS_ID = DATA.get("statsWebsiteId", "")
 CSP = "default-src 'self'; connect-src 'self' https://gateway.umami.is; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"
+# FN Wrapped editions, oldest first. Each lives in static/wrapped/YEAR/ and keeps that address for good.
+# /wrapped/ always opens the last one, so a new edition goes live when its year is added here.
+WRAPPED_EDITIONS = ("2026",)
 FONTS = ("manrope.woff2", "space-grotesk.woff2")
 ROOT_LINK = re.compile(r'(\b(?:href|src)=")(/(?!/)[^"]*)')
 ROOT_SRCSET = re.compile(r'\bsrcset="[^"]*"')
@@ -461,7 +464,7 @@ def help_page():
     topics = [
         ("Joining and updates", [
             ("Which WhatsApp group is the main one?", f'<p>{link("FreakyHomie", platform_links("main"), mark="whatsapp")} is the main FN Squad WhatsApp group. {GROUP_NOTE}</p>'),
-            ("What is FN Wrapped?", '<p><a href="/wrapped/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only after you start it with Sound on. See the <a href="/privacy/#wrapped-stats">privacy notice</a>.</p>'),
+            ("What is FN Wrapped?", '<p><a href="/wrapped/2026/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only after you start it with Sound on. See the <a href="/privacy/#wrapped-stats">privacy notice</a>.</p>'),
             ("Where do I follow announcements?", f'<p>Follow the {link("FreakyNews WhatsApp channel", platform_links("news"))} for news and {link("FN Squad Updates", platform_links("updates"))} for community announcements.</p>'),
             ("Why can’t I open the FN Squad WhatsApp channel?", '<p>Since <time datetime="2026-10-18">2026-10-18</time>, WhatsApp has closed the FN Squad channel for Belarus (+375) phone numbers after a copyright claim. It works everywhere else. If you are outside Belarus and still can’t open it, update WhatsApp and try the link again. See the <a href="/legal/#notices">service notice</a>.</p>'),
         ]),
@@ -535,7 +538,7 @@ def about():
           <p>All four leaders agreed to use V2 as the sole official FN Squad website, confirmed on <time datetime="2026-11-17">2026-11-17</time>. The earlier websites remain available as historical archives.</p>
           <p>V2 first launched with a frosted Liquid Glass header. It reworked the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
           <p>FreakyNews search and topic filters run in the browser. Saved links to the old page URLs lead to the new pages.</p>
-          <p>In <time datetime="2026-12">2026-12</time>, V2 added <a href="/wrapped/">FN Wrapped 2025–26</a>, a look back at the squad’s year, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, a dark header and footer, and dates written YYYY-MM-DD.</p>
+          <p>In <time datetime="2026-12">2026-12</time>, V2 added <a href="/wrapped/2026/">FN Wrapped 2025–26</a>, a look back at the squad’s year, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, a dark header and footer, and dates written YYYY-MM-DD.</p>
           <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div>
         </li>
       </ol>
@@ -563,8 +566,8 @@ def privacy():
         <p><strong>Your choice:</strong> visits are not counted if your browser sends a Global Privacy Control or Do Not Track signal. You can also turn counting off here. That saves a setting called <code>fn-stats</code> in this browser and covers FN Wrapped too.</p>
         <p><button class="button button-plain" id="stats-toggle" type="button" hidden>Don’t count my visits</button></p><p id="stats-status" role="status"></p>'''),
         ("wrapped-stats", "FN Wrapped stats", f'''<p><a href="/wrapped/">FN Wrapped</a> is built from exports of FN Squad’s own WhatsApp groups and its Instagram group chat. It shows counts for each app separately and then added together, such as messages per month, per hour and per chat, plus the most-used words and emoji added up across everyone. It does not publish message text, phone numbers or photos.</p>
-        <p>The most active members are named by the display name they use in the groups. Contacts saved only as a phone number are counted in totals but never named. The private staff group appears only as a message total. The page is not listed in search engines.</p>
-        <p>To have your name taken out of FN Wrapped, email {link(EMAIL, email("Remove me from FN Wrapped"))} or ask an admin. Your messages then count only in the totals.</p>'''),
+        <p>The most active members are named by the display name they use in the groups. Contacts saved only as a phone number are counted in totals but never named. The private staff group appears only as a message total. The page is not listed in search engines. Each edition stays online at its own address after a new one comes out.</p>
+        <p>To have your name taken out of FN Wrapped, email {link(EMAIL, email("Remove me from FN Wrapped"))} or ask an admin. This covers past editions too. Your messages then count only in the totals.</p>'''),
         ("wrapped", "FN Wrapped music previews", f'''<p>The optional <a href="/wrapped/">FN Wrapped</a> page loads no music or artwork until you start it with Sound on. After that, your browser asks Apple’s iTunes Search service for 30-second previews and artwork for the songs on the page, so Apple receives your IP address and those song searches. {link("Apple privacy policy", APPLE_PRIVACY, arrow=True)}</p>
         <p>The page stores nothing in your browser. To look through it without contacting Apple, switch Sound off before you start. <a href="#visit-stats">Visit counts</a> work separately.</p>'''),
         ("community-data", "What we use information for", '''<p>In our community spaces, staff may see the names or handles, phone numbers (on WhatsApp), messages and Minecraft usernames that those platforms show to group admins. We use information only to:</p>
@@ -592,7 +595,7 @@ def privacy():
     <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar.</p>
     {hosting_ms}
     <h3>Kiraan lawatan</h3><p>Kami mengira lawatan untuk mengetahui halaman dan ciri yang digunakan, melalui perkhidmatan bernama Umami. Ia tidak menggunakan kuki, dan kami tidak menghantar nama, nombor telefon, akaun atau apa-apa yang anda taip. Pelayar anda menghantar halaman yang dibuka dan asal lawatan, bahasa, saiz skrin dan jenis pelayar, ciri yang digunakan (termasuk slaid dan lagu dalam FN Wrapped), serta anggaran tempoh lawatan dan sejauh mana halaman dibaca. Umami menerima alamat IP anda untuk menganggar negara, wilayah dan bandar serta menghasilkan kod pelawat yang diacak; Umami menyatakan alamat itu tidak disimpan bersama kiraan, tetapi mungkin ada dalam log keselamatannya. Bahagian keselamatan, laporan dan sokongan serta pautan talian bantuan tidak dikira. Hanya seorang ahli pasukan kepimpinan mempunyai akses. Lawatan tidak dikira jika pelayar anda menghantar isyarat Global Privacy Control atau Do Not Track, atau jika anda menekan butang di bahagian <a href="#visit-stats">Visit counts</a>.</p>
-    <h3>Statistik FN Wrapped</h3><p><a href="/wrapped/">FN Wrapped</a> dihasilkan daripada eksport kumpulan WhatsApp FN Squad dan sembang kumpulan Instagramnya. Halaman ini menunjukkan kiraan sahaja, bagi setiap aplikasi secara berasingan dan kemudian digabungkan, bukan teks mesej, nombor telefon atau gambar. Ahli paling aktif dinamakan menggunakan nama paparan mereka, manakala kenalan yang disimpan sebagai nombor telefon sahaja tidak dinamakan. Untuk mengeluarkan nama anda, e-mel {link(EMAIL, email("Remove me from FN Wrapped"))} atau hubungi pentadbir.</p>
+    <h3>Statistik FN Wrapped</h3><p><a href="/wrapped/">FN Wrapped</a> dihasilkan daripada eksport kumpulan WhatsApp FN Squad dan sembang kumpulan Instagramnya. Halaman ini menunjukkan kiraan sahaja, bagi setiap aplikasi secara berasingan dan kemudian digabungkan, bukan teks mesej, nombor telefon atau gambar. Ahli paling aktif dinamakan menggunakan nama paparan mereka, manakala kenalan yang disimpan sebagai nombor telefon sahaja tidak dinamakan. Setiap edisi kekal dalam talian di alamatnya sendiri selepas edisi baharu diterbitkan. Untuk mengeluarkan nama anda, termasuk daripada edisi lama, e-mel {link(EMAIL, email("Remove me from FN Wrapped"))} atau hubungi pentadbir.</p>
     <h3>Pratonton muzik FN Wrapped</h3><p>Halaman pilihan <a href="/wrapped/">FN Wrapped</a> tidak memuatkan muzik atau gambar daripada Apple sehingga anda memulakannya dengan bunyi dihidupkan (Sound on). Selepas itu, pelayar anda meminta pratonton 30 saat dan arca daripada perkhidmatan iTunes Search Apple, jadi Apple menerima alamat IP anda dan carian lagu tersebut. Halaman ini tidak menyimpan apa-apa dalam pelayar anda.</p>
     <h3>Penggunaan maklumat</h3><p>Kami menggunakan maklumat hanya untuk mengendalikan komuniti, menjaga keselamatan ahli dan menguatkuasakan peraturan, mengendalikan FN SMP, menyemak maklumat berita FreakyNews, menjawab pertanyaan dan mematuhi permintaan yang sah. Kami tidak menjual data peribadi. Penyedia seperti GitHub, Umami, Apple, Meta dan Discord mungkin memproses data di luar Malaysia di bawah terma mereka sendiri.</p>
     <h3>Platform luar dan laporan</h3><p>Ahli kumpulan WhatsApp boleh melihat nombor telefon anda. Saluran WhatsApp menggunakan tetapan keterlihatan yang berbeza. Hantar laporan terus kepada pentadbir atau moderator dan padamkan butiran peribadi yang tidak berkaitan. Laporan adalah sulit. Sila tanya tempoh penyimpanan bagi laporan anda.</p>
@@ -786,11 +789,34 @@ def minify(output):
     stylesheet.write_text(minify_css(stylesheet.read_text(encoding="utf-8")), encoding="utf-8")
     for script in output.glob("*.js"):
         script.write_text(minify_js(script.read_text(encoding="utf-8")), encoding="utf-8")
-    wrapped = output / "wrapped/index.html"
-    page = wrapped.read_text(encoding="utf-8")
-    page = re.sub(r"(<style>)(.*?)(</style>)", lambda match: match[1] + minify_css(match[2]) + match[3], page, flags=re.S)
-    page = re.sub(r"(<script>)(.*?)(</script>)", lambda match: match[1] + minify_js(match[2]) + match[3], page, flags=re.S)
-    wrapped.write_text(page, encoding="utf-8")
+    for wrapped in output.glob("wrapped/*/index.html"):
+        page = wrapped.read_text(encoding="utf-8")
+        page = re.sub(r"(<style>)(.*?)(</style>)", lambda match: match[1] + minify_css(match[2]) + match[3], page, flags=re.S)
+        page = re.sub(r"(<script>)(.*?)(</script>)", lambda match: match[1] + minify_js(match[2]) + match[3], page, flags=re.S)
+        wrapped.write_text(page, encoding="utf-8")
+
+
+def write_wrapped(output):
+    """Check every FN Wrapped edition, then make /wrapped/ open the latest one."""
+    folders = sorted(path.name for path in (output / "wrapped").iterdir())
+    if folders != sorted(WRAPPED_EDITIONS):
+        raise SystemExit(f"static/wrapped/ holds {folders}, but WRAPPED_EDITIONS in build.py lists {list(WRAPPED_EDITIONS)}. "
+                         "Old editions stay at their address for good, so don't remove or rename one.")
+    for year in WRAPPED_EDITIONS:
+        folder = output / "wrapped" / year
+        page = (folder / "index.html").read_text(encoding="utf-8")
+        if f'<link rel="canonical" href="{PAGES_URL}/wrapped/{year}/">' not in page:
+            raise SystemExit(f"static/wrapped/{year}/index.html: the canonical link must be {PAGES_URL}/wrapped/{year}/ (Share uses it).")
+        # Older editions still use the shared fonts, logos and stats.js, so a clean-up must not break them.
+        for path in sorted(set(re.findall(r"""\.\./\.\./([^"'`)#\s]*)""", page))):
+            if not (output / path).exists():
+                raise SystemExit(f"static/wrapped/{year}/index.html uses static/{path}, which does not exist.")
+    # The page is copied, not redirected, so it opens at once and link previews work. Its address changes to
+    # the edition's own before stats.js runs, so copied links stay right and each edition has one set of counts.
+    home = f"{PAGES_BASE_PATH}/wrapped/{year}/"
+    page = page.replace("../../", f"{PAGES_BASE_PATH}/")
+    page = page.replace("</title>", f"</title><script>history.replaceState(null,'','{home}'+location.search+location.hash)</script>", 1)
+    (output / "wrapped/index.html").write_text(page, encoding="utf-8")
 
 
 def build(output=DIST):
@@ -826,6 +852,7 @@ def build(output=DIST):
     (output / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n', encoding="utf-8")
     # Crawlers only read the domain-root robots.txt (fnsquadofficial/fnsquadofficial.github.io); this copy is informational.
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: {PAGES_BASE_PATH}/\nSitemap: {PAGES_URL}/sitemap.xml\n", encoding="utf-8")
+    write_wrapped(output)
     return output
 
 

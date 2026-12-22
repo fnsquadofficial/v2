@@ -14,13 +14,30 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | --- | --- | --- |
 | `build.py` | Page templates (Home, FreakyNews, FN SMP, Community, About, Help, Contact and the policies) and the build script | Yes |
 | `content/reference.json` | Official links, FreakyNews stories and homepage Squad updates | Yes |
-| `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, `stats.js`, images and fonts in `assets/`, and the FN Wrapped page in `wrapped/` | Yes |
+| `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, `stats.js`, images and fonts in `assets/`, and one folder per FN Wrapped edition in `wrapped/` | Yes |
 | `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
 | `scripts/check_site.py` | Checks run on the build before every deploy and pull request | Yes |
 | `scripts/make_fonts.py` | Makes the small font files. Only needed when a font changes | Yes |
 | `dist/` | The built site. Recreated from scratch on every build and not committed | No |
 
-FN Wrapped (`static/wrapped/index.html`) is a self-contained page. It uses the site's shared fonts and logos from `static/assets/`, is kept out of search engines on purpose (it names members next to their chat stats), and is not in the sitemap.
+Each FN Wrapped edition (`static/wrapped/2026/index.html`) is a self-contained page. It uses the site's shared fonts and logos from `static/assets/`, is kept out of search engines on purpose (it names members next to their chat stats), and is not in the sitemap.
+
+## FN Wrapped editions
+
+| Address | What it opens |
+| --- | --- |
+| [/v2/wrapped/2026/](https://fnsquadofficial.github.io/v2/wrapped/2026/) | The 2025–2026 edition, for good |
+| [/v2/wrapped/](https://fnsquadofficial.github.io/v2/wrapped/) | The latest edition. The address bar changes to that edition's own link |
+
+The Share button, the summary card and visitor stats all use the edition's own link. Corrections, name removals and data refreshes for an edition are made in its own file.
+
+To start the 2027 edition:
+
+1. Copy `static/wrapped/2026/` to `static/wrapped/2027/` and leave the 2026 folder alone.
+2. In the copy, change `/wrapped/2026` to `/wrapped/2027` (canonical and `og:url` tags, summary card), then the titles, dates, image file name, stats and songs.
+3. Add `"2027"` to the end of `WRAPPED_EDITIONS` in `build.py`. When that reaches `main`, `/wrapped/` opens 2027 and 2026 stays where it is.
+
+The build stops if an edition is missing, has the wrong canonical link, or uses a shared font, logo or script that no longer exists.
 
 ## Design system
 
@@ -69,7 +86,7 @@ node --check dist/stats.js
 python3 scripts/check_wrapped_js.py
 ```
 
-The checks cover missing local files and `#section` links, duplicate IDs, images without alt text or a set size, URLs outside `/v2/`, new-tab links without `rel="noopener"`, page titles, descriptions and canonical URLs, structured data, and whether the sitemap matches the indexable pages. `check_secrets.py` fails if a webhook, token or private key appears anywhere in the repository, and `check_wrapped_js.py` syntax-checks FN Wrapped's inline script. The deploy runs the same checks. Dependabot (`.github/dependabot.yml`) proposes GitHub Actions updates monthly.
+The checks cover missing local files and `#section` links, duplicate IDs, images without alt text or a set size, URLs outside `/v2/`, new-tab links without `rel="noopener"`, page titles, descriptions and canonical URLs, structured data, and whether the sitemap matches the indexable pages. `check_secrets.py` fails if a webhook, token or private key appears anywhere in the repository, and `check_wrapped_js.py` syntax-checks the inline script in every FN Wrapped edition. The deploy runs the same checks. Dependabot (`.github/dependabot.yml`) proposes GitHub Actions updates monthly.
 
 ## Deploy
 
@@ -88,8 +105,8 @@ Deploys are automatic. Every push to `main` (including every merged pull request
 ## Security and privacy notes
 
 - GitHub Pages can't send custom security headers, so each generated page carries a strict Content-Security-Policy in a `<meta>` tag. The pages load nothing from other sites and connect only to `gateway.umami.is` for visit counts. Keep it that way, or update `CSP` in `build.py` when adding an embed.
-- FN Wrapped has its own Content-Security-Policy in `static/wrapped/index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy.
-- Each FN Wrapped slide has its own song: the slide's `data-song` matches an `id` in the `T` list in `static/wrapped/index.html`. To swap a song, edit its line there.
+- FN Wrapped has its own Content-Security-Policy in each edition's `index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy.
+- Each FN Wrapped slide has its own song: the slide's `data-song` matches an `id` in the `T` list in the edition's `index.html`. To swap a song, edit its line there.
 - FN Wrapped has one chapter per app (WhatsApp, then Instagram), then a chapter that combines them. Combined totals, talkers and yearly counts are added up from the `APPS` list in the page's script. To add an app, add its entry there and its slides above the combined chapter, then recheck the hand-written headlines and `SUM`.
 - FN Wrapped requests song previews from Apple only after a visitor starts it with Sound on. The privacy notice (`privacy()` in `build.py`) describes this and how members can ask to be removed. Update both together.
 
