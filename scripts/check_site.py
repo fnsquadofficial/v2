@@ -120,6 +120,13 @@ def check_page(root, path, page, errors):
         errors.append(f'{label}: missing <title>')
     if page.meta('name', 'viewport') is None:
         errors.append(f'{label}: missing viewport meta tag')
+    csp = page.meta('http-equiv', 'Content-Security-Policy')
+    if csp is not None and "'unsafe-inline'" not in csp:
+        # The strict policy blocks style="" attributes and inline <style>/<script>; put styles in styles.css.
+        for tag, attrs in page.tags:
+            if 'style' in attrs or tag == 'style':
+                errors.append(f'{label}: inline style on <{tag}> is blocked by the page CSP')
+                break
     ids = [attrs['id'] for _, attrs in page.tags if 'id' in attrs]
     for value, count in Counter(ids).items():
         if count > 1:
