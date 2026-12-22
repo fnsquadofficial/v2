@@ -41,7 +41,7 @@ jobs:
           node --check dist/stats.js
           python3 scripts/check_wrapped_js.py
       - name: Upload the static site
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - name: Deploy
