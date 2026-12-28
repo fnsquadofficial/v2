@@ -311,9 +311,9 @@ def home():
     {squad_updates()}
     <section id="official-links" class="section">{section_head("Start here", "Find the right place to chat, play or follow updates.", link("View all official links", "/community/#official-links", cls="text-link", arrow=True))}
       <div class="shortcut-grid">
-        {shortcut("FreakyHomie", "WhatsApp group · Main community chat", platform_links("main"), "whatsapp", GROUP_NOTE)}
+        {shortcut("FN Squad Discord", "Discord server · New here? Start with this one", DISCORD, "discord")}
         {shortcut("FreakyNews", "WhatsApp channel · News and culture updates", platform_links("news"), "whatsapp")}
-        {shortcut("FN Squad Discord", "Discord server · Chat and FN SMP whitelist", DISCORD, "discord")}
+        {shortcut("FN Squad Updates", "WhatsApp channel · Community announcements", platform_links("updates"), "whatsapp")}
       </div>
     </section>
     <aside class="notice home-notice"><div><h2>Need a hand?</h2><p>Find joining instructions, contact options and help with community reports.</p></div>{button("Visit Help Centre", "/help/")}</aside>'''
@@ -374,11 +374,11 @@ def channel_notice():
 
 def community():
     primary = [
-        ("FreakyHomie", "WhatsApp group · Main community chat", "main", "whatsapp", GROUP_NOTE),
-        ("FN Squad Discord", "Discord server · Chat, moderation and FN SMP applications", "discord", "discord", ""),
+        ("FN Squad Discord", "Discord server · New here? Start with this one. Chat and FN SMP applications", "discord", "discord", ""),
         ("FreakyNews", "WhatsApp channel · News and culture updates", "news", "whatsapp", ""),
         ("FN Squad Updates", "WhatsApp channel · Community announcements", "updates", "whatsapp", ""),
         ("FN SMP", "WhatsApp group · Minecraft community chat", "smp", "whatsapp", GROUP_NOTE),
+        ("FreakyHomie", "WhatsApp group · Main WhatsApp chat", "main", "whatsapp", GROUP_NOTE),
     ]
     directory = "".join(shortcut(title, desc, platform_links(key), platform, note) for title, desc, key, platform, note in primary)
     socials = "".join(social_link(item["name"], item["url"]) for item in CONFIG["socialLinks"])
@@ -478,6 +478,7 @@ def news():
 def help_page():
     topics = [
         ("Joining and updates", [
+            ("I’m new. Where should I start?", f'<p>Start with the {link("FN Squad Discord", DISCORD, mark="discord")}. Read <code>#rules</code> first, then say hi. Your phone number isn’t shown to other members there. Check the {link("age requirements", DISCORD_AGE)} for your country.</p>'),
             ("Which WhatsApp group is the main one?", f'<p>{link("FreakyHomie", platform_links("main"), mark="whatsapp")} is the main FN Squad WhatsApp group. {GROUP_NOTE}</p>'),
             ("What is FN Wrapped?", '<p><a href="/wrapped/2026/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only after you start it with Sound on. See the <a href="/privacy/#wrapped-stats">privacy notice</a>.</p>'),
             ("Where do I follow announcements?", f'<p>Follow the {link("FreakyNews WhatsApp channel", platform_links("news"))} for news and {link("FN Squad Updates", platform_links("updates"))} for community announcements.</p>'),
