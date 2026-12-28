@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://itunes.apple.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.mzstatic.com; media-src 'self' data: blob: https://*.apple.com https://*.mzstatic.com; connect-src https://gateway.umami.is https://*.apple.com https://*.mzstatic.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"><meta name="theme-color" content="#111214">
 <link rel="canonical" href="https://fnsquadofficial.github.io/v2/wrapped/2026/">
-<meta name="description" content="FN Wrapped 2025–2026: 18,179 messages across WhatsApp and Instagram, one loud community. Good games. Good company."><meta property="og:type" content="website"><meta property="og:site_name" content="FN Squad"><meta property="og:url" content="https://fnsquadofficial.github.io/v2/wrapped/2026/"><meta property="og:title" content="FN Wrapped 2025–2026"><meta property="og:description" content="18,179 messages. WhatsApp and Instagram. One loud community. See our year."><meta property="og:image" content="https://fnsquadofficial.github.io/v2/assets/og-fn-squad.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="description" content="FN Wrapped 2025–2026: 18,179 messages across WhatsApp and Instagram, one loud community. Good games. Good company."><meta property="og:type" content="website"><meta property="og:site_name" content="FN Squad"><meta property="og:url" content="https://fnsquadofficial.github.io/v2/wrapped/2026/"><meta property="og:title" content="FN Wrapped 2025–2026"><meta property="og:description" content="18,179 messages. WhatsApp and Instagram. One loud community. See our year."><meta property="og:image" content="https://fnsquadofficial.github.io/v2/assets/og-fn-squad.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <title>FN Wrapped 2025–2026 — FN Squad</title><link rel="icon" href="../../assets/fn-mark-128.webp" type="image/webp">
 <link rel="preload" href="../../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -164,7 +164,8 @@ button:focus-visible,a:focus-visible,.trb:focus-visible,.seg:focus-visible{outli
 .tr.now{border-color:var(--lime);background:#d8f47812}
 .tr.now b{color:var(--lime)}
 /* The dots can't each get a 24px tap target on a phone; there they only show progress, and Back/Next and swipes move between slides */
-@media (max-width:600px){.progress .seg{pointer-events:none}}
+/* below 700px the segments are too narrow to tap safely; smallDots in the script uses the same width */
+@media (max-width:700px){.progress .seg{pointer-events:none}}
 .final-logo{width:5rem;height:5rem;object-fit:cover;border-radius:1.25rem;margin-bottom:clamp(0.625rem,2.4vh,1.5rem);box-shadow:0 0 0 1px var(--glass-rim)}
 
 @keyframes rise{from{opacity:0;transform:translateY(1.75rem)}to{opacity:1;transform:none}}
@@ -396,7 +397,7 @@ html.started .stage :is(a,button){cursor:pointer}
 <noscript><p style="position:fixed;inset:auto 16px 16px;z-index:50;margin:0;padding:12px 16px;border-radius:14px;background:#1d1e1a;color:#f1f3e8;font:600 14px system-ui">FN Wrapped needs JavaScript to run.</p></noscript>
 
 <div class="dock" id="dock" role="region" aria-label="Now playing"><div class="xf" aria-hidden="true"><i id="dBar"></i></div><img id="dCover" data-src="mark" alt="" width="48" height="48"><div class="dmeta"><b id="dT">FN Wrapped</b><span id="dA">Press Start to play music</span><div class="eq"><i></i><i></i><i></i><i></i></div></div><div class="ctl"><button id="dPrev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg></button><button class="pp" id="dPlay" type="button" aria-label="Play or pause"></button><button id="dNext" type="button" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/></svg></button></div></div>
-<div class="nav"><button id="prev" type="button" disabled>← Back</button><button class="next" id="next" type="button">Next →</button></div><div class="counter" id="counter" aria-hidden="true"></div><div class="toast" id="toast" role="status">Link copied</div><p class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></p>
+<nav class="nav" aria-label="Previous and next slide"><button id="prev" type="button" disabled>← Back</button><button class="next" id="next" type="button">Next →</button></nav><div class="counter" id="counter" aria-hidden="true"></div><div class="toast" id="toast" role="status">Link copied</div><p class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></p>
 <audio id="musicA" preload="none" playsinline></audio><audio id="musicB" preload="none" playsinline></audio>
 <script>
 (()=>{
@@ -500,7 +501,7 @@ const progress=$('progress');progress.innerHTML=slides.map((s,i)=>`<button class
 const segs=[...progress.children];
 /* a wider gap in the progress bar where a new chapter starts */
 slides.forEach((s,i)=>{if(i&&s.dataset.app!==slides[i-1].dataset.app)segs[i].classList.add('ch')});
-const smallDots=matchMedia('(max-width:600px)'),syncDots=()=>{progress.inert=smallDots.matches;progress.toggleAttribute('aria-hidden',smallDots.matches)};syncDots();smallDots.addEventListener&&smallDots.addEventListener('change',syncDots);segs.forEach((s,i)=>s.onclick=()=>{if(i>0&&!started)begin(i);else go(i)});
+const smallDots=matchMedia('(max-width:700px)'),syncDots=()=>{progress.inert=smallDots.matches;progress.toggleAttribute('aria-hidden',smallDots.matches)};syncDots();smallDots.addEventListener&&smallDots.addEventListener('change',syncDots);segs.forEach((s,i)=>s.onclick=()=>{if(i>0&&!started)begin(i);else go(i)});
 const canAuto=()=>auto&&started&&cur>0&&cur<N-1;
 const fmt=n=>num(Math.round(n));
 function countUp(s){s.querySelectorAll('[data-count]').forEach(e=>{const to=+e.dataset.count;if(reduce){e.textContent=fmt(to);return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1500);e.textContent=fmt(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}

@@ -100,7 +100,8 @@ def icon(name):
 
 def link(label, url, *, cls="", mark="", arrow=False):
     is_external = url.startswith("https://")
-    attrs = ' target="_blank" rel="noopener noreferrer"' if is_external else ""
+    # Screen readers read the hidden #new-tab text (in the footer) after the link's own name.
+    attrs = ' target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"' if is_external else ""
     style = f' class="{cls}"' if cls else ""
     decoration = icon(mark) if mark else ""
     indicator = f'<span class="arrow {"arrow-up" if is_external or url.startswith("mailto:") else "arrow-right"}" aria-hidden="true"></span>' if arrow else ""
@@ -126,7 +127,7 @@ def platform_links(kind):
 
 
 def brand():
-    return '<a class="brand" href="/" aria-label="FN Squad home"><img src="/assets/fn-mark-128.webp" alt="" width="38" height="38"><span>FN Squad</span></a>'
+    return '<a class="brand" href="/" aria-label="FN Squad home"><img src="/assets/fn-mark-128.webp" alt="" width="38" height="38" decoding="async"><span>FN Squad</span></a>'
 
 
 def navigation(routes, current=""):
@@ -175,6 +176,7 @@ def layout(route, title, description, body, *, error=False):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(name)}</title>
   <meta name="description" content="{esc(description)}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   {indexing}
   <meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -197,8 +199,8 @@ def layout(route, title, description, body, *, error=False):
   <script defer src="/stats.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
   <header class="header">
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="wrap header-row" id="top">
       {brand()}
       <nav id="navigation" class="navigation" aria-label="Main navigation">{navigation({**NAV, "Help": "/help/"}, route)}
@@ -220,6 +222,7 @@ def layout(route, title, description, body, *, error=False):
       <nav aria-label="Community platforms"><h2>Connect</h2>{link("Discord", DISCORD, mark="discord")}{link("WhatsApp directory", "/community/#official-links", mark="whatsapp")}{link("Social accounts", "/community/#socials")}</nav>
     </div>
     <nav class="footer-socials" aria-label="Follow FN Squad"><h2>Follow FN Squad</h2><div class="footer-social-links">{footer_socials()}{link("All social accounts", "/community/#socials", cls="footer-social-more", arrow=True)}</div></nav>\n    <p class="footer-legal">{esc(JURISDICTION_NOTE)} <a href="/privacy/#standards">Privacy and laws</a></p>
+    <p id="new-tab" hidden>Opens in a new tab</p>
     <div class="footer-bottom"><span>© FN Squad</span><span>Dates are written YYYY-MM-DD (ISO 8601) and times use the 24-hour clock.</span><span>Platform names and marks identify their respective services.</span></div>
   </div></footer>
 </body></html>"""
@@ -286,7 +289,7 @@ def home():
         ("community", "Chat & updates", "Community", "Find our WhatsApp groups, Discord server and announcement channels.", "/community/"),
     ]
     art = {
-        "smp": '<img src="/assets/fn-smp-logo-256.webp" alt="" width="100" height="100">',
+        "smp": '<img src="/assets/fn-smp-logo-256.webp" alt="" width="100" height="100" loading="lazy" decoding="async">',
         "news": '<div class="news-stamp"><span>Freaky</span><strong>News</strong></div>',
         "community": f'<div class="chat-visual"><div>{icon("discord")}</div><div>{icon("whatsapp")}</div></div>',
     }
@@ -316,7 +319,7 @@ def home():
         {shortcut("FN Squad Updates", "WhatsApp channel · Community announcements", platform_links("updates"), "whatsapp")}
       </div>
     </section>
-    <aside class="notice home-notice"><div><h2>Need a hand?</h2><p>Find joining instructions, contact options and help with community reports.</p></div>{button("Visit Help Centre", "/help/")}</aside>'''
+    <aside class="notice home-notice" aria-labelledby="need-a-hand"><div><h2 id="need-a-hand">Need a hand?</h2><p>Find joining instructions, contact options and help with community reports.</p></div>{button("Visit Help Centre", "/help/")}</aside>'''
 
 
 def update_image(item):
@@ -430,7 +433,7 @@ def smp():
     <section id="join" class="section">{section_head("How to join")}
       <ol class="steps"><li><h3>Join Discord</h3><p>Open the FN Squad server and read <code>#rules</code>. Check the {link("age requirements", DISCORD_AGE)} for your country.</p></li><li><h3>Apply for the whitelist</h3><p>Find <code>#whitelist-apply</code> and give real answers to the questions there.</p></li><li><h3>Wait for approval</h3><p>The team will follow up in Discord. Use the connection details they confirm.</p></li></ol>
     </section>
-    <aside id="details" class="notice"><div><h2>Server details</h2>{details}<span class="status-copy" role="status"></span></div>{button("FN SMP WhatsApp group", platform_links("smp"), "plain", "whatsapp")}</aside>
+    <aside id="details" class="notice" aria-labelledby="details-title"><div><h2 id="details-title">Server details</h2>{details}<span class="status-copy" role="status"></span></div>{button("FN SMP WhatsApp group", platform_links("smp"), "plain", "whatsapp")}</aside>
     <p class="subtle">{GROUP_NOTE}</p>
     <section class="section" id="rules">{section_head("Server rules")}
       {faq([("Fair play", "<p>No hacked clients, x-ray, fly, kill aura, autoclickers or advantage macros. No exploits, dupes, lag machines or chunk-loading abuse. Report bugs to staff instead of using them.</p><p>Allowed client mods include OptiFine, Sodium, Iris and minimaps without entity or cave radar. Ask staff before using anything else.</p>"),
@@ -558,7 +561,7 @@ def about():
           <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div>
         </li>
       </ol>
-      <aside class="craft-notes"><h3>Under the hood</h3><p>A small Python build script generates the static HTML from shared templates. One shared stylesheet holds the design system: colour, type and spacing tokens, flat cards and an A4 print layout. JavaScript handles the menu, theme switch and news filters. Fonts and logos are served with the site, and the public build is packaged for GitHub Pages.</p></aside>
+      <aside class="craft-notes" aria-labelledby="craft-title"><h3 id="craft-title">Under the hood</h3><p>A small Python build script generates the static HTML from shared templates. One shared stylesheet holds the design system: colour, type and spacing tokens, flat cards and an A4 print layout. JavaScript handles the menu, theme switch and news filters. Fonts and logos are served with the site, and the public build is packaged for GitHub Pages.</p></aside>
     </section>
     <section class="section compact-prose" id="bm" lang="ms-MY"><h2>Mengenali FN Squad</h2><p>FN Squad ialah komuniti permainan video dan kumpulan pencipta kandungan bebas yang berpangkalan di Malaysia. Kami mengendalikan FN SMP dan FreakyNews serta berhubung melalui WhatsApp dan Discord.</p><p>Laman asal bermula sebagai laman permainan. Kini, FN Squad menghimpunkan FreakyNews, FN SMP dan pautan komuniti dalam reka bentuk blok warna yang sepadan dengan FN Wrapped. {link("Lihat arkib laman asal", ARCHIVE)}.</p></section>'''
 
