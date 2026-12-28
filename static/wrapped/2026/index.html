@@ -430,7 +430,7 @@ addEventListener('click',e=>{const b=e.target.closest('button[id]'),c=b&&COUNTED
 const YEARS=[2024,2025,2026];
 const APPS=[
 {name:'WhatsApp',total:14956,years:[3914,885,10157],people:{Acap:4248,Harkesh:3741,Faiz:3276,Firas:2367,Ajim:507,Aidil:166,Masyari:62}},
-{name:'Instagram',total:3223,years:[1463,1451,309],people:{Faiz:1914,Firas:943,Aidil:135,Ajim:110,Masyari:74}}];
+{name:'Instagram',total:3223,years:[1463,1451,309],people:{Faiz:1914,Firas:943,Aidil:135,Ajim:110,Masyari:74,Acap:27}}];
 /* one shared formatter: toLocaleString() builds a new one on every call, which is slow on phones */
 const NUM=new Intl.NumberFormat('en-US'),num=n=>NUM.format(n),sum=a=>a.reduce((x,y)=>x+y,0),TOTAL=sum(APPS.map(a=>a.total));
 const top5=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5);
