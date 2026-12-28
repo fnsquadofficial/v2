@@ -45,8 +45,63 @@
     "minecraftVersion": "",
     "serverStatusUrl": ""
   },
-  "updated": "2026-12-22",
+  "updated": "2026-12-28",
   "stories": [
+    {
+      "date": "2026-12-27",
+      "category": "news entertainment trending",
+      "title": "Avengers: Doomsday passes US$1.5 billion in two weekends",
+      "body": "TheWrap puts Avengers: Doomsday at about US$1.54 billion worldwide after its second weekend. It made US$118 million in the US and Canada over Christmas weekend and US$262 million worldwide. Still no spoilers here.",
+      "source": "TheWrap",
+      "sourceUrl": "https://www.thewrap.com/creative-content/movies/avengers-doomsday-crosses-1-5-billion/",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "avengers-doomsday-1-5-billion-2026-12-27"
+    },
+    {
+      "date": "2026-12-26",
+      "category": "news malaysia entertainment trending",
+      "title": "IShowSpeed sets his Malaysia livestream for 2026-12-29 at 12:00",
+      "body": "IShowSpeed says he will go live from Malaysia on 2026-12-29 at 12:00 Malaysian time, as part of his Asia Tour Part 2. His last Kuala Lumpur stream, on 2024-09-17, went through Pavilion KL, Petaling Street and Jalan Alor. The report doesn’t say where he will be this time, so be careful with location rumours.",
+      "source": "Malay Mail",
+      "sourceUrl": "https://www.malaymail.com/news/showbiz/2026/12/26/american-youtuber-ishowspeed-sets-malaysia-livestream-for-dec-29-at-noon/248570",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "ishowspeed-malaysia-livestream-2026-12-26"
+    },
+    {
+      "date": "2026-12-26",
+      "category": "news malaysia",
+      "title": "Rapid KL runs selected trains until 02:00 on New Year’s Day",
+      "body": "Selected rail services will run until 02:00 on 2027-01-01, including the LRT Shah Alam Line for the first time. Sunway BRT and selected buses run until 02:30. Heading to KLCC? Rapid KL suggests Kampung Baru, Ampang Park or Persiaran KLCC stations instead. Not every station stays open late, so check yours first.",
+      "source": "The Star",
+      "sourceUrl": "https://www.thestar.com.my/news/nation/2026/12/26/rapid-kl-extends-bus-rail-service-operating-hours-for-new-year039s-eve",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "rapid-kl-new-year-2026-12-26"
+    },
+    {
+      "date": "2026-12-24",
+      "category": "news malaysia tech trending",
+      "title": "Under-16s can’t open new accounts on four big apps from 2027-01-01",
+      "body": "From 2027-01-01, under-16s in Malaysia can’t register new accounts on YouTube, Facebook, Instagram or TikTok. Existing accounts will be checked in stages, with 2027-03-31 as the target finish. If a platform thinks you may be under 16, it will ask you to verify your age, and accounts confirmed as under 16 may be disabled. The regulator, MCMC, says more guidance will come on 2027-01-01.",
+      "source": "The Star",
+      "sourceUrl": "https://www.thestar.com.my/tech/tech-news/2026/12/24/youtube-facebook-instagram-tiktok-to-roll-out-age-verification-in-malaysia-from-2027",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "malaysia-under-16-accounts-2026-12-24"
+    },
+    {
+      "date": "2026-12-23",
+      "category": "news sports trending",
+      "title": "Alpine will race in Gucci colours in F1 2027",
+      "body": "Alpine becomes Gucci Racing Alpine Formula One Team for 2027 and drops its blue and pink look for Gucci’s colours. The new car launches in Milan on 2027-02-17, with Pierre Gasly and Franco Colapinto driving.",
+      "source": "Formula 1",
+      "sourceUrl": "https://www.formula1.com/en/latest/article/alpine-announce-2027-season-launch-date-as-they-welcome-gucci-as-title-partner.4L2GWWhQCgY6lv0jqrvBZB",
+      "sourceType": "Official announcement",
+      "label": "Confirmed",
+      "id": "alpine-gucci-2027-2026-12-23"
+    },
     {
       "date": "2026-12-20",
       "category": "news entertainment trending",
@@ -424,6 +479,14 @@
   ],
   "squadUpdates": [
     {
+      "date": "2026-12-28",
+      "title": "FN Wrapped 2025–26 just got bigger",
+      "body": "Now counting 18,179 messages, with two new slides: the topics we talked about most and the moments that got the chat going. Press Start and swipe through.",
+      "url": "/wrapped/2026/",
+      "cta": "Open FN Wrapped",
+      "art": "wrapped"
+    },
+    {
       "date": "2026-12-22",
       "title": "Battleworld special edition logo",
       "body": "A brand-new world begins. The newest FN special edition logo sets the FN mark over a cracked, glowing planet, inspired by Avengers: Secret Wars.",
@@ -432,17 +495,9 @@
       "art": "image"
     },
     {
-      "date": "2026-12-07",
-      "title": "FN Wrapped 2025–26 is live",
-      "body": "Our year in the group chats: the biggest months, the late-night peaks, the awards and a soundtrack to go with it. Press Start and swipe through.",
-      "url": "/wrapped/2026/",
-      "cta": "Open FN Wrapped",
-      "art": "wrapped"
-    },
-    {
       "date": "2026-12-05",
       "title": "A new look for Doomsday",
-      "body": "The first teaser for a Doomsday-themed FN look, ahead of Avengers: Doomsday reaching Malaysian cinemas. More is on the way, so follow the FN Squad Updates channel.",
+      "body": "A Doomsday-themed FN look to mark Avengers: Doomsday, in Malaysian cinemas since 2026-12-17. Follow the FN Squad Updates channel to catch the next edition.",
       "image": "/assets/updates/fn-logo-doomsday-edition.webp",
       "imageAlt": "FN logo in white over dark green stained-glass panels",
       "art": "image"

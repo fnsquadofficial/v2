@@ -399,6 +399,7 @@ def community():
           <li>No sexual or pornographic content, gore or shock content, and nothing that promotes self-harm, violence or illegal activity.</li>
           <li>No gambling, betting, loans, adult services or investment schemes. Scam links, phishing and fake giveaways are banned.</li>
           <li>Keep private information out of chats. Don’t share phone numbers, addresses, IC numbers, photos or chat screenshots without the person’s consent.</li>
+          <li>Don’t post live locations in group chats, yours or anyone else’s. Never share an OTP or login code with anyone. Staff will never ask for one.</li>
           <li>Don’t spread unverified rumours, especially about crime, disasters, health or politics.</li>
           <li>No spam, chain messages or flooding. Ask an admin before posting ads, invite links or self-promotion.</li>
           <li>No cheating tools, hacked clients or account trading. Don’t impersonate staff or other members, and don’t use alt accounts to dodge a punishment.</li>
