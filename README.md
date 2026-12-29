@@ -13,7 +13,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | Path | What it holds | Edit it? |
 | --- | --- | --- |
 | `build.py` | Page templates (Home, FreakyNews, FN SMP, Community, About, Help, Contact and the policies) and the build script | Yes |
-| `content/reference.json` | Official links, FreakyNews stories and homepage Squad updates (the three newest show) | Yes |
+| `content/reference.json` | Official links, FreakyNews stories, homepage Squad updates (the three newest show) and the seasonal homepage card | Yes |
 | `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, `stats.js`, images and fonts in `assets/`, and one folder per FN Wrapped edition in `wrapped/` | Yes |
 | `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
 | `SECURITY.md` | How to report a security problem privately | Yes |
@@ -39,6 +39,10 @@ To start the 2027 edition:
 3. Add `"2027"` to the end of `WRAPPED_EDITIONS` in `build.py`. When that reaches `main`, `/wrapped/` opens 2027 and 2026 stays where it is.
 
 The build stops if an edition is missing, has the wrong canonical link, or uses a shared font, logo or script that no longer exists.
+
+## Seasonal homepage card
+
+`homeCard` in `content/reference.json` is a card under the homepage hero that shows and hides itself. It appears at 00:00 on `from` and disappears after `until` ends, both in Malaysian time, so it can be merged early. The three numbers are read from the FN Wrapped edition named in `wrappedYear`, so refreshing Wrapped refreshes the card. To see it before its date, set `from` to today in your local copy and rebuild. To remove it, delete `homeCard`.
 
 ## Design system
 
