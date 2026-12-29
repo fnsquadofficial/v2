@@ -163,6 +163,18 @@ time { white-space:nowrap }
 .news-stamp strong { font-size:1.45em;letter-spacing:-.09em }
 .block-art .news-stamp { font-size:clamp(2.2rem,5.4vw,4.4rem) }
 
+/* Seasonal homepage card. theme.js adds .show-home-card to <html> between the card's dates. */
+.home-card { display:none }
+.show-home-card .home-card { display:block }
+.home-card h2 { font-size:var(--fs-h1);line-height:.94;letter-spacing:-.065em;text-transform:uppercase;margin-bottom:var(--s5) }
+.home-card .highlight { padding-bottom:.09em }
+.recap { padding:clamp(20px,2.6vw,32px);border-radius:var(--r);background:var(--black);color:#f1f3e8 }
+.recap ul { display:grid;gap:var(--s4);margin:0;padding:0;list-style:none }
+.recap li { padding-bottom:var(--s4);border-bottom:1px solid #ffffff2e }
+.recap strong { display:block;color:var(--bgc);font:700 clamp(2rem,3.9vw,3.1rem)/1 var(--headline);letter-spacing:-.05em }
+.recap span { display:block;margin-top:6px;font-size:.92rem;font-weight:700 }
+.recap p { margin-top:var(--s4);color:#c3c6b9;font-size:.78rem;line-height:1.5 }
+
 /* 7. Sections -------------------------------------------------------------- */
 .section { margin-top:var(--s8) }
 .section-heading { display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3) var(--s5);margin-bottom:var(--s5);counter-increment:section }
@@ -448,7 +460,8 @@ code { color:var(--ink);border-radius:4px;padding:1px 5px;background:var(--panel
   body { font-size:11pt;background:#fff }
   .header,.skip-link,.toc,.actions,.button,.footer-socials,#news-controls,.progress,.block-art,.project-art,.update-art { display:none!important }
   .block { background:#fff!important;border:2px solid #000;padding:12mm;border-radius:0 }
-  .page-intro h1 em,.hero h1 em { background:none;color:#000;padding:0 }
+  .page-intro h1 em,.hero h1 em,.highlight { background:none;color:#000;padding:0 }
+  .recap,.recap strong,.recap p { background:none;color:#000 }
   .document-layout { display:block }
   .footer { background:#fff;color:#000;--muted:#222;--ink:#000;--line:#999 }
   .prose a[href^="http"]::after { content:" (" attr(href) ")";font-weight:500;font-size:.85em;overflow-wrap:anywhere }
