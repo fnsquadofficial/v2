@@ -12,7 +12,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 
 | Path | What it holds | Edit it? |
 | --- | --- | --- |
-| `build.py` | Page templates (Home, FreakyNews, FN SMP, Community, About, Help, Contact and the policies) and the build script | Yes |
+| `build.py` | Page templates (Home, FreakyNews, FN SMP, Community, About, Guide, Install, Help, Contact and the policies) and the build script | Yes |
 | `content/reference.json` | Official links, FreakyNews stories, homepage Squad updates (the three newest show) and the seasonal homepage card | Yes |
 | `static/` | Hand-written files copied as they are: `styles.css`, `app.js`, `theme.js`, `stats.js`, images and fonts in `assets/`, and one folder per FN Wrapped edition in `wrapped/` | Yes |
 | `docs/` | The public transparency statement, published at `/v2/docs/` | Yes |
@@ -43,6 +43,14 @@ The build stops if an edition is missing, has the wrong canonical link, or uses 
 ## Seasonal homepage card
 
 `homeCard` in `content/reference.json` is a card under the homepage hero that shows and hides itself. It appears at midnight on `from` and disappears after `until` ends, both in Malaysian time, so it can be merged early. The three numbers are read from the FN Wrapped edition named in `wrappedYear`, so refreshing Wrapped refreshes the card. To see it before its date, set `from` to today in your local copy and rebuild. To remove it, delete `homeCard`.
+
+## Guide and install pages
+
+- `/guide/` (`guide()` in `build.py`) explains which group is for what, how the website works and how to use FN Wrapped. Update it when a group, page or Wrapped control changes.
+- `/install/` (`install()`) has the steps for adding the site to an iPhone, Android phone, Windows PC or Mac. `app.js` shows the visitor's own device first, and shows an **Install FN Squad** button where the browser offers one (Chrome, Edge, Samsung). Without JavaScript every device is listed. To link to one device, use `/install/#iphone`, `#android`, `#windows` or `#mac`.
+- **Steps last checked 30 December 2026** against Google, Microsoft, Mozilla and Apple (Mac) help pages. The iPhone and Samsung steps come from other people's write-ups, so try them on a real phone. Recheck them each September, when new iOS versions move Safari's buttons, and change the Malay version too.
+- The small button pictures are `static/assets/ui-*.svg`.
+- `static/site.webmanifest` sets the installed name, icon and long-press shortcuts. Keep its `id` as `/v2/`: with `./` it matched the archived root site, so browsers could treat the two as one app.
 
 ## Design system
 
