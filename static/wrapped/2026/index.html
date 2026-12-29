@@ -678,8 +678,8 @@ async function sheetOfPaper(artName,hue,seed,box){const W=1080,H=1920,c=document
  g.font=`800 32px ${SN}`;const uw=g.measureText(URL_TXT).width;g.fillStyle='#151613';g.beginPath();g.roundRect?g.roundRect(990-uw-28,1738,uw+56,64,32):g.rect(990-uw-28,1738,uw+56,64);g.fill();g.fillStyle=ink;g.fillText(URL_TXT,990-uw,1781);
  const lines=(t,font,max)=>{g.font=font;const out=[];t.split('\n').forEach(q=>{let l='';q.split(' ').forEach(w=>{const n=l?l+' '+w:w;if(g.measureText(n).width>max&&l){out.push(l);l=w}else l=n});out.push(l)});return out};
  /* centred text; shrinks single lines that are too wide. Returns where the next line can start. */
- const text=(t,font,px,y,o={})=>{const max=o.max||860,ls=o.fit?t.split('\n'):lines(t,font.replace('%',px),max);if(o.fit){g.font=font.replace('%',px);const w=Math.max(...ls.map(l=>g.measureText(l).width));if(w>max)px=Math.floor(px*max/w)}
-  g.font=font.replace('%',px);g.textAlign='center';g.fillStyle=o.color||ink;ls.forEach(l=>{y+=px*(o.lh||1.15);g.fillText(l,W/2,y)});g.textAlign='left';return y+(o.gap||0)};
+ const text=(t,font,px,y,o={})=>{const max=o.max||860,ls=o.fit?t.split('\n'):lines(t,font(px),max);if(o.fit){g.font=font(px);const w=Math.max(...ls.map(l=>g.measureText(l).width));if(w>max)px=Math.floor(px*max/w)}
+  g.font=font(px);g.textAlign='center';g.fillStyle=o.color||ink;ls.forEach(l=>{y+=px*(o.lh||1.15);g.fillText(l,W/2,y)});g.textAlign='left';return y+(o.gap||0)};
  return{c,g,W,H,ink,text}}
 const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 function storySpec(i){const s=slides[i],q=x=>{const e=s.querySelector(x);return e?e.innerText.trim():''},o={art:s.dataset.art,hue:s.dataset.hue};
@@ -692,18 +692,18 @@ function storySpec(i){const s=slides[i],q=x=>{const e=s.querySelector(x);return 
  if(s.querySelector('.num'))return{...o,lead:i===1?'FN Squad sent':q('.lead')||app,num:s.querySelector('.num').dataset.count?num(+s.querySelector('.num').dataset.count):q('.num'),cap:q('.cap')};
  return{...o,title:q('.head'),body:q('.body')}}
 async function storyCard(i){const x=storySpec(i),rows=x.rows||[],tall=rows.length?.5:.3,{c,g,W,text}=await sheetOfPaper(x.art,x.hue,i+1,[0,0,.42,tall]);
- if(rows.length){const step=Math.min(132,860/rows.length),y0=text(x.title,`700 % ${HD}`.replace('%','%px'),76,960-(rows.length*step+170)/2-60,{gap:50,lh:1.08});let y=y0;rows.forEach((r,k)=>{g.globalAlpha=.55;g.fillRect(110,y,W-220,3);g.globalAlpha=1;const m=y+step/2;g.textBaseline='middle';g.font=`700 ${Math.min(58,step*.46)}px ${HD}`;g.fillText(r[0],110,m,560);g.font=`900 ${Math.min(58,step*.46)}px ${BK}`;const w=g.measureText(r[1]).width;g.fillText(r[1],W-110-w,m);g.textBaseline='alphabetic';y+=step});g.globalAlpha=.55;g.fillRect(110,y,W-220,3);g.globalAlpha=1}
- else if(x.num){let y=text(x.lead||'',`700 %px ${HD}`,56,650,{gap:20});y=text(x.num,`900 %px ${BK}`,300,y,{fit:1,lh:.95,gap:34});y=text(x.cap||'',`700 %px ${HD}`,68,y,{gap:24});if(x.body)text(x.body,`700 %px ${SN}`,42,y,{lh:1.4,max:780})}
- else{const y=text(x.title,`700 %px ${HD}`,120,700,{lh:1.02,gap:40});text(x.body,`700 %px ${SN}`,46,y,{lh:1.4,max:780})}
+ if(rows.length){const step=Math.min(132,860/rows.length),y0=text(x.title,z=>`700 ${z}px ${HD}`,76,960-(rows.length*step+170)/2-60,{gap:50,lh:1.08});let y=y0;rows.forEach((r,k)=>{g.globalAlpha=.55;g.fillRect(110,y,W-220,3);g.globalAlpha=1;const m=y+step/2;g.textBaseline='middle';g.font=`700 ${Math.min(58,step*.46)}px ${HD}`;g.fillText(r[0],110,m,560);g.font=`900 ${Math.min(58,step*.46)}px ${BK}`;const w=g.measureText(r[1]).width;g.fillText(r[1],W-110-w,m);g.textBaseline='alphabetic';y+=step});g.globalAlpha=.55;g.fillRect(110,y,W-220,3);g.globalAlpha=1}
+ else if(x.num){let y=text(x.lead||'',z=>`700 ${z}px ${HD}`,56,650,{gap:20});y=text(x.num,z=>`900 ${z}px ${BK}`,300,y,{fit:1,lh:.95,gap:34});y=text(x.cap||'',z=>`700 ${z}px ${HD}`,68,y,{gap:24});if(x.body)text(x.body,z=>`700 ${z}px ${SN}`,42,y,{lh:1.4,max:780})}
+ else{const y=text(x.title,z=>`700 ${z}px ${HD}`,120,700,{lh:1.02,gap:40});text(x.body,z=>`700 ${z}px ${SN}`,46,y,{lh:1.4,max:780})}
  return c}
 const PARTS=APPS.map(a=>a.name+' '+num(a.total)).join(', ');
 async function yearCard(){const {c,g,W,ink,text}=await sheetOfPaper('ping','lime',3,[0,.13,.42,.6]);
- let y=text('FN Wrapped 2025–2026',`700 %px ${HD}`,56,390);y=text(num(TOTAL),`900 %px ${BK}`,300,y,{fit:1,lh:1.02,gap:24});y=text('messages',`700 %px ${HD}`,72,y,{gap:70});
+ let y=text('FN Wrapped 2025–2026',z=>`700 ${z}px ${HD}`,56,390);y=text(num(TOTAL),z=>`900 ${z}px ${BK}`,300,y,{fit:1,lh:1.02,gap:24});y=text('messages',z=>`700 ${z}px ${HD}`,72,y,{gap:70});
  const col=(t,rows,x)=>{g.fillStyle=ink;g.font=`800 34px ${SN}`;g.fillText(t,x,y);rows.forEach((r,i)=>{g.font=`700 56px ${HD}`;g.fillText(`${i+1}  ${r[0]}`,x,y+82+i*76,420)})};
  col('Top talkers',TALK,110);col('WhatsApp words',WORDS.slice(0,5).map(r=>[r[0].replace(/ \(.*/,'')]),590);
  const z=y+540;[['Busiest day',SUM.day],['Prime time',SUM.hour],['Active days',num(SUM.days)]].forEach((r,i)=>{const x=[110,520,780][i];g.font=`800 32px ${SN}`;g.fillText(r[0],x,z);g.font=`900 54px ${BK}`;g.fillText(r[1],x,z+66,[370,230,190][i])});return c}
 async function awardCard(){const {c,g,W,ink,text}=await sheetOfPaper('burst','coral',5,[0,.02,.43,.62]);
- let y=text('The squad awards',`700 %px ${HD}`,88,330,{gap:70});AWARDS.forEach((a,i)=>{const x=i%2?590:110,v=y+Math.floor(i/2)*265;g.fillStyle=ink;g.font=`800 34px ${SN}`;g.fillText(a[0],x,v+34);g.font=`900 82px ${BK}`;g.fillText(a[1],x,v+116,400);g.font=`700 30px ${SN}`;const words=(a[2]+' '+a[3]).split(' ');let l='',n=0;words.forEach(w=>{if(g.measureText(l+' '+w).width>390){g.fillText(l,x,v+164+n++*38);l=w}else l=l?l+' '+w:w});g.fillText(l,x,v+164+n*38)});return c}
+ let y=text('The squad awards',z=>`700 ${z}px ${HD}`,88,330,{gap:70});AWARDS.forEach((a,i)=>{const x=i%2?590:110,v=y+Math.floor(i/2)*265;g.fillStyle=ink;g.font=`800 34px ${SN}`;g.fillText(a[0],x,v+34);g.font=`900 82px ${BK}`;g.fillText(a[1],x,v+116,400);g.font=`700 30px ${SN}`;const words=(a[2]+' '+a[3]).split(' ');let l='',n=0;words.forEach(w=>{if(g.measureText(l+' '+w).width>390){g.fillText(l,x,v+164+n++*38);l=w}else l=l?l+' '+w:w});g.fillText(l,x,v+164+n*38)});return c}
 let made=null;
 function makeCards(){return made||(made=(async()=>{const cs=[];for(const [f,alt] of [[yearCard,`FN Wrapped 2025–2026: ${num(TOTAL)} messages (${PARTS}). Top talkers ${TALK.map(r=>r[0]).join(', ')}. Busiest day ${SUM.day}, prime time ${SUM.hour}, ${num(SUM.days)} active days.`],[awardCard,'The squad awards: '+AWARDS.map(a=>`${a[0]}, ${a[1]}`).join('; ')+'.']]){const c=await f(),b=await blob(c),im=new Image(1080,1920);im.src=window.URL.createObjectURL(b);im.alt=alt;$('cards').append(im);cs.push(b)}return cs})())}
 const cardOn=()=>{const e=$('cards');return Math.round(e.scrollLeft/(e.scrollWidth-e.clientWidth||1))};
