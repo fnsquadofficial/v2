@@ -86,3 +86,76 @@ if (controls) {
   filterStories();
   controls.hidden = false;
 }
+
+/* The install page shows the steps for the visitor's device first, and offers one button where the browser supports it. */
+const devices = document.querySelector("#device-controls");
+if (devices) {
+  const chips = [...devices.querySelectorAll("[data-device]")];
+  const guides = [...document.querySelectorAll("[data-device-steps]")];
+
+  function showDevice(name) {
+    for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.device === name));
+    for (const guide of guides) guide.hidden = name !== "all" && guide.dataset.deviceSteps !== name;
+  }
+
+  function thisDevice() {
+    const agent = navigator.userAgent;
+    // iPads say they are Macs, but no Mac has a touchscreen.
+    if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) return "iphone";
+    if (/Android/.test(agent)) return "android";
+    if (/Macintosh/.test(agent)) return "mac";
+    return /Windows|CrOS/.test(agent) ? "windows" : "all";
+  }
+
+  function followLink() {
+    const target = guides.find(guide => `#${guide.id}` === location.hash);
+    if (!target) return false;
+    showDevice(target.id);
+    target.scrollIntoView();
+    return true;
+  }
+
+  for (const chip of chips) chip.addEventListener("click", () => showDevice(chip.dataset.device));
+  addEventListener("hashchange", followLink);
+  devices.hidden = false;
+  if (!followLink()) showDevice(thisDevice());
+
+  // Browsers inside social apps often can't install websites, so say that before the steps.
+  if (/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent)) {
+    document.querySelector("#steps").before(document.querySelector("#other-apps"));
+  }
+
+  const offer = document.querySelector("#install-now");
+  const button = offer.querySelector("#install-button");
+  function installed(title, text) {
+    offer.querySelector("h2").textContent = title;
+    offer.querySelector("#install-now-text").textContent = text;
+    offer.querySelector("[role=status]").textContent = "";
+    button.hidden = true;
+    offer.hidden = false;
+  }
+
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+    installed("You’re using the web app", "FN Squad is already installed on this device. Nothing else to do.");
+  }
+  // Chrome, Edge and Samsung's browser send this when the site can be installed. Safari and Firefox never do.
+  let prompt;
+  addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    prompt = event;
+    button.hidden = false;
+    offer.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    if (!prompt) return;
+    const asked = prompt;
+    prompt = undefined; // each offer can be used once
+    asked.prompt();
+    const { outcome } = await asked.userChoice;
+    if (outcome === "dismissed") {
+      button.hidden = true;
+      offer.querySelector("[role=status]").textContent = "Not installed. Follow the steps below whenever you’re ready.";
+    }
+  });
+  addEventListener("appinstalled", () => installed("FN Squad is installed", "Look for the FN icon with your other apps."));
+}

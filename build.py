@@ -46,7 +46,7 @@ FONTS = ("manrope.woff2", "space-grotesk.woff2")
 ROOT_LINK = re.compile(r'(\b(?:href|src)=")(/(?!/)[^"]*)')
 ROOT_SRCSET = re.compile(r'\bsrcset="[^"]*"')
 NAV = {"Home": HOME, "FreakyNews": "/freakynews/", "FN SMP": "/fn-smp/", "Community": "/community/", "Wrapped": "/wrapped/", "About": "/about/"}
-SUPPORT = {"Help centre": "/help/", "Contact": "/contact/", "Policies": "/legal/", "Privacy": "/privacy/"}
+SUPPORT = {"How to use FN Squad": "/guide/", "Install the web app": "/install/", "Help centre": "/help/", "Contact": "/contact/", "Policies": "/legal/", "Privacy": "/privacy/"}
 GROUP_NOTE = "Other group members can see your phone number."
 GITHUB_PRIVACY = "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
 MY_PRIVACY = "https://www.pdp.gov.my/en/akta709/"
@@ -71,7 +71,7 @@ ARCHIVE_HISTORY = "https://github.com/faizzzlol/freakyniggas/commits/"
 PUBLIC_SOURCE = "https://github.com/fnsquadofficial/v2"
 PUBLIC_HISTORY = "https://github.com/fnsquadofficial/v2/commits/main/"
 PREVIOUS_SOURCE = "https://github.com/fnsquadofficial/fnsquadofficial.github.io"
-PRIVACY_UPDATED = "2026-12-28"
+PRIVACY_UPDATED = "2026-12-30"
 # Wording set by the FN Squad operations handbook (Part 11.10). Keep it word for word.
 JURISDICTION_NOTE = ("FN Squad is based in Malaysia. Our privacy approach is informed by Malaysian law and international privacy "
                      "and security good practices. The applicability of overseas laws depends on our activities and your "
@@ -253,7 +253,7 @@ def layout(route, title, description, body, *, error=False):
 # in menu order and show a story-style progress bar; support and policy pages share the mist tone.
 STORY = ["/", "/freakynews/", "/fn-smp/", "/community/", "/wrapped/", "/about/", "/help/"]
 TONES = {"/": "lime", "/freakynews/": "peri", "/fn-smp/": "lime", "/community/": "peri", "/about/": "lime",
-         "/help/": "peri", "/contact/": "lime", "/404/": "peri"}
+         "/help/": "peri", "/guide/": "peri", "/install/": "lime", "/contact/": "lime", "/404/": "peri"}
 
 
 def headline(title):
@@ -341,7 +341,7 @@ def home():
         {shortcut("FN Squad Updates", "WhatsApp channel · Community announcements", platform_links("updates"), "whatsapp")}
       </div>
     </section>
-    <aside class="notice home-notice" aria-labelledby="need-a-hand"><div><h2 id="need-a-hand">Need a hand?</h2><p>Find joining instructions, contact options and help with community reports.</p></div>{button("Visit Help Centre", "/help/")}</aside>'''
+    <aside class="notice home-notice" aria-labelledby="need-a-hand"><div><h2 id="need-a-hand">Need a hand?</h2><p>See how everything works, put FN Squad on your phone like an app, or get help with a problem.</p></div><div class="actions">{button("How to use FN Squad", "/guide/")}{button("Install the web app", "/install/")}{button("Help centre", "/help/")}</div></aside>'''
 
 
 def wrapped_recap(year):
@@ -544,6 +544,10 @@ def help_page():
             ("Where do I follow announcements?", f'<p>Follow the {link("FreakyNews WhatsApp channel", platform_links("news"))} for news and {link("FN Squad Updates", platform_links("updates"))} for community announcements.</p>'),
             ("Why can’t I open the FN Squad WhatsApp channel?", '<p>Since <time datetime="2026-10-18">18 October 2026</time>, WhatsApp has closed the FN Squad channel for Belarus (+375) phone numbers after a copyright claim. It works everywhere else. If you are outside Belarus and still can’t open it, update WhatsApp and try the link again. See the <a href="/legal/#notices">service notice</a>.</p>'),
         ]),
+        ("Website and app", [
+            ("How do I use the website?", '<p>The <a href="/guide/">guide to FN Squad</a> shows what each group is for and what you can do on the website.</p>'),
+            ("Can I install FN Squad on my phone or computer?", '<p>Yes. Your browser can add this website to your Home Screen, Start menu or Dock, so it opens like an app. Follow the <a href="/install/">install steps for your device</a>.</p>'),
+        ]),
         ("Minecraft", [
             ("How do I join FN SMP?", '<p>Apply for the whitelist in Discord. The <a href="/fn-smp/#join">FN SMP joining guide</a> shows where to apply and where to get the connection details.</p>'),
         ]),
@@ -558,10 +562,150 @@ def help_page():
             ("How can I request access, correction or deletion of my data?", '<p>See <a href="/privacy/#choices">privacy requests</a> for the contact route and the information to include.</p>'),
         ]),
     ]
-    topic_sections = "".join(f'<section class="section" id="{key}">{section_head(title)}{faq(questions)}</section>' for key, (title, questions) in zip(("joining", "minecraft", "news", "safety"), topics))
-    return f'''{intro("/help/", "Support", "Help centre", "Find out where to join, how to apply for FN SMP, and who to contact when something goes wrong.", button("Contact FN Squad", "/contact/", "ink"))}
+    topic_sections = "".join(f'<section class="section" id="{key}">{section_head(title)}{faq(questions)}</section>' for key, (title, questions) in zip(("joining", "website", "minecraft", "news", "safety"), topics))
+    return f'''{intro("/help/", "Support", "Help centre", "Find out where to join, how to apply for FN SMP, and who to contact when something goes wrong.", button("How to use FN Squad", "/guide/", "ink") + button("Contact FN Squad", "/contact/"))}
     <div id="help-topics">{topic_sections}</div>
     <section class="notice" id="bm" lang="ms-MY"><div><h2>Bantuan dalam Bahasa Melayu</h2><p>Gunakan <a href="/community/#official-links">direktori rasmi</a> untuk menyertai komuniti. Untuk pertanyaan atau bantuan, gunakan <a href="/contact/#bm">saluran hubungan FN Squad</a>. Dalam kecemasan, hubungi 999. Untuk sokongan emosi 24 jam, hubungi Befrienders KL di 03-7627 2929, dan untuk penderaan atau gangguan, hubungi Talian Kasih di 15999.</p></div></section>'''
+
+
+def ui(name):
+    """One of the site's own button pictures (static/assets/ui-NAME.svg), drawn like the button to look for on screen."""
+    return f'<span class="key" aria-hidden="true"><svg width="24" height="24"><use href="/assets/icons.svg#ui-{name}"/></svg></span>'
+
+
+def picture_steps(items):
+    return '<ol class="steps steps-four">' + "".join(f"<li>{ui(picture)}<h3>{title}</h3><p>{text}</p></li>" for picture, title, text in items) + "</ol>"
+
+
+def guide():
+    # What a visitor wants to do, and the page that does it.
+    tasks = [
+        ("Join the squad", "Every official Discord, WhatsApp and social link in one list.", "/community/#official-links"),
+        ("Read the latest news", "FreakyNews has topic buttons and a search box. Every story links to its source.", "/freakynews/"),
+        ("Play Minecraft with us", "How to apply for the FN SMP whitelist, plus the server rules.", "/fn-smp/#join"),
+        ("See our year in chats", "FN Wrapped turns our group chats into stories you tap through.", "/wrapped/"),
+        ("Know the rules", "House rules, age advice, and how strikes and appeals work.", "/community/#rules"),
+        ("Report a problem", "What to send, who to send it to, and what to leave out.", "/community/#report"),
+        ("Send a tip or email us", "Pick a topic and your email app opens with the subject filled in.", "/contact/"),
+        ("Meet the team", "Who runs FN Squad, and how this website started.", "/about/"),
+        ("Put FN Squad on your phone", "Add the website to your Home Screen so it opens like an app.", "/install/"),
+    ]
+    task_cards = "".join(f'<a class="shortcut shortcut-text" href="{url}"><span><strong>{title}</strong><small>{text}</small></span><span class="arrow arrow-right" aria-hidden="true"></span></a>' for title, text, url in tasks)
+    places = [
+        ("FN Squad Discord", "Discord server", "Start here. Meet people, chat, and apply for FN SMP. Other members don’t see your phone number.", "Open Discord", platform_links("discord")),
+        ("FreakyHomie", "WhatsApp group", f"The main WhatsApp chat, for talking about anything within the rules. {GROUP_NOTE}", "Open the group", platform_links("main")),
+        ("FN SMP", "WhatsApp group", f"Chat about our Minecraft server. To play, apply in Discord first. {GROUP_NOTE}", "Open the group", platform_links("smp")),
+        ("FreakyNews", "WhatsApp channel", f"News and culture updates to read and react to. A channel is not a group chat, and {link('other followers can’t see your number', WHATSAPP_CHANNELS)}.", "Follow the channel", platform_links("news")),
+        ("FN Squad Updates", "WhatsApp channel", "Announcements from the team. Follow this one if you only want the important things.", "Follow the channel", platform_links("updates")),
+    ]
+    place_cards = "".join(f'<article class="contact-card"><span class="meta-label">{kind}</span><h3>{title}</h3><p>{text}</p>{link(cta, url, cls="text-link", arrow=True)}</article>' for title, kind, text, cta, url in places)
+    return f'''{intro("/guide/", "Guide", "How to use<br><em>FN Squad.</em>", "New here, or just lost? This page shows where to join, what each group is for, and how everything on the website works.", button("Install the web app", "/install/", "ink") + button("I want to…", "#website"))}
+    <section class="section" id="start">{section_head("Your first five minutes")}
+      <ol class="steps"><li><h3>Join Discord</h3><p>Open the {link("FN Squad server", DISCORD)}, read <code>#rules</code>, then say hi. Check the {link("age requirements", DISCORD_AGE)} first.</p></li><li><h3>Follow the updates</h3><p>Follow {link("FN Squad Updates", platform_links("updates"))} on WhatsApp for announcements, and {link("FreakyNews", platform_links("news"))} for news.</p></li><li><h3>Keep the website close</h3><p><a href="/install/">Add FN Squad to your Home Screen</a>. It takes under a minute and it’s free.</p></li></ol>
+    </section>
+    <section class="section" id="places">{section_head("Which group is for what", "You don’t need to join them all. Pick the ones you’ll use.")}<div class="contact-grid">{place_cards}</div></section>
+    <section class="section" id="website">{section_head("I want to…", "Tap what you’re looking for.")}<div class="shortcut-grid">{task_cards}</div></section>
+    <section class="section" id="tips">{section_head("Website tips")}
+      {faq([
+          ("Where is the menu?", "<p>On a computer, the links are at the top of every page. On a phone, tap the three lines at the top right. Every page also has the full list of links at the bottom.</p>"),
+          ("How do I switch between light and dark?", "<p>Tap the half-filled circle at the top of any page. The website starts with your device’s own setting, then remembers your choice in that browser.</p>"),
+          ("How do I find a FreakyNews story?", '<p>Open <a href="/freakynews/#feed">the feed</a>, tap a topic such as Gaming or Malaysia, or type in the search box. You can use both together. Tap the source under a story to read the original.</p>'),
+          ("What do Confirmed and Reported mean?", '<p><strong>Confirmed</strong> means an official source or the company involved said it. <strong>Reported</strong> means a reputable outlet reports it and we have not confirmed it ourselves. See the <a href="/editorial/#labels">editorial labels</a>.</p>'),
+          ("Do I need an account?", '<p>No. The website has no sign-up or login. Discord, WhatsApp and the other apps have their own accounts.</p>'),
+          ("How do I stop my visits being counted?", '<p>We count visits without names or cookies. To turn that off, open <a href="/privacy/#visit-stats">Visit counts</a> and press “Don’t count my visits”. Do it once in each browser you use.</p>'),
+      ])}
+    </section>
+    <section class="section" id="wrapped">{section_head("How FN Wrapped works", "Our year in the group chats, told as full-screen stories.", link("Open FN Wrapped", "/wrapped/", cls="text-link", arrow=True))}
+      <ol class="steps"><li><h3>Press Start</h3><p>Choose <strong>Start with sound</strong> for a song on each story, or <strong>Start without sound</strong>. With sound on, the previews come from Apple.</p></li><li><h3>Move through it</h3><p>Tap <strong>Next</strong> or the right side of the screen. Tap the left side to go back. On a computer, scroll or use the arrow keys.</p></li><li><h3>See more, then share</h3><p>Tap <strong>More</strong> for the details behind a story. Near the end, <strong>Save image</strong> keeps your summary card.</p></li></ol>
+      {faq([
+          ("Can I jump to one story?", "<p>Yes. Tap the arrow at the top left to see every story, then pick one. <strong>Auto-play</strong> is there too, if you want it to move by itself.</p>"),
+          ("Can I take my name out of it?", f'<p>Yes. Email {link(EMAIL, email("Remove me from FN Wrapped"))} or ask an admin. See the <a href="/privacy/#wrapped-stats">FN Wrapped privacy notice</a>.</p>'),
+      ])}
+    </section>
+    <aside class="notice" id="stay-safe" aria-labelledby="stay-safe-title"><div><h2 id="stay-safe-title">Stay safe</h2><p>Use the links on this website, not ones a stranger sends you. FN Squad staff will never ask for your password, login code or payment details. If something feels wrong, tell an admin privately. In an emergency, call 999.</p></div><div class="actions">{button("How to report", "/community/#report")}{button("Help centre", "/help/")}</div></aside>
+    <section class="section prose compact-prose" id="bm" lang="ms-MY"><h2>Cara menggunakan FN Squad</h2>
+      <ol><li><strong>Sertai Discord.</strong> Buka {link("pelayan FN Squad", DISCORD)}, baca <code>#rules</code>, kemudian tegur kami.</li><li><strong>Ikuti saluran WhatsApp.</strong> {link("FN Squad Updates", platform_links("updates"))} untuk pengumuman dan {link("FreakyNews", platform_links("news"))} untuk berita.</li><li><strong>Pasang laman ini pada telefon.</strong> Lihat <a href="/install/#bm">panduan pemasangan</a>.</li></ol>
+      <p>FreakyHomie ialah kumpulan WhatsApp utama, dan kumpulan FN SMP adalah untuk pemain Minecraft. Ahli lain dalam kumpulan WhatsApp boleh melihat nombor telefon anda. Untuk bermain dalam FN SMP, <a href="/fn-smp/#join">mohon melalui Discord</a> dahulu.</p>
+      <p>Untuk mencari berita, buka <a href="/freakynews/">FreakyNews</a> dan gunakan butang topik atau kotak carian. Kakitangan FN Squad tidak akan meminta kata laluan, kod log masuk atau butiran pembayaran anda. Jika ada masalah, beritahu pentadbir secara peribadi. Dalam kecemasan, hubungi 999.</p>
+    </section>'''
+
+
+INSTALL_DEVICES = {"iphone": "iPhone and iPad", "android": "Android", "windows": "Windows", "mac": "Mac"}
+
+
+def install():
+    """How to add the site to a device. Browser menus change often: recheck the steps against each maker's help page."""
+    chips = "".join(f'<button class="chip" type="button" data-device="{key}" aria-pressed="{str(key == "all").lower()}">{name}</button>' for key, name in {**INSTALL_DEVICES, "all": "Show all"}.items())
+    iphone = picture_steps([
+        ("lines", "Open the Safari menu", "Open this page in Safari. Tap the <strong>three lines</strong> on the left of the address bar. On iOS 26, tap the <strong>three dots</strong> on the right."),
+        ("share", "Tap Share", "It’s the square with an arrow pointing up. If you already see it in Safari’s bar, as on older iPhones, start here."),
+        ("add", "Tap Add to Home Screen", "Can’t see it? Tap <strong>View More</strong> or scroll down the list."),
+        ("check", "Tap Add", "Keep <strong>Open as Web App</strong> on if you see it, then tap <strong>Add</strong>. The FN icon is now on your Home Screen."),
+    ])
+    android = picture_steps([
+        ("dots-v", "Open the Chrome menu", "Open this page in Chrome. Tap the <strong>three dots</strong> at the top right."),
+        ("add", "Tap Install", "Tap <strong>Install and create shortcut</strong>, then <strong>Install</strong>. Older versions say <strong>Add to Home screen</strong> or <strong>Install app</strong>."),
+        ("check", "Confirm", "Tap <strong>Install</strong> again if Chrome asks. FN Squad appears with your other apps."),
+    ])
+    windows = picture_steps([
+        ("dots", "Open the Edge menu", "Open this page in Microsoft Edge. Select the <strong>three dots</strong> at the top right."),
+        ("install", "Find Install", "Select <strong>More tools</strong>, <strong>Apps</strong>, then <strong>Install this site as an app</strong>."),
+        ("check", "Confirm", "Select <strong>Install</strong>. FN Squad opens in its own window, and you can find it in the Start menu."),
+    ])
+    mac = picture_steps([
+        ("share", "Open the Share menu", "Open this page in Safari. Click <strong>Share</strong> in the toolbar, or <strong>File</strong> in the menu bar."),
+        ("add", "Click Add to Dock", "This needs macOS Sonoma 14 or newer."),
+        ("check", "Click Add", "FN Squad is now in your Dock. You can also find it with Spotlight."),
+    ])
+    more = {
+        "iphone": [
+            ("I use Chrome on my iPhone", "<p>Tap the <strong>Share</strong> button in the address bar, then <strong>Add to Home Screen</strong>, then <strong>Add</strong>. If it isn’t there, use Safari.</p>"),
+            ("I’m on an iPad", "<p>In Safari, tap <strong>Share</strong> at the top of the screen, then <strong>Add to Home Screen</strong>. If it isn’t in the list, tap <strong>View More</strong>. Then tap <strong>Add</strong>.</p>"),
+            ("Add to Home Screen isn’t in the list", "<p>Scroll to the end of the list, tap <strong>Edit Actions</strong> and add it. If there is no such list at all, you may be inside another app’s browser. Copy this page’s address and open it in Safari.</p>"),
+            ("How do I remove it?", "<p>Press and hold the FN Squad icon, then choose the option to delete it.</p>"),
+        ],
+        "android": [
+            ("I use Samsung’s browser", "<p>Tap the install icon in the address bar if you see one. If not, open the menu (three lines), tap <strong>Add page to</strong>, then <strong>Home screen</strong>.</p>"),
+            ("I use Firefox", "<p>Tap the three dots, tap <strong>Install</strong>, then <strong>Add automatically</strong>.</p>"),
+            ("How do I remove it?", "<p>Open your phone’s <strong>Settings</strong>, tap <strong>Apps</strong>, find FN Squad and tap <strong>Uninstall</strong>.</p>"),
+        ],
+        "windows": [
+            ("I use Chrome, or a Chromebook", "<p>Select the three dots, then <strong>Cast, save, and share</strong>, then <strong>Install page as app</strong>. This also works in Chrome on a Mac.</p>"),
+            ("How do I remove it?", "<p>In Edge, open <code>edge://apps</code>, select <strong>Details</strong> on FN Squad, then <strong>Uninstall</strong>. In Chrome, open the app, select its three dots, then <strong>Uninstall FN Squad</strong>.</p>"),
+        ],
+        "mac": [
+            ("I have an older Mac", "<p>Use Chrome. Click the three dots, then <strong>Cast, save, and share</strong>, then <strong>Install page as app</strong>.</p>"),
+            ("How do I remove it?", "<p>In Finder, choose <strong>Go</strong>, then <strong>Home</strong>. Open the <strong>Applications</strong> folder there and drag FN Squad to the Bin.</p>"),
+        ],
+    }
+    browsers = {"iphone": "With Safari, on iOS 26 or 27.", "android": "With Chrome.", "windows": "With Microsoft Edge, which is already on your PC.", "mac": "With Safari."}
+    devices = "".join(f'<section class="section device" id="{key}" data-device-steps="{key}">{section_head(name, browsers[key])}{steps}{faq(more[key])}</section>'
+                      for (key, name), steps in zip(INSTALL_DEVICES.items(), (iphone, android, windows, mac)))
+    tiles = "<i></i>" * 5
+    art = f'<div class="block-art home-screen" aria-hidden="true"><div>{tiles}<span><img src="/assets/fn-icon-192.png" width="64" height="64" alt="">FN Squad</span><i></i><i></i></div></div>'
+    return f'''{intro("/install/", "Web app", "Install<br><em>FN Squad.</em>", "Put the FN Squad website on your phone or computer. It gets its own icon and opens full screen, like an app. It’s free and there is no file to download.", button("Show me how", "#steps", "ink") + button("How to use FN Squad", "/guide/"), art)}
+    <aside class="notice" id="install-now" aria-labelledby="install-now-title" hidden><div><h2 id="install-now-title">Your browser can do it for you</h2><p id="install-now-text">Press the button, then confirm. No other steps needed.</p><span class="status-copy" role="status"></span></div><button class="button button-ink" id="install-button" type="button">Install FN Squad</button></aside>
+    <div id="steps"><div id="device-controls" hidden><p class="meta-label" id="device-label">Choose your device</p><div class="filters" role="group" aria-labelledby="device-label">{chips}</div></div>{devices}</div>
+    <aside class="notice" id="other-apps" aria-labelledby="other-apps-title"><div><h2 id="other-apps-title">Opened this inside another app?</h2><p>Links tapped in Instagram, TikTok or Facebook can open in that app’s own browser, which may not be able to install websites. Copy the address and paste it into Safari or Chrome.</p><p><code>{PAGES_URL.removeprefix("https://")}/install/</code></p><span class="status-copy" role="status"></span></div><button type="button" class="button button-plain" data-copy="{PAGES_URL}/install/" hidden>Copy address</button></aside>
+    <section class="section" id="faq">{section_head("Good to know")}
+      {faq([
+          ("Is this on the App Store or Google Play?", "<p>No. It’s this website, added to your device by your browser. We don’t have an APK or any other install file. If someone sends you one, don’t open it, and tell an admin.</p>"),
+          ("Does it update by itself?", "<p>Yes. It opens the live website, so you always see the latest version.</p>"),
+          ("Does it work without internet?", "<p>No. You need a connection, the same as in your browser.</p>"),
+          ("Will it send me notifications?", f'<p>No. For announcements on your phone, follow {link("FN Squad Updates", platform_links("updates"))} on WhatsApp and turn on the channel’s notifications.</p>'),
+          ("What can it see on my phone?", '<p>Nothing more than the website can. It doesn’t ask for your contacts, photos or location. The <a href="/privacy/">privacy notice</a> covers both.</p>'),
+          ("Is there a shortcut to FreakyNews?", "<p>On Android and Windows, press and hold (or right-click) the FN Squad icon to jump straight to FreakyNews, FN SMP, Community or FN Wrapped.</p>"),
+          ("The steps don’t match my screen", '<p>Browsers move their buttons around when they update. Look for a menu or Share button, then for words like <strong>Add to Home Screen</strong> or <strong>Install</strong>. Still stuck? Ask in Discord or <a href="/contact/">contact us</a>, and say which phone and browser you use.</p>'),
+      ])}
+    </section>
+    <section class="section prose compact-prose" id="bm" lang="ms-MY"><h2>Pasang FN Squad</h2>
+      <p>Anda boleh meletakkan laman FN Squad pada telefon atau komputer supaya ia dibuka seperti aplikasi. Ia percuma dan tiada fail untuk dimuat turun. Nama butang di bawah adalah dalam bahasa Inggeris; peranti anda mungkin menunjukkannya dalam bahasa lain.</p>
+      <h3>iPhone (Safari)</h3><p>Ketik tiga garis di sebelah kiri bar alamat (tiga titik pada iOS 26), kemudian <strong>Share</strong>, <strong>Add to Home Screen</strong> dan <strong>Add</strong>. Jika tidak kelihatan, ketik <strong>View More</strong>.</p>
+      <h3>Android (Chrome)</h3><p>Ketik tiga titik di penjuru atas kanan, kemudian <strong>Install and create shortcut</strong> dan <strong>Install</strong>.</p>
+      <h3>Windows (Microsoft Edge)</h3><p>Pilih tiga titik, kemudian <strong>More tools</strong>, <strong>Apps</strong> dan <strong>Install this site as an app</strong>.</p>
+      <h3>Mac (Safari)</h3><p>Klik <strong>File</strong>, kemudian <strong>Add to Dock</strong> dan <strong>Add</strong>.</p>
+      <p>Jika anda membuka halaman ini dari Instagram, TikTok atau Facebook, salin alamatnya dan buka dalam Safari atau Chrome. FN Squad tidak mempunyai fail APK. Jangan buka fail sebegitu jika ada orang menghantarnya.</p>
+    </section>'''
 
 
 def contact():
@@ -635,7 +779,7 @@ def privacy():
         {hosting}'''),
         ("visit-stats", "Visit counts", f'''<p>We count visits to learn which pages and features people use. A service called Umami does the counting. It sets no cookies, and we don’t send it your name, phone number, account or anything you type. We don’t use the counts for advertising or sell them.</p>
         <p>When you visit, your browser sends Umami:</p>
-        <ul><li>the page you open and the page or site you came from;</li><li>your browser language, screen size and browser type;</li><li>what you use: links to other sites, FreakyNews topics, whether you searched (not the words), questions you open in the Help centre, the theme button and copy buttons;</li><li>in FN Wrapped, whether you started it with sound, the stories you reach, the extra details you open, songs you pick, player buttons you press, and whether you save or share it; and</li><li>roughly how long you stayed and how far you read.</li></ul>
+        <ul><li>the page you open and the page or site you came from;</li><li>your browser language, screen size and browser type;</li><li>what you use: links to other sites, FreakyNews topics, whether you searched (not the words), questions you open, the theme button and copy buttons;</li><li>in FN Wrapped, whether you started it with sound, the stories you reach, the extra details you open, songs you pick, player buttons you press, and whether you save or share it; and</li><li>roughly how long you stayed and how far you read.</li></ul>
         <p>Like any website, Umami receives your IP address. It uses it to estimate your country, region and city, and to make a scrambled visitor code that groups one visitor’s actions together. Umami says it does not save the address with the counts, though it may appear in security logs. We see activity by code, not by name. We don’t count anything you open or click in the safety, reporting and support sections, or links to helplines and complaint bodies.</p>
         <p>Only one member of the leadership team has the sign-in for these counts. {link("Umami privacy policy", UMAMI_PRIVACY, arrow=True)}</p>
         <p><strong>Your choice:</strong> visits are not counted if your browser sends a Global Privacy Control or Do Not Track signal. You can also turn counting off here. That saves a setting called <code>fn-stats</code> in this browser and covers FN Wrapped too.</p>
@@ -741,6 +885,8 @@ PAGES = [
     ("/about/", "About", "Meet the FN Squad creator team and explore the site’s history.", about),
     ("/contact/", "Contact", "FN Squad’s official email and private reporting options.", contact),
     ("/help/", "Help centre", "Answers about FN Squad, FN SMP, joining, reports and privacy.", help_page),
+    ("/guide/", "How to use FN Squad", "Where to join, what each FN Squad group is for, and how to use the website and FN Wrapped.", guide),
+    ("/install/", "Install the web app", "Add FN Squad to your iPhone, Android phone, Windows PC or Mac so it opens like an app.", install),
     ("/legal/", "Policies & notices", "Terms of use, privacy, accessibility and community policies.", legal),
     ("/terms/", "Terms of use", "Rules for FN Squad’s website and community spaces.", terms),
     ("/editorial/", "Editorial standards", "FreakyNews sourcing, corrections and editorial practices.", editorial),

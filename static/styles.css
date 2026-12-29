@@ -163,6 +163,12 @@ time { white-space:nowrap }
 .news-stamp strong { font-size:1.45em;letter-spacing:-.09em }
 .block-art .news-stamp { font-size:clamp(2.2rem,5.4vw,4.4rem) }
 
+/* The phone home screen on the install page. */
+.home-screen>div { display:grid;grid-template-columns:repeat(4,56px);gap:16px 18px;align-items:start }
+.home-screen i { height:56px;border-radius:14px;background:#ffffff1f }
+.home-screen span { display:grid;justify-items:center;gap:6px;color:#f1f3e8;font-size:.7rem;font-weight:800;white-space:nowrap }
+.home-screen img { width:56px;margin:0;border-radius:14px;outline:3px solid var(--bgc) }
+
 /* Seasonal homepage card. theme.js adds .show-home-card to <html> between the card's dates. */
 .home-card { display:none }
 .show-home-card .home-card { display:block }
@@ -218,6 +224,7 @@ a:is(.shortcut,.policy-card,.social-link):hover { border-color:var(--line-strong
 .shortcut strong,.shortcut small { display:block }
 .shortcut strong { font-family:var(--headline);font-size:1.1rem;line-height:1.23;letter-spacing:-.03em }
 .shortcut small { color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:3px }
+.shortcut-text { grid-template-columns:1fr 13px }
 .shortcut .small-note { margin-top:7px }
 .shortcut .arrow { margin-top:4px }
 .brand-chip { display:grid;place-items:center;width:40px;height:40px;border-radius:10px }
@@ -280,8 +287,8 @@ a:is(.shortcut,.policy-card,.social-link):hover { border-color:var(--line-strong
 .toc span { text-transform:uppercase;letter-spacing:.13em;font-size:var(--fs-label);font-weight:800;color:var(--muted);padding:0 var(--s3) var(--s2) }
 .toc a { padding:6px var(--s3);margin-left:-1px;border-left:3px solid transparent;font-size:.86rem;font-weight:700;text-decoration:none;line-height:1.35;min-height:32px;display:flex;align-items:center }
 .toc a:hover { border-left-color:var(--lime);background:var(--hover) }
-.prose p,.prose ul,.compact-prose p { margin-top:var(--s3);color:var(--muted) }
-.prose ul { padding-left:22px }
+.prose p,.prose :is(ul,ol),.compact-prose p { margin-top:var(--s3);color:var(--muted) }
+.prose :is(ul,ol) { padding-left:22px }
 .prose li + li { margin-top:6px }
 .prose li::marker { color:var(--ink) }
 .prose :is(p,li) a,.compact-prose a,.notice p a,.steps p a { color:var(--ink);font-weight:800;overflow-wrap:anywhere }
@@ -298,6 +305,10 @@ code { color:var(--ink);border-radius:4px;padding:1px 5px;background:var(--panel
 :root[data-theme="dark"] .steps li::before { background:var(--lime);color:var(--black) }
 .steps h3 { font-size:1.22rem;margin-bottom:6px }
 .steps p,.faq p { color:var(--muted);font-size:.93rem }
+.steps-four { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)) }
+.steps + .faq { margin-top:var(--s4) }
+.key { position:absolute;top:var(--s5);right:var(--s4);display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel);color:var(--ink) }
+.key svg { display:block }
 .faq { display:grid;gap:var(--s2);max-width:860px }
 .faq details { border:1px solid var(--line);border-radius:var(--r);background:var(--surface) }
 .faq details[open] { border-color:var(--line-strong) }
@@ -334,7 +345,10 @@ code { color:var(--ink);border-radius:4px;padding:1px 5px;background:var(--panel
 .story-source a { font-size:.88rem }
 .story-source small { display:block;font-size:.75rem;color:var(--muted) }
 .story-label { display:inline-block;color:var(--black);background:var(--c,var(--lime));border-radius:4px;padding:0 6px;text-transform:uppercase;letter-spacing:.06em;font-size:.68rem }
-.js #news-controls[hidden] { display:block!important }
+#device-controls { margin-top:var(--s7) }
+#device-controls .filters { margin:var(--s3) 0 0 }
+#device-controls ~ .device { margin-top:var(--s6) }
+.js #device-controls[hidden],.js #news-controls[hidden] { display:block!important }
 
 /* 11. Footer: a dark block, like the closing Wrapped slide ------------------ */
 .footer { margin-top:var(--s9);background:var(--chrome);color:var(--chrome-ink);padding:var(--s7) 0 var(--s5);--muted:var(--chrome-muted);--ink:var(--chrome-ink);--line:var(--chrome-line) }
@@ -400,6 +414,8 @@ code { color:var(--ink);border-radius:4px;padding:1px 5px;background:var(--panel
   .block-art img { width:42%;margin-top:-14px }
   .block-art.logo,.block-art.stamp { aspect-ratio:2.6 }
   .block-art.logo img { width:28% }
+  .home-screen { aspect-ratio:auto;padding:22px 0 }
+  .home-screen img { width:56px;margin:0 }
   .block-art .news-stamp { font-size:2.2rem }
   .page-intro h1 { font-size:clamp(2.2rem,11vw,3.4rem) }
   .hero h1 { font-size:clamp(2.4rem,12.4vw,4rem) }
@@ -458,7 +474,7 @@ code { color:var(--ink);border-radius:4px;padding:1px 5px;background:var(--panel
   @page { size:A4;margin:18mm 16mm }
   :root { --page:#fff;--surface:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#999 }
   body { font-size:11pt;background:#fff }
-  .header,.skip-link,.toc,.actions,.button,.footer-socials,#news-controls,.progress,.block-art,.project-art,.update-art { display:none!important }
+  .header,.skip-link,.toc,.actions,.button,.footer-socials,#news-controls,#device-controls,.progress,.block-art,.project-art,.update-art { display:none!important }
   .block { background:#fff!important;border:2px solid #000;padding:12mm;border-radius:0 }
   .page-intro h1 em,.hero h1 em,.highlight { background:none;color:#000;padding:0 }
   .recap,.recap strong,.recap p { background:none;color:#000 }
