@@ -2,7 +2,8 @@
 
 Fails on missing local files or #anchors, duplicate IDs, images without alt text or size,
 URLs outside /v2/, unsafe new-tab links, missing page titles, descriptions or canonicals,
-broken structured data, and sitemap entries that don't match the pages.
+broken structured data, dates or times that aren't written the Malaysian way, and sitemap entries
+that don't match the pages.
 """
 from collections import Counter
 from html.parser import HTMLParser
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'fnsquadofficial.github.io'
 BASE = '/v2/'
 SITE = f'https://{ORIGIN}{BASE[:-1]}'
+# People should read 29 December 2026 and 10:00 PM, not 2026-12-29 and 22:00.
+NOT_MALAYSIAN = re.compile(r'(?<![\w/-])20\d\d-(?:0[1-9]|1[0-2])(?:-\d\d)?(?![\w-])|(?<![\d:])(?:[01]?\d|2[0-4]):[0-5]\d(?![\d:]|\s?[AP]M)')
 
 
 class Page(HTMLParser):
@@ -25,12 +28,19 @@ class Page(HTMLParser):
         self.title = ''
         self.h1 = 0
         self.json_ld = []
+        self.words = []
+        self._code = None
         self._in = None
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.tags.append((tag, attrs))
+        if tag in ('script', 'style'):
+            self._code = tag
+        self.words += [attrs[key] for key in ('alt', 'aria-label', 'title', 'placeholder') if attrs.get(key)]
+        if tag == 'meta' and (attrs.get('name') or attrs.get('property') or '').endswith(('description', 'title')):
+            self.words.append(attrs.get('content') or '')
         if tag == 'h1':
             self.h1 += 1
         if tag == 'title' or (tag == 'script' and attrs.get('type') == 'application/ld+json'):
@@ -39,10 +49,14 @@ class Page(HTMLParser):
                 self.json_ld.append('')
 
     def handle_endtag(self, tag):
+        if tag == self._code:
+            self._code = None
         if tag == self._in:
             self._in = None
 
     def handle_data(self, data):
+        if not self._code:
+            self.words.append(data)
         if self._in == 'title':
             self.title += data
         elif self._in == 'script':
@@ -133,6 +147,9 @@ def check_page(root, path, page, errors):
             if 'style' in attrs or tag == 'style':
                 errors.append(f'{label}: inline style on <{tag}> is blocked by the page CSP')
                 break
+    for words in page.words:
+        for found in NOT_MALAYSIAN.findall(words):
+            errors.append(f'{label}: write {found} the Malaysian way, like 29 December 2026 or 10:00 PM: {words.strip()[:60]}')
     ids = [attrs['id'] for _, attrs in page.tags if 'id' in attrs]
     for value, count in Counter(ids).items():
         if count > 1:
