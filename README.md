@@ -42,23 +42,24 @@ The build stops if an edition is missing, has the wrong canonical link, or uses 
 
 ## Seasonal homepage card
 
-`homeCard` in `content/reference.json` is a card under the homepage hero that shows and hides itself. It appears at 00:00 on `from` and disappears after `until` ends, both in Malaysian time, so it can be merged early. The three numbers are read from the FN Wrapped edition named in `wrappedYear`, so refreshing Wrapped refreshes the card. To see it before its date, set `from` to today in your local copy and rebuild. To remove it, delete `homeCard`.
+`homeCard` in `content/reference.json` is a card under the homepage hero that shows and hides itself. It appears at midnight on `from` and disappears after `until` ends, both in Malaysian time, so it can be merged early. The three numbers are read from the FN Wrapped edition named in `wrappedYear`, so refreshing Wrapped refreshes the card. To see it before its date, set `from` to today in your local copy and rebuild. To remove it, delete `homeCard`.
 
 ## Design system
 
-Since 2026-12-21 the whole site shares FN Wrapped's look, so moving between the site and Wrapped feels like one product:
+Since 21 December 2026 the whole site shares FN Wrapped's look, so moving between the site and Wrapped feels like one product:
 
 - **Colours:** lime `#d8f478`, periwinkle `#c2c5ff` and mist `#e0e7ee` blocks with near-black `#151613` ink. Every page opens with a colour block (`intro()` in `build.py`, tone set in `TONES`), and the last word of its headline sits in a black highlight bar (`headline()`).
 - **Story order:** pages in the main menu are numbered in menu order (`STORY`) and show a progress bar like Wrapped's slides. Sections on a page are numbered automatically by CSS.
 - **Tokens:** colours, type sizes, a 4px spacing grid and radii are CSS variables at the top of `static/styles.css`. Change them there, not in components.
 - **Cards:** flat surfaces with a 4px colour edge; no shadows or glass.
-- **Dates and language:** dates are shown as `YYYY-MM-DD` (ISO 8601) inside `<time datetime>`, times use the 24-hour clock, and pages are tagged `en-MY` / `ms-MY`. Write new dates in `content/reference.json` the same way.
+- **Dates and times:** FN Squad is based in Malaysia, so people read `29 December 2026` (`29 Dec 2026` where space is tight, `29 Disember 2026` in Malay) and `10:00 PM`, always in Malaysian time (UTC+8). Convert times from other countries before you publish them. Date fields in `content/reference.json` and `datetime` attributes stay `YYYY-MM-DD`, because the build and browsers read those: `show_date()` and `time_tag()` in `build.py` turn them into the Malaysian form. `scripts/check_site.py` fails if a page shows `2026-12-29` or `22:00`.
+- **Language:** pages are tagged `en-MY` / `ms-MY`.
 - **Accessibility and print:** colour pairs meet WCAG 2.2 AA contrast, focus rings change colour on blocks and the dark header, and pages print cleanly on A4.
 - **Wording:** describe formats only. Never say the site is ISO certified or compliant (handbook Part 11).
 
 ## FN Wrapped stories
 
-Since 2026-12-29 the 2026 edition is one full-screen story per slide: an opening line, the reveal, then the buttons. It waits for the visitor and only moves by itself if they turn on Auto-play in the story list (the back arrow). Everything below lives in `static/wrapped/2026/index.html`.
+Since 29 December 2026 the 2026 edition is one full-screen story per slide: an opening line, the reveal, then the buttons. It waits for the visitor and only moves by itself if they turn on Auto-play in the story list (the back arrow). Everything below lives in `static/wrapped/2026/index.html`.
 
 - **A slide** is `<section class="slide">` with `data-tease` (opening lines, split by `|`), `data-art` (background: `flow`, `blocks`, `track`, `bars`, `vortex`, `ping`, `arcs`, `warp`, `burst` or `edge`), `data-hue` (`lime`, `peri`, `mist` or `coral`), `data-build` (milliseconds before the buttons appear) and `data-song`.
 - **More** opens the slide's `<template data-t="Title">` in a drawer. Slides without one have no More button.
