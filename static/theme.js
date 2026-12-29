@@ -24,6 +24,12 @@
   const systemChoice = () => systemTheme.matches ? "dark" : "light";
 
   root.classList.add("js");
+
+  // The seasonal homepage card (homeCard in content/reference.json) shows itself between two dates in Malaysian time.
+  // The build fills these in. Deciding here, before the page is drawn, means nothing jumps when the card appears.
+  const now = Date.now();
+  if (now >= Date.parse("__HOME_CARD_FROM__") && now < Date.parse("__HOME_CARD_END__")) root.classList.add("show-home-card");
+
   setTheme(preference === "dark" || preference === "light" ? preference : systemChoice());
   systemTheme.addEventListener("change", () => {
     if (preference !== "dark" && preference !== "light") setTheme(systemChoice());

@@ -13,7 +13,7 @@ import json
 import re
 import shutil
 from base64 import b64encode
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
@@ -310,6 +310,7 @@ def home():
         </div>
       </div>
     </section>
+    {home_card()}
     <section id="projects" class="section projects">{section_head("Explore FN Squad")}{f'<div class="project-grid">{cards}</div>'}</section>
     {squad_updates()}
     <section id="official-links" class="section">{section_head("Start here", "Find the right place to chat, play or follow updates.", link("View all official links", "/community/#official-links", cls="text-link", arrow=True))}
@@ -320,6 +321,43 @@ def home():
       </div>
     </section>
     <aside class="notice home-notice" aria-labelledby="need-a-hand"><div><h2 id="need-a-hand">Need a hand?</h2><p>Find joining instructions, contact options and help with community reports.</p></div>{button("Visit Help Centre", "/help/")}</aside>'''
+
+
+def wrapped_recap(year):
+    """Totals for one year, read from that year's FN Wrapped edition, so a Wrapped refresh updates the homepage card too."""
+    page = (STATIC / "wrapped" / year / "index.html").read_text(encoding="utf-8")
+    apps = re.search(r"const APPS=\[(.*?)\];", page, re.S)
+    names = re.search(r"\bYEARS=\[([^\]]*)\]", page)
+    summary = re.search(r"const SUM=\{day:'(\d{4}-\d\d-\d\d)'.*?span:'[^']*?(\d{4}-\d\d-\d\d)'\}", page)
+    labels = re.findall(r"\d{4}", names[1]) if names else []
+    counts = [[int(n) for n in row.split(",")] for row in re.findall(r"years:\[([\d,\s]+)\]", apps[1])] if apps else []
+    if not summary or not counts or year not in labels[1:] or any(len(row) != len(labels) for row in counts):
+        raise SystemExit(f"static/wrapped/{year}/index.html: homeCard needs APPS (years), YEARS and SUM (day, span) in the page's script.")
+    totals = dict(zip(labels, map(sum, zip(*counts))))
+    if not summary[1].startswith(year):
+        raise SystemExit(f"homeCard: the busiest day in FN Wrapped {year} ({summary[1]}) is not in {year}, so the card can't call it that year's.")
+    return {"messages": totals[year], "before": totals[str(int(year) - 1)], "day": summary[1], "counted": summary[2],
+            "apps": re.findall(r"\{name:'([^']+)'", apps[1])}
+
+
+def home_card():
+    """The seasonal card under the homepage hero. It is always in the page; theme.js shows it only between its dates."""
+    card = DATA.get("homeCard")
+    if not card:
+        return ""
+    year = card["wrappedYear"]
+    recap = wrapped_recap(year)
+    facts = [
+        (f"{recap['messages']:,}", f"messages in {year}"),
+        (f"{recap['messages'] / recap['before']:.1f}×", f"as many as in {int(year) - 1}"),
+        (f'<time datetime="{recap["day"]}">{recap["day"]}</time>', "our busiest day"),
+    ]
+    apps = " and ".join(filter(None, [", ".join(recap["apps"][:-1]), recap["apps"][-1]]))
+    rows = "".join(f"<li><strong>{value}</strong> <span>{label}</span></li>" for value, label in facts)
+    return f'''<section class="home-card block" data-tone="peri" aria-labelledby="home-card-title"><div class="block-grid">
+      <div><p class="index">{esc(card["label"])}</p><h2 id="home-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{button(card["cta"], f"/wrapped/{year}/", "ink")}</div></div>
+      <div class="recap"><ul role="list">{rows}</ul><p>{apps} group chats, counted to <time datetime="{recap["counted"]}">{recap["counted"]}</time></p></div>
+    </div></section>'''
 
 
 def update_image(item):
@@ -760,6 +798,17 @@ def validate_content():
             check_url(where, item["url"])
             if not item.get("cta"):
                 errors.append(f"{where}: url needs cta (the link text)")
+    card = DATA.get("homeCard")
+    if card:
+        for key in ("from", "until", "label", "title", "highlight", "body", "wrappedYear", "cta"):
+            if not card.get(key):
+                errors.append(f"homeCard: missing {key}")
+        check_date("homeCard from", card.get("from"))
+        check_date("homeCard until", card.get("until"))
+        if str(card.get("from")) > str(card.get("until")):
+            errors.append("homeCard: until is before from")
+        if card.get("wrappedYear") not in WRAPPED_EDITIONS:
+            errors.append(f"homeCard: wrappedYear must be one of {', '.join(WRAPPED_EDITIONS)}")
     if errors:
         raise SystemExit("content/reference.json has problems:\n  " + "\n  ".join(errors))
 
@@ -887,6 +936,12 @@ def build(output=DIST):
     write_icons(output)
     stats = output / "stats.js"
     stats.write_text(stats.read_text(encoding="utf-8").replace("__STATS_WEBSITE_ID__", STATS_ID), encoding="utf-8")
+    # The card is up from 00:00 on its first day to the end of its last day, Malaysian time.
+    card = DATA.get("homeCard")
+    start = f'{card["from"]}T00:00:00+08:00' if card else ""
+    end = f'{date.fromisoformat(card["until"]) + timedelta(days=1)}T00:00:00+08:00' if card else ""
+    theme = output / "theme.js"
+    theme.write_text(theme.read_text(encoding="utf-8").replace("__HOME_CARD_FROM__", start).replace("__HOME_CARD_END__", end), encoding="utf-8")
     minify(output)
 
     def write_page(path, document):

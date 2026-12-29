@@ -1,5 +1,15 @@
 {
   "statsWebsiteId": "4bc0b760-e76a-4e21-a685-03a06fb6d7e5",
+  "homeCard": {
+    "from": "2027-01-01",
+    "until": "2027-01-31",
+    "label": "2026 recap",
+    "title": "Happy new year.",
+    "highlight": "Hello, 2027.",
+    "body": "The squad’s loudest year so far is in the books. We opened FN SMP, launched a new website and barely put the group chat down.",
+    "wrappedYear": "2026",
+    "cta": "Open FN Wrapped"
+  },
   "links": {
     "whatsappChannelUrl": "https://whatsapp.com/channel/0029VaofEGQCcW4rLi3dgk1A",
     "whatsappGroupUrl": "https://chat.whatsapp.com/E0Z4puJdXR8HhRcjoce3h6?s=cl&p=a&iam=2",
