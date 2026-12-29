@@ -45,8 +45,52 @@
     "minecraftVersion": "",
     "serverStatusUrl": ""
   },
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "stories": [
+    {
+      "date": "2026-12-29",
+      "category": "news malaysia entertainment trending",
+      "title": "IShowSpeed is back in Malaysia, with coconuts, silat and teh tarik",
+      "body": "The stream went ahead on 2026-12-29. IShowSpeed cracked a coconut and danced with classical Indian dancers at Batu Caves, then went to Khairul Aming’s restaurant Rembayung in Kampung Baru. There he tried silat, joined a dikir barat group and learned to make teh tarik. His verdict at lunch: “Malaysia mungkin ada makanan terbaik di dunia” (Malaysia may have the best food in the world).",
+      "source": "Siakap Keli",
+      "sourceUrl": "https://siakapkeli.my/articles/malaysia-mungkin-ada-makanan-terbaik-di-dunia",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "ishowspeed-malaysia-recap-2026-12-29"
+    },
+    {
+      "date": "2026-12-29",
+      "category": "news malaysia entertainment trending",
+      "title": "Where to catch New Year fireworks around KL",
+      "body": "The New Year Festival at Dataran Merdeka is free and runs from 2026-12-30 to 2027-01-03, with an eight-minute fireworks show on New Year’s Eve. Merdeka 118 has fireworks and a tower light show at midnight. IOI City Mall and the Putrajaya Fiesta also have free entry and fireworks. KL Tower’s countdown needs a ticket, from RM50 for Malaysians.",
+      "source": "The Star",
+      "sourceUrl": "https://www.thestar.com.my/metro/metro-news/2026/12/29/spectacularly-seeing-in-2027",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "kl-new-year-fireworks-2026-12-29"
+    },
+    {
+      "date": "2026-12-21",
+      "category": "news malaysia",
+      "title": "Three more changes that start on 2027-01-01",
+      "body": "Shops will pay a 0.5% fee on payments to their Touch ’n Go eWallet QR codes, and they aren’t allowed to pass it on to you. Sales of bottled vape refill liquid will be banned. Running events in Kuala Lumpur can’t be held on Saturdays any more, and Sunday races are limited to 10 km, except for two big marathons.",
+      "source": "The Rakyat Post",
+      "sourceUrl": "https://www.therakyatpost.com/news/malaysia/2026/12/21/new-rules-to-hit-malaysians-on-1-january-2027/",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "malaysia-new-rules-2027-2026-12-21"
+    },
+    {
+      "date": "2026-12-17",
+      "category": "news gaming",
+      "title": "Steam Awards voting closes on 2027-01-03 at 02:00",
+      "body": "That is the Malaysian time for Valve’s deadline. Up for Game of the Year: Forza Horizon 6, Crimson Desert Enhanced, Resident Evil Requiem, 007 First Light and Phantom Blade Zero. The Steam Winter Sale is on too, and Valve lists 2027-01-04 as its last day.",
+      "source": "Steam",
+      "sourceUrl": "https://store.steampowered.com/steamawards/2026",
+      "sourceType": "Official announcement",
+      "label": "Confirmed",
+      "id": "steam-awards-2026-12-17"
+    },
     {
       "date": "2026-12-27",
       "category": "news entertainment trending",
