@@ -56,6 +56,18 @@ Since 2026-12-21 the whole site shares FN Wrapped's look, so moving between the 
 - **Accessibility and print:** colour pairs meet WCAG 2.2 AA contrast, focus rings change colour on blocks and the dark header, and pages print cleanly on A4.
 - **Wording:** describe formats only. Never say the site is ISO certified or compliant (handbook Part 11).
 
+## FN Wrapped stories
+
+Since 2026-12-29 the 2026 edition is one full-screen story per slide: an opening line, the reveal, then the buttons. It waits for the visitor and only moves by itself if they turn on Auto-play in the story list (the back arrow). Everything below lives in `static/wrapped/2026/index.html`.
+
+- **A slide** is `<section class="slide">` with `data-tease` (opening lines, split by `|`), `data-art` (background: `flow`, `blocks`, `track`, `bars`, `vortex`, `ping`, `arcs`, `warp`, `burst` or `edge`), `data-hue` (`lime`, `peri`, `mist` or `coral`), `data-build` (milliseconds before the buttons appear) and `data-song`.
+- **More** opens the slide's `<template data-t="Title">` in a drawer. Slides without one have no More button.
+- **The background** is drawn by one WebGL shader and stays dark behind the text. Without WebGL the page is plain dark, and with reduced motion it is a still picture.
+- **Big numbers** use Anybody (`static/assets/anybody.woff2`, licence beside it), cut to the characters the page needs. To add characters, change `scripts/make_fonts.py` and run it with the Anybody source font.
+- **Fit:** each slide is scaled down until it fits the screen, so check a small phone and a phone on its side after adding text.
+- **Months per person** in the drawers come from the `MONTHS` list. Refresh it together with `APPS`, and leave out anyone who asked to be removed.
+- **The homepage card** reads `APPS`, `YEARS` and `SUM` from this page, so keep their names and format.
+
 ## Keeping it light
 
 A first visit to most pages downloads about 40 KB. To keep it that way:
@@ -104,7 +116,7 @@ Deploys are automatic. Every push to `main` (including every merged pull request
 `static/stats.js` sends anonymous, cookie-free counts from every page and FN Wrapped to [Umami Cloud](https://cloud.umami.is/). The dashboard is private to the Umami account that owns the site. Keep Umami's **Share URL** off, or anyone with that link can see it.
 
 - **Setup:** `statsWebsiteId` in `content/reference.json` is the Website ID from Umami. It is visible in the page source and is not a secret. The build stops without it, because the privacy notice says visits are counted.
-- **Events:** `link-out`, `news-topic`, `news-search` (never the words), `question-open`, `theme`, `copy-address`, `leave` (time and reading depth), and in FN Wrapped `wrapped-start`, `wrapped-slide`, `wrapped-finish`, `wrapped-song`, `wrapped-player`, `wrapped-save-card`, `wrapped-share` and `wrapped-replay`.
+- **Events:** `link-out`, `news-topic`, `news-search` (never the words), `question-open`, `theme`, `copy-address`, `leave` (time and reading depth), and in FN Wrapped `wrapped-start`, `wrapped-slide`, `wrapped-more`, `wrapped-finish`, `wrapped-song`, `wrapped-player`, `wrapped-save-card`, `wrapped-share` and `wrapped-replay`.
 - **Never counted:** the safety, reporting and support sections, links to helplines, local previews, and visitors who opted out or whose browser sends Global Privacy Control or Do Not Track.
 - **Adding an event:** call `send()` in `stats.js`, or `stat()` in FN Wrapped, and add it to the privacy notice in both languages and to this list. Never send names, typed text or anything about reports.
 - **Not counting yourself:** press "Don't count my visits" on the privacy page, once per browser.
@@ -115,6 +127,6 @@ Deploys are automatic. Every push to `main` (including every merged pull request
 - FN Wrapped has its own Content-Security-Policy in each edition's `index.html`. It allows scripts only from the page and `itunes.apple.com` (the song search), and images, audio and connections only from Apple's preview hosts (`*.apple.com`, `*.mzstatic.com`). If song lookups move to another host, update that policy. In `static/` the policy says `'unsafe-inline'` for scripts; the build replaces that with a hash of each script, so only the page's own scripts can run. Don't use `onclick=""` attributes there, because the hashes block them.
 - Each FN Wrapped slide has its own song: the slide's `data-song` matches an `id` in the `T` list in the edition's `index.html`. To swap a song, edit its line there.
 - FN Wrapped has one chapter per app (WhatsApp, Instagram, then TikTok), then a chapter that combines them. Combined totals, talkers and yearly counts are added up from the `APPS` list in the page's script. To add an app, add its entry there and its slides above the combined chapter, then recheck the hand-written headlines and `SUM`.
-- FN Wrapped requests song previews from Apple only after a visitor starts it with Sound on. The privacy notice (`privacy()` in `build.py`) describes this and how members can ask to be removed. Update both together.
+- FN Wrapped requests song previews from Apple only after a visitor starts it with sound, turns sound on or picks a song. The privacy notice (`privacy()` in `build.py`) describes this and how members can ask to be removed. Update both together.
 
 The domain-root `robots.txt` is managed in `fnsquadofficial/fnsquadofficial.github.io` and advertises the V2 sitemap. The copy under `/v2/robots.txt` is informational; crawlers use the host-root file.
