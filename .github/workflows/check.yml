@@ -24,4 +24,5 @@ jobs:
           node --check dist/app.js
           node --check dist/theme.js
           node --check dist/stats.js
+          for file in dist/sepang/*.js; do node --check "$file"; done
           python3 scripts/check_wrapped_js.py

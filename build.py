@@ -71,7 +71,7 @@ ARCHIVE_HISTORY = "https://github.com/faizzzlol/freakyniggas/commits/"
 PUBLIC_SOURCE = "https://github.com/fnsquadofficial/v2"
 PUBLIC_HISTORY = "https://github.com/fnsquadofficial/v2/commits/main/"
 PREVIOUS_SOURCE = "https://github.com/fnsquadofficial/fnsquadofficial.github.io"
-PRIVACY_UPDATED = "2026-12-30"
+PRIVACY_UPDATED = "2026-12-31"
 # Wording set by the FN Squad operations handbook (Part 11.10). Keep it word for word.
 JURISDICTION_NOTE = ("FN Squad is based in Malaysia. Our privacy approach is informed by Malaysian law and international privacy "
                      "and security good practices. The applicability of overseas laws depends on our activities and your "
@@ -239,7 +239,7 @@ def layout(route, title, description, body, *, error=False):
   <footer class="footer" id="footer"><div class="wrap">
     <div class="footer-top">
       <div>{brand()}<p>{TAGLINE}</p></div>
-      <nav aria-label="Explore FN Squad"><h2>Explore</h2>{navigation(NAV)}</nav>
+      <nav aria-label="Explore FN Squad"><h2>Explore</h2>{navigation({**NAV, "FN Grand Prix": "/sepang/"})}</nav>
       <nav aria-label="Support and policies"><h2>Support &amp; policies</h2>{navigation(support_links)}</nav>
       <nav aria-label="Community platforms"><h2>Connect</h2>{link("Discord", DISCORD, mark="discord")}{link("WhatsApp directory", "/community/#official-links", mark="whatsapp")}{link("Social accounts", "/community/#socials")}</nav>
     </div>
@@ -667,6 +667,7 @@ def guide():
         ("Read the latest news", "FreakyNews has topic buttons and a search box. Every story links to its source.", "/freakynews/"),
         ("Play Minecraft with us", "How to apply for the FN SMP whitelist, plus the server rules.", "/fn-smp/#join"),
         ("See our year in chats", "FN Wrapped turns our group chats into stories you tap through.", "/wrapped/"),
+        ("Race at Sepang", "FN Grand Prix is a 2D race game on the real circuit. Chase lap records set there by real drivers.", "/sepang/"),
         ("Know the rules", "House rules, age advice, and how strikes and appeals work.", "/community/#rules"),
         ("Report a problem", "What to send, who to send it to, and what to leave out.", "/community/#report"),
         ("Send a tip or email us", "Pick a topic and your email app opens with the subject filled in.", "/contact/"),
@@ -860,6 +861,7 @@ def privacy():
         ("who", "Who we are", f'''<p>FN Squad is an independent creator and gaming community based in Malaysia, run by the leadership team on the <a href="/about/">About page</a>. It is a community, not a registered company. We have not yet appointed a dedicated privacy officer, so privacy questions and requests go to the official inbox, {link(EMAIL, email("Privacy or personal data request"))}, which the leadership team reads.</p>'''),
         ("website", "Website visits", f'''<p>The website itself has no registration or upload forms, advertising trackers or social embeds. We count visits as described in <a href="#visit-stats">Visit counts</a>. FreakyNews search runs in your browser, and the words you type are never sent to us.</p>
         <p>Your browser saves your appearance choice under <code>fn-theme</code>. It is a functional setting, not a tracking or advertising cookie. Clear the site’s browser data to remove it.</p>
+        <p>The race game <a href="/sepang/">FN Grand Prix</a> saves your settings and best laps in your browser, under names that start with <code>fngp</code>. They stay on your device and are never sent to us. Clearing the site’s browser data removes them too.</p>
         {hosting}'''),
         ("visit-stats", "Visit counts", f'''<p>We count visits to learn which pages and features people use. A service called Umami does the counting. It sets no cookies, and we don’t send it your name, phone number, account or anything you type. We don’t use the counts for advertising or sell them.</p>
         <p>When you visit, your browser sends Umami:</p>
@@ -896,7 +898,7 @@ def privacy():
     ], f'''<section id="bm" lang="ms-MY"><h2>Notis Privasi FN Squad</h2>
     <p>Dikemas kini pada {time_tag(PRIVACY_UPDATED, "ms")}.</p>
     <h3>Siapa kami</h3><p>FN Squad ialah komuniti bebas yang berpangkalan di Malaysia dan dikendalikan oleh pasukan kepimpinan di <a href="/about/">halaman Perihal</a>. Pegawai privasi khusus belum dilantik, jadi pertanyaan privasi dihantar ke {link(EMAIL, email("Privacy or personal data request"))}.</p>
-    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar.</p>
+    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar. Permainan <a href="/sepang/">FN Grand Prix</a> menyimpan tetapan dan masa pusingan terbaik anda dalam pelayar sahaja; ia tidak dihantar kepada kami.</p>
     {hosting_ms}
     <h3>Kiraan lawatan</h3><p>Kami mengira lawatan untuk mengetahui halaman dan ciri yang digunakan, melalui perkhidmatan bernama Umami. Ia tidak menggunakan kuki, dan kami tidak menghantar nama, nombor telefon, akaun atau apa-apa yang anda taip. Pelayar anda menghantar halaman yang dibuka dan asal lawatan, bahasa, saiz skrin dan jenis pelayar, ciri yang digunakan (termasuk cerita, butiran tambahan dan lagu yang dibuka dalam FN Wrapped), serta anggaran tempoh lawatan dan sejauh mana halaman dibaca. Umami menerima alamat IP anda untuk menganggar negara, wilayah dan bandar serta menghasilkan kod pelawat yang diacak; Umami menyatakan alamat itu tidak disimpan bersama kiraan, tetapi mungkin ada dalam log keselamatannya. Bahagian keselamatan, laporan dan sokongan serta pautan talian bantuan tidak dikira. Hanya seorang ahli pasukan kepimpinan mempunyai akses. Lawatan tidak dikira jika pelayar anda menghantar isyarat Global Privacy Control atau Do Not Track, atau jika anda menekan butang di bahagian <a href="#visit-stats">Visit counts</a>.</p>
     <h3>Statistik FN Wrapped</h3><p><a href="/wrapped/">FN Wrapped</a> dihasilkan daripada eksport kumpulan WhatsApp FN Squad sembang kumpulan Instagram dan TikToknya, serta pelayan Discordnya. Kiraan Discord termasuk sembang Minecraft FN SMP yang dipaparkan di situ, tetapi tidak termasuk bot, konsol pelayan atau saluran khas moderator. Sembang peribadi antara dua orang tidak pernah dikira. Halaman ini menunjukkan kiraan bagi setiap aplikasi secara berasingan dan kemudian digabungkan, kiraan mesej bulanan bagi ahli yang dinamakan, topik yang paling kerap disebut dan ahli yang paling kerap menyebutnya, beberapa tarikh penting seperti hari perlumbaan atau undian kumpulan, serta beberapa jumlah permainan FN SMP seperti kematian dan pencapaian, dengan nama ahli yang paling banyak. Halaman ini juga menceritakan beberapa peristiwa kumpulan dengan petikan pendek daripada kumpulan WhatsApp kami. Ia tidak menunjukkan sembang peribadi, nombor telefon atau gambar. Selepas cerita terakhir, sesiapa yang mempunyai pautan boleh menaip nama ahli untuk melihat statistik ahli itu: mesej bagi setiap aplikasi dan bulan, tarikh mesej pertama, hari dan waktu paling aktif, beberapa perkataan dan emoji yang kerap digunakan, topik utama, siapa yang biasanya bercakap selepasnya, gelaran watak rekaan, beberapa peristiwa atau petikan pendek daripada kumpulan WhatsApp utama kami, serta lagu yang kami pilih. Kebanyakannya tidak termasuk Discord, manakala perkataan, emoji dan topik juga tidak termasuk kumpulan peribadi. Carian itu hanya merangkumi ahli yang sudah dinamakan dan ahli yang bersetuju untuk ditambah. Carian berjalan dalam pelayar anda; apa yang anda taip tidak dihantar atau disimpan, tetapi angkanya ada dalam kod sumber halaman yang terbuka kepada umum. Mesej dalam kumpulan peribadi, seperti kumpulan staf, dikira dalam jumlah dan statistik keseluruhan, tetapi tidak termasuk dalam topik dan tarikh itu. Ahli paling aktif dinamakan menggunakan nama paparan mereka, manakala kenalan yang disimpan sebagai nombor telefon sahaja tidak dinamakan. Setiap edisi kekal dalam talian di alamatnya sendiri selepas edisi baharu diterbitkan. Untuk mengeluarkan nama anda, termasuk daripada edisi lama, e-mel {link(EMAIL, email("Remove me from FN Wrapped"))} atau hubungi pentadbir.</p>
