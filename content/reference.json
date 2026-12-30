@@ -1,5 +1,14 @@
 {
   "statsWebsiteId": "4bc0b760-e76a-4e21-a685-03a06fb6d7e5",
+  "wrappedLaunch": {
+    "at": "2027-01-01T21:00",
+    "label": "Coming up",
+    "title": "FN Wrapped",
+    "highlight": "lands Friday.",
+    "body": "Who talked the most? What did we never shut up about? Our 2025–26 in the group chats, told as stories you tap through. Everyone finds out together.",
+    "teaserUrl": "https://youtube.com/shorts/gM-AQGe5KbY",
+    "cta": "Watch the teaser"
+  },
   "homeCard": {
     "from": "2027-01-01",
     "until": "2027-01-31",
@@ -533,12 +542,21 @@
   ],
   "squadUpdates": [
     {
-      "date": "2026-12-28",
-      "title": "FN Wrapped 2025–26 just got bigger",
-      "body": "Now counting 18,179 messages, with two new slides: the topics we talked about most and the moments that got the chat going. Press Start and swipe through.",
+      "date": "2027-01-01",
+      "title": "FN Wrapped 2025–26 is here",
+      "body": "Four apps, thousands of messages and one very loud squad. Press Start, turn the sound on and find out who’s #1. Then save your summary card and send it to the group.",
       "url": "/wrapped/2026/",
       "cta": "Open FN Wrapped",
-      "art": "wrapped"
+      "art": "wrapped",
+      "beforeLaunch": {
+        "date": "2026-12-30",
+        "title": "FN Wrapped lands on 1 January 2027",
+        "body": "Who’s #1? Find out on Friday, 1 January 2027 at 9:00 PM, Malaysian time. The official teaser is out now on our YouTube channel.",
+        "url": "https://youtube.com/shorts/gM-AQGe5KbY",
+        "cta": "Watch the teaser on YouTube",
+        "image": "/assets/updates/fn-wrapped-teaser.webp",
+        "imageAlt": "FN Wrapped teaser artwork asking “Who’s #1?”, with the name in first place hidden"
+      }
     },
     {
       "date": "2026-12-22",

@@ -13,7 +13,7 @@ import json
 import re
 import shutil
 from base64 import b64encode
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
@@ -93,6 +93,7 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 MONTHS = {
     "en": "January February March April May June July August September October November December".split(),
     "ms": "Januari Februari Mac April Mei Jun Julai Ogos September Oktober November Disember".split(),
@@ -252,7 +253,7 @@ def layout(route, title, description, body, *, error=False):
 # Each page opens with a colour block, like a slide in FN Wrapped. Pages in the main menu are numbered
 # in menu order and show a story-style progress bar; support and policy pages share the mist tone.
 STORY = ["/", "/freakynews/", "/fn-smp/", "/community/", "/wrapped/", "/about/", "/help/"]
-TONES = {"/": "lime", "/freakynews/": "peri", "/fn-smp/": "lime", "/community/": "peri", "/about/": "lime",
+TONES = {"/": "lime", "/wrapped/": "peri", "/freakynews/": "peri", "/fn-smp/": "lime", "/community/": "peri", "/about/": "lime",
          "/help/": "peri", "/guide/": "peri", "/install/": "lime", "/contact/": "lime", "/404/": "peri"}
 
 
@@ -331,6 +332,7 @@ def home():
         </div>
       </div>
     </section>
+    {launch_card()}
     {home_card()}
     <section id="projects" class="section projects">{section_head("Explore FN Squad")}{f'<div class="project-grid">{cards}</div>'}</section>
     {squad_updates()}
@@ -361,8 +363,52 @@ def wrapped_recap(year):
             "apps": re.findall(r"\{name:'([^']+)'", apps[1])}
 
 
+def wrapped_launch():
+    """When FN Wrapped launches, as a datetime in Malaysian time, or None. theme.js uses it to switch the homepage over."""
+    launch = DATA.get("wrappedLaunch")
+    return datetime.fromisoformat(f'{launch["at"]}:00+08:00') if launch else None
+
+
+def launch_panel():
+    """The dark box with the launch day, time and a countdown (app.js fills the countdown in)."""
+    at = wrapped_launch()
+    clock = f"{at.hour % 12 or 12}:{at.minute:02} {'AM' if at.hour < 12 else 'PM'}"
+    day = at.date().isoformat()
+    rows = [
+        (time_tag(day, short=True), f"{WEEKDAYS[at.weekday()]}, FN Wrapped launch day"),
+        (f'<time datetime="{at.isoformat()}">{clock}</time>', "Malaysian time"),
+        (f'<b data-countdown="{at.isoformat()}">&nbsp;</b>', "to go"),
+    ]
+    return f'''<div class="recap before-launch"><ul role="list">{"".join(f"<li><strong>{value}</strong> <span>{label}</span></li>" for value, label in rows)}</ul></div>'''
+
+
+def launch_card():
+    """The FN Wrapped launch card under the homepage hero, until the launch or until the seasonal card takes over."""
+    card = DATA.get("wrappedLaunch")
+    if not card:
+        return ""
+    return f'''<section class="home-card launch-card block" data-tone="peri" aria-labelledby="launch-card-title"><div class="block-grid">
+      <div><p class="index">{esc(card["label"])}</p><h2 id="launch-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{button(card["cta"], card["teaserUrl"], "ink")}</div></div>
+      {launch_panel()}
+    </div></section>'''
+
+
+def launch_page():
+    """What people see at the FN Wrapped links until it launches. app.js opens FN Wrapped when the countdown ends."""
+    card = DATA["wrappedLaunch"]
+    weekday = WEEKDAYS[wrapped_launch().weekday()]
+    actions = (f'<span class="before-launch">{button(card["cta"], card["teaserUrl"], "ink")}</span>'
+               f'<a class="button button-ink after-launch" id="open-wrapped" href="/wrapped/">Open FN Wrapped</a>{button("Back to FN Squad", "/")}')
+    return intro("/wrapped/", "FN Wrapped 2025–26", f"Opens<br><em>{weekday}.</em>",
+                 "No peeking. Our year in the group chats is ready, and everyone finds out together. Keep this page open and FN Wrapped starts here when the countdown ends.",
+                 actions, launch_panel())
+
+
 def home_card():
-    """The seasonal card under the homepage hero. It is always in the page; theme.js shows it only between its dates."""
+    """The seasonal card under the homepage hero. It is always in the page; theme.js shows it only between its dates.
+
+    Until FN Wrapped launches, the launch time and teaser stand in for the numbers and the link to Wrapped.
+    """
     card = DATA.get("homeCard")
     if not card:
         return ""
@@ -375,9 +421,16 @@ def home_card():
     ]
     apps = " and ".join(filter(None, [", ".join(recap["apps"][:-1]), recap["apps"][-1]]))
     rows = "".join(f"<li><strong>{value}</strong> <span>{label}</span></li>" for value, label in facts)
-    return f'''<section class="home-card block" data-tone="peri" aria-labelledby="home-card-title"><div class="block-grid">
-      <div><p class="index">{esc(card["label"])}</p><h2 id="home-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{button(card["cta"], f"/wrapped/{year}/", "ink")}</div></div>
-      <div class="recap"><ul role="list">{rows}</ul><p>{apps} group chats, counted to {time_tag(recap["counted"])}</p></div>
+    launch = DATA.get("wrappedLaunch")
+    action = button(card["cta"], f"/wrapped/{year}/", "ink")
+    before = after = ""
+    if launch:
+        after = " after-launch"
+        before = launch_panel()
+        action = f'<span class="after-launch">{action}</span><span class="before-launch">{button(launch["cta"], launch["teaserUrl"], "ink")}</span>'
+    return f'''<section class="home-card season-card block" data-tone="peri" aria-labelledby="home-card-title"><div class="block-grid">
+      <div><p class="index">{esc(card["label"])}</p><h2 id="home-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{action}</div></div>
+      {before}<div class="recap{after}"><ul role="list">{rows}</ul><p>{apps} group chats, counted to {time_tag(recap["counted"])}</p></div>
     </div></section>'''
 
 
@@ -394,16 +447,25 @@ def update_image(item):
     return f'<img src="{esc(item["image"])}"{responsive} alt="{esc(item["imageAlt"])}" width="800" height="500" loading="lazy" decoding="async">'
 
 
+def update_card(item, extra=""):
+    if item.get("image"):
+        art = update_image(item)
+    else:
+        art = '<div class="wrapped-art" aria-hidden="true"><span>FN</span><strong>Wrapped</strong><small>2025–26</small></div>'
+    action = link(item["cta"], item["url"], cls="text-link", arrow=True) if item.get("url") else ""
+    return f'<article class="update-card{extra}"><div class="update-art">{art}</div><div class="update-body">{time_tag(item["date"])}<h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p>{action}</div></article>'
+
+
 def squad_updates():
     cards = []
     # The desktop grid has three columns, so the homepage shows the three newest updates.
     for item in sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True)[:3]:
-        if item.get("image"):
-            art = update_image(item)
+        # An update with beforeLaunch is two cards in one place: that one until FN Wrapped launches, then the update itself.
+        if item.get("beforeLaunch") and DATA.get("wrappedLaunch"):
+            cards.append(update_card(item["beforeLaunch"], " before-launch"))
+            cards.append(update_card(item, " after-launch"))
         else:
-            art = '<div class="wrapped-art" aria-hidden="true"><span>FN</span><strong>Wrapped</strong><small>2025–26</small></div>'
-        action = link(item["cta"], item["url"], cls="text-link", arrow=True) if item.get("url") else ""
-        cards.append(f'<article class="update-card"><div class="update-art">{art}</div><div class="update-body">{time_tag(item["date"])}<h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p>{action}</div></article>')
+            cards.append(update_card(item))
     if not cards:
         return ""
     return f'<section id="squad-updates" class="section">{section_head("Squad updates", "What’s new around FN Squad.", link("Get announcements", platform_links("updates"), cls="text-link", arrow=True))}<div class="update-grid">{"".join(cards)}</div></section>'
@@ -949,8 +1011,12 @@ def validate_content():
                 errors.append(f"{where}: each correction needs a note that says what changed")
         if not any(topic in TOPICS for topic in str(story.get("category", "")).split()):
             errors.append(f"{where}: category needs at least one of {', '.join(key for key in TOPICS if key != 'all')}")
+    updates = []
     for number, item in enumerate(DATA.get("squadUpdates", []), 1):
-        where = f"squadUpdates[{number}] ({item.get('title', 'no title')})"
+        updates.append((f"squadUpdates[{number}] ({item.get('title', 'no title')})", item))
+        if "beforeLaunch" in item:
+            updates.append((f"squadUpdates[{number}] beforeLaunch", item["beforeLaunch"]))
+    for where, item in updates:
         for key in ("date", "title", "body"):
             if not item.get(key):
                 errors.append(f"{where}: missing {key}")
@@ -964,6 +1030,14 @@ def validate_content():
             check_url(where, item["url"])
             if not item.get("cta"):
                 errors.append(f"{where}: url needs cta (the link text)")
+    launch = DATA.get("wrappedLaunch")
+    if launch:
+        for key in ("at", "label", "title", "highlight", "body", "teaserUrl", "cta"):
+            if not launch.get(key):
+                errors.append(f"wrappedLaunch: missing {key}")
+        if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", str(launch.get("at"))):
+            errors.append("wrappedLaunch: at must look like 2027-01-01T21:00, in Malaysian time")
+        check_url("wrappedLaunch teaserUrl", launch.get("teaserUrl"))
     card = DATA.get("homeCard")
     if card:
         for key in ("from", "until", "label", "title", "highlight", "body", "wrappedYear", "cta"):
@@ -1072,6 +1146,17 @@ def lock_scripts(page, name):
     return page
 
 
+def hold_until_launch(page):
+    """Send visitors to the launch page until wrappedLaunch. It runs before anything is drawn, so no results flash up.
+
+    This keeps people from peeking, not from digging: the results are still in the page's source and in the public repository.
+    """
+    target = f"{PAGES_BASE_PATH}/launch/"
+    gate = (f"<script>if(Date.now()<Date.parse('{wrapped_launch().isoformat()}')){{document.documentElement.style.display='none';location.replace('{target}')}}</script>"
+            f'<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>')
+    return page.replace("<title>", gate + "<title>", 1)
+
+
 def write_wrapped(output):
     """Check every FN Wrapped edition, then make /wrapped/ open the latest one."""
     folders = sorted(path.name for path in (output / "wrapped").iterdir())
@@ -1087,6 +1172,8 @@ def write_wrapped(output):
         for path in sorted(set(re.findall(r"""\.\./\.\./([^"'`)#\s]*)""", page))):
             if not (output / path).exists():
                 raise SystemExit(f"static/wrapped/{year}/index.html uses static/{path}, which does not exist.")
+        if DATA.get("wrappedLaunch") and year == WRAPPED_EDITIONS[-1]:
+            page = hold_until_launch(page)
         (folder / "index.html").write_text(lock_scripts(page, f"static/wrapped/{year}/index.html"), encoding="utf-8")
     # The page is copied, not redirected, so it opens at once and link previews work. Its address changes to
     # the edition's own before stats.js runs, so copied links stay right and each edition has one set of counts.
@@ -1106,8 +1193,9 @@ def build(output=DIST):
     card = DATA.get("homeCard")
     start = f'{card["from"]}T00:00:00+08:00' if card else ""
     end = f'{date.fromisoformat(card["until"]) + timedelta(days=1)}T00:00:00+08:00' if card else ""
+    launch = wrapped_launch().isoformat() if DATA.get("wrappedLaunch") else ""
     theme = output / "theme.js"
-    theme.write_text(theme.read_text(encoding="utf-8").replace("__HOME_CARD_FROM__", start).replace("__HOME_CARD_END__", end), encoding="utf-8")
+    theme.write_text(theme.read_text(encoding="utf-8").replace("__HOME_CARD_FROM__", start).replace("__HOME_CARD_END__", end).replace("__WRAPPED_LAUNCH__", launch), encoding="utf-8")
     minify(output)
 
     def write_page(path, document):
@@ -1129,6 +1217,10 @@ def build(output=DIST):
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {script_hashes(f"<script>{MOVED_SCRIPT}</script>")}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
 <body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>{MOVED_SCRIPT}</script></body></html>''')
     write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("/404/", "404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), error=True))
+    if DATA.get("wrappedLaunch"):
+        (output / "launch").mkdir()
+        # error=True keeps it out of search and the sitemap: it only matters until the launch.
+        write_page(output / "launch/index.html", layout("/launch/", "FN Wrapped launch", "FN Wrapped 2025–26 is on its way. See the countdown and watch the teaser.", launch_page(), error=True))
 
     def entry(route):
         lastmod = f"<lastmod>{DATA['updated']}</lastmod>" if route in DATED_ROUTES else ""
