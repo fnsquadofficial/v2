@@ -217,8 +217,24 @@ a.pillb{display:inline-flex;align-items:center;text-decoration:none}
 /* summary cards */
 .cards{min-height:calc(var(--cw)*16/9);display:flex;gap:1.25rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:1rem calc(var(--gx)*-1) 0;padding:0 calc(50% - var(--cw)/2);--cw:min(66vw,29vh,20rem);touch-action:pan-x}
 .cards img{flex:none;width:var(--cw);height:auto;aspect-ratio:9/16;border-radius:1rem;scroll-snap-align:center;background:#1e1f1b;box-shadow:0 0 0 1px #ffffff26}
+.row.after{margin-top:.75rem}
 .intro .logo{width:min(26vw,15vh,9rem);height:auto;aspect-ratio:1;border-radius:22%;box-shadow:0 0 0 2px var(--acc),0 0 4rem color-mix(in srgb,var(--acc) 45%,transparent)}
 .intro .title{font:900 clamp(3.4rem,min(17.5vw,17vh),10rem)/.86 var(--block);letter-spacing:-.045em;margin:.28em 0 .22em;text-shadow:0 0 2.5rem color-mix(in srgb,var(--acc) 40%,transparent)}
+
+/* find your own Wrapped: sits near the top so a phone keyboard doesn't cover the answers */
+.find .inner{margin-top:3vh}
+.seek{display:flex;gap:.5rem;margin-top:1.5rem;padding:.375rem;border-radius:2.25rem;background:#1e1f1b;box-shadow:inset 0 0 0 2px var(--acc)}
+.seek:focus-within{box-shadow:inset 0 0 0 3px #fff}
+.seek input{flex:1;min-width:0;height:3.25rem;padding:0 0 0 1.125rem;border:0;outline:0;background:none;color:#fff;font:700 1.35rem/1 var(--headline);letter-spacing:-.02em;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+.seek input::placeholder{color:#f4f6ecb0;opacity:1}
+.seek .pillb{background:var(--acc);padding:0 1.25rem}
+.found{min-height:9.5rem;margin-top:1.25rem}
+.hits{display:grid;gap:.625rem;margin-top:.75rem}
+.hits button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.75rem;min-height:3.75rem;padding:0 1.25rem;border-radius:1.5rem 1.5rem 1.5rem .3rem;box-shadow:inset 0 0 0 2px var(--acc);text-align:left;font:900 1.35rem/1 var(--block);animation:rise .35s var(--ease) both}
+.hits button.best{background:var(--acc);color:#151613}
+.hits small{font:700 .85rem/1.2 var(--sans)}
+.again{min-height:2.75rem;margin-top:.75rem;padding:0 .75rem;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:.21em}
+.mecard{display:block;width:min(66vw,33vh,20rem);height:auto;aspect-ratio:9/16;margin:1rem auto 0;border-radius:1rem;background:#1e1f1b;box-shadow:0 0 0 1px #ffffff26}
 
 /* ---------- drawers and the story shelf ---------- */
 .veil{position:fixed;inset:0;z-index:50;background:#0009;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
@@ -364,7 +380,16 @@ a.pillb{display:inline-flex;align-items:center;text-decoration:none}
 
 <section class="slide" data-hue="coral" data-art="flow" data-song="taste" aria-label="The soundtrack"><div class="inner"><h2 class="head">Our taste</h2><p class="body" id="mixNote">Every story has its own song. Tap one to play it, or ↗ to open it in Spotify.</p><div class="list" id="list"></div></div><template data-t="About the music"><p class="how">These are 30-second previews from Apple’s iTunes Search, requested only after you start with sound on. Songs are found live, and any that can’t load are skipped.</p></template></section>
 <section class="slide" data-hue="lime" data-art="arcs" data-song="vogue" data-tease="Whew, what a year.|Now go post it." aria-label="Your summary card"><div class="inner"><h2 class="head">Our year, in cards</h2><div class="cards" id="cards" tabindex="0" role="group" aria-label="Summary cards"></div><div class="row"><button class="pillb" id="shareCard" type="button">Share card</button><button class="pillb alt" id="saveCard" type="button">Save image</button></div></div></section>
-<section class="slide" data-hue="peri" data-art="ping" data-song="endworld" aria-label="Finale"><div class="inner wide"><p class="lead">That was our year.</p><p class="num long">See you<br>in 2027</p><h2 class="cap">Same energy. New chapter.</h2><div class="row"><button class="pillb" id="share" type="button">Share FN Wrapped</button><button class="pillb alt" id="toHub" type="button">Revisit a story</button></div><p class="fine"><a href="../../">FN Squad website</a> &nbsp; <a href="../../privacy/#wrapped-stats">Stats and privacy</a></p></div></section>
+<section class="slide" data-hue="peri" data-art="ping" data-song="endworld" aria-label="Finale"><div class="inner wide"><p class="lead">That was our year.</p><p class="num long">See you<br>in 2027</p><h2 class="cap">Same energy. New chapter.</h2><div class="row"><button class="pillb" id="toFind" type="button">Now find your own Wrapped</button></div><div class="row after"><button class="pillb alt" id="share" type="button">Share FN Wrapped</button><button class="pillb alt" id="toHub" type="button">Revisit a story</button></div><p class="fine"><a href="../../">FN Squad website</a> &nbsp; <a href="../../privacy/#wrapped-stats">Stats and privacy</a></p></div></section>
+
+<!-- Your own Wrapped: optional, after the finale. The slides after the search are empty until someone is found. -->
+<section class="slide find" id="find" data-hue="mist" data-art="ping" data-build="900" data-song="lost" data-tease="That was the squad.|Now it’s your turn." aria-label="Your Wrapped: Find yourself"><div class="inner"><h2 class="head">Who are you?</h2><p class="body">Real name, nickname, username, bad spelling. We’ll work it out.</p><form class="seek" id="seek" role="search"><input id="seekIn" type="text" maxlength="60" placeholder="Type your name" aria-label="Your name, nickname or username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="pillb" type="submit">Find me</button></form><div class="found" id="found" aria-live="polite"></div><p class="fine">The search runs on your device. What you type is never sent or saved.</p></div></section>
+<section class="slide" data-mine="total" data-song="checkyoself" data-hue="lime" data-art="flow" data-build="2800" data-tease="Found you.|We checked all four apps." aria-label="Your Wrapped: Your total"><div class="inner wide"></div><template data-t="Your apps" data-raw></template></section>
+<section class="slide" data-mine="peak" data-song="lushlife" data-hue="coral" data-art="bars" data-build="2400" data-tease="You showed up.|Then came one very big month." aria-label="Your Wrapped: Your peak month"><div class="inner wide"></div><template data-t="About your months" data-raw></template></section>
+<section class="slide" data-mine="hour" data-song="worry" data-hue="peri" data-art="vortex" data-build="2200" data-tease="We know when you’re online." aria-label="Your Wrapped: Your hour"><div class="inner wide"></div><template data-t="About your hours" data-raw></template></section>
+<section class="slide" data-mine="words" data-song="downunder" data-hue="lime" data-art="edge" data-tease="Everyone has that one word.|This is yours." aria-label="Your Wrapped: Your words"><div class="inner"></div><template data-t="About your words" data-raw></template></section>
+<section class="slide" data-mine="replies" data-song="playdate" data-hue="mist" data-art="track" data-tease="You talk. Someone always answers.|Guess who." aria-label="Your Wrapped: Your sidekick"><div class="inner"></div><template data-t="About the replies" data-raw></template></section>
+<section class="slide" data-mine="card" data-song="fashionweek" data-hue="lime" data-art="burst" data-build="1800" data-tease="Every squad has a cast.|Here’s your part." aria-label="Your Wrapped: Your character"><div class="inner"></div></section>
 </main>
 <noscript><p style="position:fixed;inset:auto 16px 16px;z-index:50;margin:0;padding:12px 16px;border-radius:14px;background:#1d1e1a;color:#f1f3e8;font:600 14px system-ui">FN Wrapped needs JavaScript to run.</p></noscript>
 
@@ -381,6 +406,8 @@ a.pillb{display:inline-flex;align-items:center;text-decoration:none}
 'use strict';
 const MARK='../../assets/fn-mark-128.webp',ICON='../../assets/fn-icon-512.webp',SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 const $=id=>document.getElementById(id),slides=[...document.querySelectorAll('.slide')],N=slides.length,root=document.documentElement;
+/* The story ends at END. After it come the optional name search (FIND) and one person's own slides, which open only once me is set. */
+const FIND=slides.findIndex(s=>s.id==='find'),END=FIND-1;let me='';const lastSlide=()=>me?N-1:FIND;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* TVs and set-top browsers: no mouse, no touch, only a remote. We put keyboard focus on the main button there. */
 const tv=matchMedia('(any-pointer:none)').matches||(!matchMedia('(any-hover:hover)').matches&&!matchMedia('(any-pointer:coarse)').matches);
@@ -392,8 +419,8 @@ const slideName=i=>`${String(i+1).padStart(2,'0')} ${slides[i].getAttribute('ari
 window.fnStatsPlace=()=>slideName(cur);
 /* a slide counts once, after it has been on screen for a second, so flicking past doesn't count */
 const seen=new Set();let seenT=0;
-function countSlide(){clearTimeout(seenT);const i=cur;if(started&&!seen.has(i))seenT=setTimeout(()=>{seen.add(i);stat('wrapped-slide',{slide:slideName(i)});if(i===N-1)stat('wrapped-finish')},1000)}
-const COUNTED={saveCard:['wrapped-save-card'],shareCard:['wrapped-share',{what:'summary card'}],share:['wrapped-share',{what:'link'}],shareStory:['wrapped-share',{what:'story card'}],replay:['wrapped-replay'],
+function countSlide(){clearTimeout(seenT);const i=cur;if(started&&!seen.has(i))seenT=setTimeout(()=>{seen.add(i);stat('wrapped-slide',{slide:slideName(i)});if(i===END)stat('wrapped-finish')},1000)}
+const COUNTED={saveCard:['wrapped-save-card'],shareCard:['wrapped-share',{what:'summary card'}],saveMine:['wrapped-save-card',{what:'own card'}],shareMine:['wrapped-share',{what:'own card'}],share:['wrapped-share',{what:'link'}],shareStory:['wrapped-share',{what:'story card'}],replay:['wrapped-replay'],
  dPlay:['wrapped-player',{button:'play or pause'}],dPrev:['wrapped-player',{button:'previous song'}],dNext:['wrapped-player',{button:'next song'}],soundBtn:['wrapped-player',{button:'sound'}],autoBtn:['wrapped-player',{button:'auto-play'}]};
 addEventListener('click',e=>{const b=e.target.closest('button[id]'),c=b&&COUNTED[b.id];if(c)stat(...c)});
 
@@ -587,21 +614,23 @@ const TEASE=2900,stage=$('stage'),canvas=$('art'),teaseMs=s=>reduce||seen.has(sl
 let phase='ready',at=0,total=0,tease=0,idleFor=0,clock=0,lastT=0,opening=0;
 function tick(ts){clock=0;const dt=Math.min(100,ts-(lastT||ts));lastT=ts;if(!hold&&!document.hidden&&!root.classList.contains('covered')){
   if(phase!=='ready'){at+=dt;$('bar').style.transform=`scaleX(${Math.min(1,at/total)})`;if(phase==='tease'&&at>=tease)reveal();if(at>=total)ready()}
-  else{idleFor+=dt;if(auto&&started&&cur<N-1&&idleFor>(+slides[cur].dataset.wait||6500))go(cur+1);else if(!hinted&&started&&idleFor>3200)hint(true)}}
+  else{idleFor+=dt;if(auto&&started&&cur<END&&idleFor>(+slides[cur].dataset.wait||6500))go(cur+1);else if(!hinted&&started&&idleFor>3200)hint(true)}}
  run()}
-const run=()=>{if(!clock&&(phase!=='ready'||auto&&cur<N-1||!hinted&&started))clock=requestAnimationFrame(tick)};
+const run=()=>{if(!clock&&(phase!=='ready'||auto&&cur<END||!hinted&&started))clock=requestAnimationFrame(tick)};
 function open(i){const s=slides[i];s.dataset.hue=s.dataset.home;s.classList.remove('go','tease');s.classList.add('active');s.scrollTop=0;root.classList.remove('ready');
- $('more').hidden=!s.querySelector('template');$('shareStory').hidden=i===0||i>=N-2;$('next').disabled=!started;$('ctrls').hidden=!started;
+ $('more').hidden=!s.querySelector('template');$('shareStory').hidden=i===0||i===END-1||i===END||i===FIND||i===N-1;$('next').disabled=!started;$('ctrls').hidden=!started;
  $('bar').parentNode.hidden=!started;$('bar').style.transform='scaleX(0)';
  fitOne(i);art.open(s.dataset.art,s.dataset.hue,i+1);
  at=0;idleFor=0;lastT=0;tease=teaseMs(s);total=tease+(reduce||seen.has(i)?0:+s.dataset.build||1500);
  if(HOOK[i]&&HOOK[i].open)HOOK[i].open();
  if(tease){phase='tease';s.classList.add('tease');boxNow(true);if(s.dataset.wall!=null)wall(s)}else{phase='build';reveal(true)}
  if(!total)ready();
- if(announced!==i){if(announced>=0)$('announce').textContent=`Story ${i+1} of ${N}: ${s.getAttribute('aria-label')}`;announced=i}
- countSlide();run();if(i>=mixSlide-1)showCovers();if(i>=N-3)idle(makeCards);idle(()=>fitOne(cur+1))}
+ if(announced!==i){if(announced>=0)$('announce').textContent=(i>END?'':`Story ${i+1} of ${END+1}: `)+s.getAttribute('aria-label');announced=i}
+ countSlide();run();if(i>=mixSlide-1)showCovers();if(i>=END-2)idle(makeCards);idle(()=>fitOne(cur+1))}
 function reveal(now){const s=slides[cur];phase='build';s.classList.remove('tease');s.classList.add('go');boxNow(now);countUp(s,Math.max(700,(+s.dataset.build||1500)-500))}
-function ready(){phase='ready';idleFor=0;$('bar').style.transform='scaleX(1)';root.classList.add('ready');if(tv&&started&&!root.classList.contains('covered'))(cur===N-1?$('toHub'):$('next')).focus({preventScroll:true})}
+function ready(){phase='ready';idleFor=0;$('bar').style.transform='scaleX(1)';root.classList.add('ready');if(tv&&started&&!root.classList.contains('covered'))(cur===END?$('toFind'):$('next')).focus({preventScroll:true});
+ /* with a real keyboard, start typing straight away; on a phone that would throw the on-screen keyboard at people */
+ if(cur===FIND&&!tv&&!me&&matchMedia('(pointer:fine)').matches&&!covered())$('seekIn').focus({preventScroll:true})}
 /* the numbers count up; the biggest one gets louder on the way */
 const PRAISE=[[.03,'Okay','mist'],[.2,'Keep going','peri'],[.55,'Bro','coral'],[2,'Go touch some grass','lime']];
 function countUp(s,ms){s.querySelectorAll('[data-count]').forEach(e=>{const to=+e.dataset.count,loud=e.dataset.praise!=null,done=()=>{e.textContent=num(to);if(loud){$('praise').textContent=PRAISE[3][1];if(slides[cur]===s)hueNow('lime')}};if(reduce||seen.has(cur)){done();return}
@@ -611,7 +640,7 @@ function countUp(s,ms){s.querySelectorAll('[data-count]').forEach(e=>{const to=+
 /* Going up: the old story slides away with its art, a beat of dark, and the next one builds itself. */
 let leaving=null;
 function finishLeaving(){if(leaving){const l=leaving;leaving=null;clearTimeout(l.t);l.a.forEach(x=>x.cancel());l.s.classList.remove('leaving','go','tease')}canvas.style.transform='';slides.forEach(s=>{s.style.transform=''})}
-function go(n,from=0){if(n>=N){openHub();return}n=Math.max(0,n);if(n===cur){settle(from);return}
+function go(n,from=0){if(n>lastSlide()){settle(from);openHub();return}n=Math.max(0,n);if(n===cur){settle(from);return}
  finishLeaving();hint(false);openDock(false);const old=slides[cur],d=n>cur?-1:1;old.classList.remove('active');cur=n;follow();
  if(reduce){old.classList.remove('go','tease');open(n);return}
  old.classList.add('leaving');root.classList.remove('ready');phase='ready';idleFor=0;
@@ -686,6 +715,7 @@ const mini=v=>{const m=Math.max(...v),a=v.findIndex(x=>x),w=v.slice(a),p=v.index
 $('more').onclick=()=>{const s=slides[cur],t=s.querySelector('template');if(!t)return;const app=t.dataset.months,facts=[...t.content.querySelectorAll('.fact,.how')].map(x=>x.outerHTML).join(''),c=t.content.cloneNode(true);c.querySelectorAll('.fact,.how').forEach(x=>x.remove());
  let html=facts;
  if(app)html=ranked(app==='all'?ALL:APPS.find(a=>a.name===app).people).map(([n,v],i)=>`<details class="who"${i?'':' open'}><summary><span>${i+1}</span>${n}<b>${num(v)}</b></summary>${mini((app==='all'?MONTHS_ALL:MONTHS[app])[n])}</details>`).join('')+facts;
+ if(t.dataset.raw!=null)html=t.innerHTML;
  if(t.dataset.awards!=null)html=AWARDS.map(a=>`<p class="fact"><b>${a[1]}</b><span>${a[0]}: ${a[2]} ${a[3]}</span></p>`).join('');
  stat('wrapped-more',{slide:slideName(cur)});openSheet(t.dataset.t,app||t.dataset.awards!=null?c.textContent.trim():'',html,s.dataset.hue)};
 
@@ -714,8 +744,10 @@ function storySpec(i){const s=slides[i],q=x=>{const e=s.querySelector(x);return 
  if(s.querySelector('.picks'))return{...o,title:q('.head'),rows:[...s.querySelectorAll('.pick')].slice(0,7).map(p=>[p.querySelector('.nm').textContent,p.querySelector('.vl').textContent])};
  if(s.querySelector('.num'))return{...o,lead:i===1?'FN Squad sent':q('.lead')||app,num:s.querySelector('.num').dataset.count?num(+s.querySelector('.num').dataset.count):q('.num'),cap:q('.cap')};
  return{...o,title:q('.head'),body:q('.body')}}
+function cardRows(g,W,rows,y,step){const line=()=>{g.globalAlpha=.55;g.fillRect(110,y,W-220,3);g.globalAlpha=1},px=Math.min(58,step*.46);
+ rows.forEach(r=>{line();const m=y+step/2;g.textBaseline='middle';g.font=`700 ${px}px ${HD}`;g.fillText(r[0],110,m,560);g.font=`900 ${px}px ${BK}`;const w=Math.min(560,g.measureText(r[1]).width);g.fillText(r[1],W-110-w,m,560);g.textBaseline='alphabetic';y+=step});line()}
 async function storyCard(i){const x=storySpec(i),rows=x.rows||[],tall=rows.length?.5:.3,{c,g,W,text}=await sheetOfPaper(x.art,x.hue,i+1,[0,0,.42,tall]);
- if(rows.length){const step=Math.min(132,860/rows.length),y0=text(x.title,z=>`700 ${z}px ${HD}`,76,960-(rows.length*step+170)/2-60,{gap:50,lh:1.08});let y=y0;rows.forEach((r,k)=>{g.globalAlpha=.55;g.fillRect(110,y,W-220,3);g.globalAlpha=1;const m=y+step/2;g.textBaseline='middle';g.font=`700 ${Math.min(58,step*.46)}px ${HD}`;g.fillText(r[0],110,m,560);g.font=`900 ${Math.min(58,step*.46)}px ${BK}`;const w=g.measureText(r[1]).width;g.fillText(r[1],W-110-w,m);g.textBaseline='alphabetic';y+=step});g.globalAlpha=.55;g.fillRect(110,y,W-220,3);g.globalAlpha=1}
+ if(rows.length){const step=Math.min(132,860/rows.length);cardRows(g,W,rows,text(x.title,z=>`700 ${z}px ${HD}`,76,960-(rows.length*step+170)/2-60,{gap:50,lh:1.08}),step)}
  else if(x.num){let y=text(x.lead||'',z=>`700 ${z}px ${HD}`,56,650,{gap:20});y=text(x.num,z=>`900 ${z}px ${BK}`,300,y,{fit:1,lh:.95,gap:34});y=text(x.cap||'',z=>`700 ${z}px ${HD}`,68,y,{gap:24});if(x.body)text(x.body,z=>`700 ${z}px ${SN}`,42,y,{lh:1.4,max:780})}
  else{const y=text(x.title,z=>`700 ${z}px ${HD}`,120,700,{lh:1.02,gap:40});text(x.body,z=>`700 ${z}px ${SN}`,46,y,{lh:1.4,max:780})}
  return c}
@@ -742,10 +774,97 @@ $('shareStory').onclick=async()=>{const i=cur,b=await blob(await storyCard(i)),n
  d.innerHTML=`<img class="prev" src="${u}" alt="Picture of this story" width="270" height="480"><div class="acts"><button type="button"><i class="round"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg></i>Share</button><button type="button"><i class="round"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg></i>Save image</button><button type="button"><i class="round"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M8.5 11.500l-2 2a3.500 3.500 0 0 0 5 5l2-2M15.500 12.500l2-2a3.500 3.500 0 0 0-5-5l-2 2"/></svg></i>Copy link</button></div>`;
  const [x,y,z]=d.querySelectorAll('button');x.onclick=()=>shareFile(b,name);y.onclick=()=>download(b,name);z.onclick=copy;openSheet('Share this story','',d,slides[i].dataset.hue)};
 
+/* ---------- your own Wrapped ----------
+   The two lines between the markers are made by a script from the chat exports and replaced on every refresh.
+   MINE: one entry per member who can be found. ALIAS: other names they go by, stored as hashes so usernames are
+   not printed next to people here. That is tidiness, not secrecy: anyone can type a name and see who it finds. */
+/* mine:start */
+const MINE={
+Acap:{"first":"2024-06-05","day":["2026-12-19",193],"active":216,"texts":2392,"hours":[361,374,165,10,6,6,13,23,14,36,56,91,165,82,108,203,153,266,362,198,297,379,569,643],"words":[["shii",72,20],["man",119,5],["nah",107,3],["aight",39,10]],"emoji":["✌",81],"topic":["Formula 1",132],"replies":[["Harkesh",587],["Faiz",405],["Firas",181],["Ajim",65]],"starts":51,"code":"Hera","role":["The Yapper","Typed more words than anyone. Still typing."]},
+Harkesh:{"first":"2024-03-21","day":["2025-08-31",219],"active":348,"texts":2412,"hours":[279,370,230,2,4,1,29,7,18,13,63,36,112,43,96,194,120,189,226,241,302,318,520,505],"words":[["aku",167,2],["ko",43,5],["nih",14,0],["hmm",29,7]],"emoji":["🤣",46],"topic":["Formula 1",167],"replies":[["Acap",628],["Faiz",325],["Firas",252],["Ajim",45]],"starts":90,"code":"Prometheus","role":["The Pit Boss","167 messages about Formula 1. Box, box."]},
+Faiz:{"first":"2024-03-21","day":["2026-12-22",110],"active":657,"texts":1272,"hours":[280,274,138,53,18,7,22,53,33,54,73,116,168,106,212,287,273,332,432,402,509,464,552,465],"words":[["ada",36,5],["minecraft",19,7],["bedrock",13,16],["server",17,7]],"emoji":["😂",33],"topic":["Gaming",66],"replies":[["Acap",391],["Harkesh",320],["Firas",273],["Ajim",45]],"starts":195,"code":"Ares","role":["The Spark","Restarted the chat 195 times. Nobody does it more."]},
+Firas:{"first":"2024-03-21","day":["2026-12-27",117],"active":608,"texts":1052,"hours":[231,191,98,10,10,13,65,61,13,27,56,59,171,87,124,160,131,116,161,325,418,341,337,234],"words":[["lol",96,15],["aq",62,34],["kt",34,10],["je",39,4]],"emoji":["🔥",14],"topic":["Superheroes and films",67],"replies":[["Harkesh",268],["Faiz",210],["Acap",194],["Ajim",100]],"starts":96,"code":"Daredevil","role":["The Novelist","47 characters a message, the longest in the squad."]},
+Ajim:{"first":"2024-03-21","day":["2024-06-19",60],"active":213,"texts":397,"hours":[51,12,1,0,0,0,9,10,10,12,11,9,21,17,42,34,37,37,30,91,91,76,80,36],"words":[["dia",20,6],["lightweight",5,0],["enthusiasts",5,0],["x",11,8]],"emoji":["🔥",6],"topic":["Study",16],"replies":[["Firas",117],["Acap",59],["Faiz",38],["Harkesh",37]],"starts":22,"code":0,"role":["The OG","85% of these messages are from 2024. Here before it was cool."]},
+Aidil:{"first":"2024-06-09","day":["2026-12-22",23],"active":137,"texts":96,"hours":[3,0,0,0,0,4,10,9,13,10,9,17,6,8,6,9,16,24,20,27,24,43,32,11],"words":[["pukul",7,47],["nak",10,11],["mana",5,13],["dah",6,8]],"emoji":["🗿",12],"topic":["Study",5],"replies":[["Acap",28],["Faiz",28],["Firas",18],["Harkesh",12]],"starts":5,"code":0,"role":["The Early Bird","24% sent between 5:00 AM and noon. The squad was asleep."]},
+Masyari:{"first":"2024-05-20","day":["2024-05-20",15],"active":79,"texts":51,"hours":[1,0,0,0,0,0,5,5,3,2,3,2,9,0,11,9,12,6,13,14,18,8,12,3],"words":[],"emoji":["😂",4],"topic":["Study",4],"replies":[["Harkesh",12],["Firas",11],["Faiz",9],["Ajim",3]],"starts":7,"code":0,"role":["The Rare Drop","Doesn’t show up often. Legendary when it happens."]},
+Izzul:{"first":"2024-06-03","day":["2026-04-16",19],"active":44,"texts":129,"hours":[11,1,0,0,0,0,0,5,1,2,3,6,4,0,8,4,17,11,5,3,6,16,22,10],"words":[["hahaha",5,69],["ada",9,9],["kome",5,42],["fuyo",3,0]],"emoji":["😭",7],"topic":["Money and shopping",5],"replies":[["Firas",24],["Faiz",14],["Harkesh",11],["Aidil",10]],"starts":6,"code":0,"apps":{"WhatsApp":135,"Instagram":0},"months":[0,0,0,20,15,1,4,7,0,2,4,0,0,2,0,1,0,0,0,1,0,0,0,0,0,59,0,0,0,1,15,2,0,1],"role":["The Builder","Called dibs on building at FN SMP."]},
+Tashan:{"first":"2026-10-02","day":["2026-10-04",48],"active":21,"texts":91,"hours":[0,0,0,0,0,0,0,0,0,0,3,3,1,4,8,9,6,2,2,1,4,0,3,54],"words":[["man",7,4],["supreme",4,237],["leader",4,142]],"emoji":["💀",4],"topic":["Formula 1",4],"replies":[["Harkesh",30],["Acap",23],["Faiz",11],["Firas",6]],"starts":10,"code":0,"apps":{"WhatsApp":97,"Instagram":3},"months":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,77,19,4],"role":["The Race Day Recruit","48 messages on Sepang race day alone."]},
+Ariq:{"first":"2024-05-28","day":["2024-12-15",7],"active":27,"texts":53,"hours":[0,0,0,0,0,0,0,1,0,1,1,1,2,1,0,1,3,0,4,2,6,21,13,3],"words":[["tk",5,36],["cmne",3,0],["gass",3,306],["nk",4,8]],"emoji":0,"topic":["Gaming",2],"replies":[["Faiz",8],["Acap",8],["Harkesh",5],["Firas",4]],"starts":2,"code":0,"apps":{"WhatsApp":60,"Instagram":0},"months":[0,0,4,9,1,2,0,0,1,13,2,0,0,2,0,2,0,0,0,0,0,0,0,0,0,14,0,0,0,0,4,1,0,5],"role":["The Team Player","Shows up when there’s a game to join."]},
+Aqkil:{"first":"2024-10-03","day":["2026-04-18",4],"active":14,"texts":20,"hours":[1,0,0,0,0,0,0,0,0,3,1,0,0,1,1,2,3,3,1,1,3,2,1,0],"words":[],"emoji":0,"topic":["Gaming",2],"replies":[["Faiz",3],["Izzul",3],["Aidil",2],["Harkesh",2]],"starts":2,"code":0,"apps":{"WhatsApp":23,"Instagram":0},"months":[0,0,0,0,0,0,0,1,0,0,2,0,0,1,0,0,0,0,0,1,0,0,0,2,0,9,0,0,2,0,4,0,1,0],"role":["The Survivor","Fell in a hole, met a zombie, still here."]}};
+const ALIAS={"Acap":{"e":["bemnqe","1rt8868","se5xsx","2hck73","1y6hq4k","1dewt5o","lnx2fd","1pffzo8","abwg0n","onxtaf"],"d":["15kev3y","1pdk9j4","1v1ozk1","mrqabo","7pcyuz","1u11axt","lq6u5s","1sstvth","1qkrp5y","1woiyfc","1q7wmt9","4y60u6","irosx1","mmdr34","1oe91hm","64zo85","1p8snoq","1w2wz1f","124l6vs","iixe6y","1srx33i","xxhmo0","yffzr7","wridld","1l9q7wa","1w9wxmn","1n8bb2a","1s6fsjl","52i4sr","2hck73","iq40nc","1vdu24f","1su11r2","1wrn6np","2fjto3","clhzn3","fvepp","1uex9au","1rn18d4","ig42nj","1ftfmho","1ibd0av","1cbw4za","1cayeds","1dewt5o","1k3keb0","1fdj6vf","1840b2a","18vgi4x","gy6vz3","1y3y9b7","1l9kjld","1ks103u","1mfym9o"]},"Harkesh":{"e":["bnu08d","io7lwe","1vt77jy","1tmpxtn","u3klp5","vnke96"],"d":["n3g86r","13dvtmg","1knvg4b","1lb4etw","1enz2s6","1as4n2k","fwfk2k","12ktuef","rvihlw","ytb44r","1ki2jfp","j4xbs3","t9bf9b","gexpjh","auzco3","8x24ta","84niws","ndi499","1ez77g4","16dib61","al85nn","641ycx","bnu08d","b24syx","81h7ci","1uf4lqp","1hbmc1a","18equb4","x69cw6","1fcu860","15yspjj","2fw7l0","15ggo1z","wmu85m","xqsmxi","up3dbz","1usooh","6sdkqc","1mgk33m","7o1tay","2dslg9","1yuzc59","1l8ff8y","1l6wk1u","1jiyxw0"]},"Faiz":{"e":["1bxq0g7","rfsulx","13lc50v","1c0n5wa","11hj5ht"],"d":["1kq52hn","1vr6890","198yua4","1gc0yv2","1brqjdv","12bulaw","135tedt","wjkglj","11y1wgo","1jabek7","n106c8","kre6le","hzi5no","1yyr3w3","t51cx0","r7ot2k","1hbzy36","1jxl9nw","a9pif2","10cr5nk","1es06q6","1c045sg","1ld2f7","1fp3odt","k31mqc","1cq3lxb","10uckjk","1bb5y5t","1dlc4m2","17hkvco"]},"Firas":{"e":["15nkp01","yy1wd0","tf44eb","yji7xl","1n3n6lb"],"d":["1oug6p1","1oj7m4y","1mjz84v","swztoo","oviwra","opieuw","1tdsgka","1kgsm60","1k6t0h1","1edxdm8","1w4lkwf","1idls6q","1nlw9qd","1e5gyzf","1ea6jit","1yw1vuv","1bew7o5","fkik1c","g4elxb","le723s","12s3ln3","keh6si","1lczaqd","mokqw4","7wyv8e","1fwq3ik","1i3p6gu","1lfkesi","i5gq8b","gvkrq","tpjzlx","e3u6rf","93rvs0","glh5i9","u7g5td","53c5kk","gp7tid","12nvqmu","1xnqgcx","py8vjg","330act","2ltcv6","1rujs9"]},"Ajim":{"e":["1teqnhc"],"d":[]},"Aidil":{"e":["rpxiqx","1vyemu"],"d":["r4vfbn","ixwivf","r9dm9k","ls0xqh","t2j1je","194dmkn","8sofzs","i9kca1","ijjxz0"]},"Masyari":{"e":["129w9o4","5slgvc","10b39cx"],"d":["ypuu1i","h29bo9","xt2kf9","qsyhnc","19magwr","1r9h6yb","ypd0wu","rwxkfh","1fq33w8","17768af","1cpxe2e","18k3cnt","1lc15q2","jkz365","fr20n5","16goegk","plkanr","zp2533","10uos5u","100pz2x"]},"Izzul":{"e":["1553e78"],"d":[]},"Tashan":{"e":["1b5qqdr"],"d":[]},"Ariq":{"e":["133tmhy"],"d":[]},"Aqkil":{"e":["1ixh854"],"d":[]}};
+/* mine:end */
+/* name search:start (the refresh script runs these lines too, so both sides spell names the same way) */
+const LEET={0:'o',1:'i',3:'e',4:'a',5:'s',7:'t','@':'a','$':'s','!':'i'};
+/* one spelling for names that sound alike: Asyraf, Ashraf and Asraf; Faiz, Fayz and Faizzz */
+const sound=s=>s.replace(/[^a-z]/g,'').replace(/sch|sh|sy(?=[aeiour])/g,'s').replace(/ph/g,'f').replace(/ch/g,'c').replace(/ck|kh/g,'k').replace(/[cq]/g,'k').replace(/z/g,'s').replace(/y/g,'i').replace(/ee/g,'i').replace(/oo/g,'u').replace(/(.)\1+/g,'$1');
+const bones=s=>s[0]+s.slice(1).replace(/[aeiouh]/g,'');
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+/* every spelling with one letter missing: two names that share one are a typo apart */
+const holes=s=>s.length<6?[]:[...s].map((_,i)=>s.slice(0,i)+s.slice(i+1));
+/* letters to add, drop, change or swap to turn a into b */
+function typos(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const x=a[i-1]!==b[j-1];d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+x);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+const FILLER=new Set('i im am me my name names is it its the a hi hey hello bro nama saya aku ni ialah bin binti al official real not user'.split(' '));
+/* the ways to read what was typed: all of it joined up, then word by word; digits as letters (f4iz) or as noise (faiz2008) */
+function readings(q){const w=q.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’'`]/g,'').split(/[^a-z0-9@$!]+/).filter(Boolean),k=w.filter(x=>!FILLER.has(x)),u=k.length?k:w,out=new Set();
+ [u.join(''),...u].forEach(x=>{[x,x.replace(/[0-9@$!]/g,c=>LEET[c]||'')].forEach(y=>{const z=sound(y);if(z.length>1)out.add(z)})});return [...out]}
+/* 0 to 1 for how well one reading fits a name. .86 and up opens that person at once; .6 and up is offered as a guess. */
+function fit(r,name,al){const n=sound(name.toLowerCase());if(r===n)return 1;if(al.e.includes(hash(r)))return .98;
+ let v=0;const S=Math.min(r.length,n.length),L=Math.max(r.length,n.length),t=typos(r,n);
+ if(t===1&&S>=5)v=.9;else v=1-t/L;
+ if(S>=2&&(r.startsWith(n)||n.startsWith(r)))v=Math.max(v,.62+.2*S/L);else if(n.length>=4&&r.includes(n))v=Math.max(v,.8);
+ if(n.length>3&&r.length>2&&bones(r).length>1&&bones(r)===bones(n))v=Math.max(v,.7+.1*S/L);
+ if(r.length>=5&&(al.d.includes(hash(r))||holes(r).some(x=>{const h=hash(x);return al.e.includes(h)||al.d.includes(h)})))v=Math.max(v,.84);
+ return v}
+function findName(q,names,alias){const R=readings(q);return names.map(n=>[n,Math.max(0,...R.map(r=>fit(r,n,alias[n]||{e:[],d:[]})))]).filter(x=>x[1]>=.6).sort((a,b)=>b[1]-a[1])}
+/* name search:end */
+/* everyone's messages per app. Members who are only in the search, not in the rankings above, bring their own counts (apps, months). */
+const MY_APPS=n=>APPS.map(a=>(MINE[n].apps||a.people)[MINE[n].apps?a.name:n]||0),SENT={};Object.keys(MINE).forEach(n=>{SENT[n]=sum(MY_APPS(n))});
+const WHO=ranked(SENT).map(r=>r[0]),mineOf=k=>slides.find(s=>s.dataset.mine===k);
+(function(){const box=$('seekIn'),out=$('found');let T0=0;
+ const look=()=>findName(box.value,WHO,ALIAS).filter((x,i,a)=>i<3&&x[1]>=a[0][1]-.25);
+ function offer(h,sure){out.innerHTML=`<p class="cap">${sure?'Found you.':h.length>1?'Did you mean one of these?':'Is this you?'}</p><div class="hits">${h.map(([n],i)=>`<button type="button" class="${i?'':'best'}">${n}<small>${num(SENT[n])} messages</small></button>`).join('')}</div>`;[...out.querySelectorAll('button')].forEach((b,i)=>{b.onclick=()=>pick(h[i][0])})}
+ const sure=h=>h.length&&h[0][1]>=.86&&(h.length<2||h[0][1]-h[1][1]>=.05);
+ box.oninput=()=>{clearTimeout(T0);T0=setTimeout(()=>{idleFor=0;const h=look();if(box.value.trim().length<2||!h.length)out.textContent='';else offer(h,sure(h));boxNow()},120)};
+ $('seek').onsubmit=e=>{e.preventDefault();clearTimeout(T0);const q=box.value.trim(),h=look();if(!q){box.focus();return}
+  if(sure(h)){pick(h[0][0]);return}
+  if(h.length)offer(h);else{stat('wrapped-own',{step:'not found'});out.innerHTML='<p class="cap"></p><p class="body">Try another name you use in the chats. Only members named in FN Wrapped are in here. Want to be added? Ask an admin.</p>';out.firstChild.textContent=`Nobody goes by “${q.length>24?q.slice(0,24)+'…':q}”.`}boxNow()};
+ function pick(n){stat('wrapped-own',{step:'opened'});box.blur();out.textContent='';box.value='';fillMine(n);go(FIND+1)}
+ $('toFind').onclick=()=>go(FIND)})();
+let mineCard=null;
+const pc=(a,b)=>{const p=a/b*100;return p<1?'Less than 1%':Math.round(p)+'%'},when=d=>`<time datetime="${d}">${showDate(d)}</time>`;
+/* why an app can be empty for someone */
+const WHY={WhatsApp:'No messages under your name in the groups.',Instagram:'No messages under your name in the group chat.',TikTok:'No messages from you in the group since 2 July 2026, where our copy starts.',Discord:'No messages under a username we could match to you.'};
+/* Too little to be fair about it? Say so, and say why, instead of guessing. */
+const FAIR=50,thin=(title,why)=>`<h2 class="head">${title}</h2><p class="body">${why}</p><p class="body">Talk more in 2027 and we’ll have an answer.</p>`;
+/* fill the empty slides after the search with one person's numbers */
+function fillMine(n){me=n;const m=MINE[n],total=SENT[n],months=m.months||MONTHS_ALL[n],top=Math.max(...months),pk=months.indexOf(top),place=WHO.indexOf(n)+1,apps=MY_APPS(n),none=APPS.filter((_,i)=>!apps[i]).map(a=>a.name),hTop=Math.max(...m.hours),hr=m.hours.indexOf(hTop),hSum=sum(m.hours),night=Math.round(sum(m.hours.slice(0,5))/hSum*100),home=APPS[apps.indexOf(Math.max(...apps))].name;
+ const put=(k,tease,html,more)=>{const s=mineOf(k),t=s.querySelector('.teaser').children;tease.forEach((x,i)=>{if(x)t[i].textContent=x});s.querySelector('.inner').innerHTML=html;if(more)s.querySelector('template').innerHTML=more;return s};
+ const how=t=>`<p class="how">${t}</p>`,fact=(a,b)=>`<p class="fact"><b>${a}</b><span>${b}</span></p>`;
+ put('total',[`Found you, ${n}.`,'We checked all four apps.'],`<p class="lead">${n} sent</p><p class="num" data-count="${total}">${num(total)}</p><h2 class="cap">messages. ${place===1?'More than anyone.':place<9?`Number ${place} in the squad.`:'Every one of them counted.'}</h2>${splitHTML(apps)}<p class="body">${pc(total,TOTAL)} of everything we said.${none.length?` Nothing from you on ${none.length>1?none.slice(0,-1).join(', ')+' or '+none[none.length-1]:none[0]}. Tap More for why.`:' Active on all four apps.'}</p><button class="again" type="button">Not you? Search again</button>`,
+  APPS.map((a,i)=>apps[i]?fact(num(apps[i]),`on ${a.name}, ${pc(apps[i],a.total).toLowerCase()} of everything there`):fact('None',`on ${a.name}. ${WHY[a.name]}`)).join('')+fact(num(m.active),'days with at least one message, not counting Discord')+(m.starts>1?fact(num(m.starts),'times you restarted FreakyHomie after 4 quiet hours or more'):''));
+ mineOf('total').querySelector('.again').onclick=()=>go(FIND);
+ put('peak',[`You first spoke up on ${showDate(m.first)}.`],`<p class="lead">${n}’s loudest month</p><p class="num long">${monthName(pk)}</p><h2 class="cap"><span data-count="${top}">${num(top)}</span> messages in one month</h2><div class="bars" id="mineBars" aria-hidden="true"></div><div class="axis" aria-hidden="true"><span>${monthName(0)}</span><span>${monthName(months.length-1)}</span></div><p class="body">Biggest day: ${when(m.day[0])}, with ${num(m.day[1])} messages${MINE[n].apps||!apps[3]?'':', Discord not counted'}.</p>`,how('Months add up all four apps. The first message and the biggest day leave out Discord.'));bars('mineBars',months,[pk],monthName);
+ const okHour=hSum>=FAIR,okWord=m.texts>=FAIR&&m.words.length>0,okReply=sum(m.replies.map(x=>x[1]))>=20;
+ put('hour',[],!okHour?thin('Your power hour is a mystery',`You sent ${num(hSum)} messages we have a time for. We need at least ${FAIR} to name an hour fairly.`):`<p class="lead">${n}’s power hour</p><p class="num long">${showHour(hr)}</p><h2 class="cap"><span data-count="${hTop}">${num(hTop)}</span> messages in that hour of the day</h2><div class="bars" id="mineHours" aria-hidden="true"></div><div class="axis" aria-hidden="true"><span>12 AM</span><span>12 PM</span><span>11 PM</span></div><p class="body">${night>=15?`${night}% of your messages land between midnight and 5:00 AM. Go to sleep.`:night>=5?`Only ${night}% after midnight. Almost healthy.`:'Hardly anything after midnight. You actually sleep.'}</p>`,how('Malaysian time, over the whole archive. WhatsApp, Instagram and TikTok are counted here, but not Discord.'));if(okHour)bars('mineHours',m.hours,[hr],showHour);
+ const w=m.words;put('words',[okWord?'Everyone has that one word.':'We looked for your word.',okWord?'This is yours.':'We really did.'],!okWord?thin('No signature word yet',m.texts<FAIR?`You wrote ${num(m.texts)} text messages we can count. We need at least ${FAIR} to call a word yours.`:`You wrote ${num(m.texts)} text messages, but no word of your own came up 5 times.`):`<h2 class="head">${n} says “${w[0][0]}”</h2><p class="body">${m.emoji?`Go-to emoji: ${m.emoji[0]} used ${num(m.emoji[1])} times. `:''}Tap a word.</p><ol class="picks" id="mineWords"></ol>`,how('Messages that contain each word on WhatsApp, picked because you say it far more than the rest of the squad. Private groups, very long messages and words we’d rather not repeat are left out.'));
+ if(okWord)picks('mineWords',w.map(([a,c,x])=>[a,c,!x?'Nobody else says this. It’s yours.':x>30?'Hardly anyone else says this.':`You say it ${x} times more often than the rest of us.`]));
+ const rp=m.replies;put('replies',[okReply?'You talk. Someone always answers.':'You talk. Who answers?',okReply?'Guess who.':'Good question.'],!okReply?thin('Sidekick: still open',`Someone spoke right after you only ${num(sum(rp.map(x=>x[1])))} times in FreakyHomie. We need at least 20 to pick a sidekick.`):`<h2 class="head">${rp[0][0]} answers ${n} the most</h2><p class="body">Who speaks next after you in FreakyHomie.</p><ol class="picks" id="mineReplies"></ol>`,how('Counted when someone else’s message follows yours within 30 minutes in FreakyHomie, our main WhatsApp group.'));
+ if(okReply)picks('mineReplies',rp.map(([a,c])=>[a,c,`Spoke right after you ${num(c)} times.`]));
+ const aw=AWARDS.filter(a=>a[1]===n).map(a=>a[0]),rows=[['Messages',num(total)],okHour&&['Power hour',showHour(hr)],okWord&&['Says',w[0][0]],okReply&&['Sidekick',rp[0][0]],m.topic[1]>=3&&['Talks about',m.topic[0].replace('Superheroes and films','Superheroes').replace('Money and shopping','Shopping')],['Home',home],aw.length?['Awards',String(aw.length)]:['Active days',num(m.active)]].filter(Boolean);if(rows.length<6)rows.push(['Loudest month',monthName(pk)],['Here since',showDate(m.first)]);if(m.code)rows.unshift(['Codename',m.code]);
+ const s=put('card',['',`You’re ${m.role[0].replace('The','the')}.`],`<h2 class="head">${m.role[0]}</h2><img class="mecard" id="mePic" src="${ICON}" alt="${esc(`${n}, ${m.role[0]}. ${m.role[1]} ${rows.map(r=>r.join(': ')).join('. ')}.`)}" width="1080" height="1920"><div class="row"><button class="pillb" id="shareMine" type="button">Share my card</button><button class="pillb alt" id="saveMine" type="button">Save image</button></div><button class="again" type="button">Look up someone else</button>`);
+ s.dataset.home=s.dataset.hue={Acap:'peri',Harkesh:'coral',Firas:'mist',Aidil:'mist',Masyari:'peri'}[n]||'lime';
+ const file=`fn-wrapped-${n.toLowerCase()}.png`,card=mineCard=ownCard(n,m,rows,s.dataset.home).then(async c=>{const b=await blob(c);if(me===n){const p=$('mePic'),u=window.URL.createObjectURL(b);p.onload=()=>window.URL.revokeObjectURL(u);p.src=u}return b});
+ $('shareMine').onclick=async()=>shareFile(await card,file);$('saveMine').onclick=async()=>download(await card,file);s.querySelector('.again').onclick=()=>go(FIND);
+ for(let i=FIND+1;i<N;i++)seen.delete(i);fitGen++}
+async function ownCard(n,m,rows,hue){const {c,g,W,text}=await sheetOfPaper('burst',hue,n.length+3,[0,0,.42,.7]);
+ let y=text('FN Wrapped 2025–2026',z=>`700 ${z}px ${HD}`,48,230);y=text(n,z=>`900 ${z}px ${BK}`,240,y,{fit:1,lh:1.02,gap:30});y=text(m.role[0],z=>`700 ${z}px ${HD}`,88,y,{gap:14});y=text(m.role[1].replace('. ','.\n'),z=>`700 ${z}px ${SN}`,38,y,{lh:1.35,max:880,gap:56});
+ cardRows(g,W,rows,y,Math.min(116,(1670-y)/rows.length));return c}
+
 /* ---------- all stories ---------- */
 function openHub(v=true){const h=$('hub');if(v===h.classList.contains('show'))return;h.classList.toggle('show',v);h.inert=!v;stage.inert=v;$('ctrls').inert=v;root.classList.toggle('covered',v);$('hubBtn').setAttribute('aria-label',v?'Back to the story':'All stories');hint(false);
- if(v){const last=N-2,tile=i=>{const [a,b]=slides[i].getAttribute('aria-label').split(': ');return `<button type="button" data-i="${i}" data-hue="${slides[i].dataset.home}" class="${i===last?'big':''}" style="--bx:${(i*37)%90+5}%">${b||a}<small>${[b?a:'',seen.has(i)?'✓ Viewed':''].filter(Boolean).join(', ')}</small></button>`};
-  $('shelf').innerHTML=[last,...slides.keys()].filter((i,k)=>i>0&&(k===0||i!==last)).map(tile).join('');$('shelf').scrollTo(0,0);$('hubBtn').focus({preventScroll:true})}
+ if(v){const last=END-1,upTo=me?N-1:seen.has(END)||cur>=END?FIND:END,tile=i=>{const [a,b]=slides[i].getAttribute('aria-label').split(': ');return `<button type="button" data-i="${i}" data-hue="${slides[i].dataset.home}" class="${i===last?'big':''}" style="--bx:${(i*37)%90+5}%">${b||a}<small>${[b?a:'',seen.has(i)?'✓ Viewed':''].filter(Boolean).join(', ')}</small></button>`};
+  $('shelf').innerHTML=[last,...slides.keys()].filter((i,k)=>i>0&&i<=upTo&&(k===0||i!==last)).map(tile).join('');$('shelf').scrollTo(0,0);$('hubBtn').focus({preventScroll:true})}
  else{art.wake();idleFor=0;run()}}
 $('hubBtn').onclick=()=>openHub(!$('hub').classList.contains('show'));$('toHub').onclick=()=>openHub();
 $('shelf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;openHub(false);if(!started)begin(i);else go(i)};
@@ -760,13 +879,13 @@ function lift(e,cancel){const p=pd;pd=null;hold=false;if(!p)return;const dx=e.cl
  if(cancel){settle(p.dy);return}
  if(p.axis==='y'){const far=Math.abs(dy)>innerHeight*.14||Math.abs(dy)>30&&Math.abs(dy)/dt>.45;far?advance(dy<0?1:-1,p.dy):settle(p.dy);return}
  if(p.axis==='x'){if(p.pan||Math.abs(dx)<45)return;const d=dx<0?1:-1,h=HOOK[cur];if(h&&h.swipe&&h.swipe(d))return;advance(d);return}
- if(p.axis||!p.tap||!started||dt>350)return;if(skip())return;const s=slides[cur];advance(e.clientX<innerWidth*.3?-1:1)}
+ if(p.axis||!p.tap||!started||dt>350)return;if(cur===FIND&&phase==='ready')return;if(skip())return;const s=slides[cur];advance(e.clientX<innerWidth*.3?-1:1)}
 addEventListener('pointerup',e=>{if(e.isPrimary)lift(e)});addEventListener('pointercancel',e=>lift(e,true));
 /* a drag that ends on a button is not a tap on it */
 stage.addEventListener('click',e=>{if(performance.now()-noClick<80&&e.detail){e.preventDefault();e.stopPropagation()}},true);
 stage.addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(covered()||e.target.closest('.list')||Math.abs(e.deltaY)<24||Date.now()<wheelLock)return;const s=slides[cur];if(s.classList.contains('scrolls')&&((e.deltaY>0&&s.scrollTop+s.clientHeight<s.scrollHeight-4)||(e.deltaY<0&&s.scrollTop>0)))return;wheelLock=Date.now()+900;hint(false);advance(e.deltaY>0?1:-1)},{passive:true});
-addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key,on=e.target.closest('button,a,summary');
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;if(e.target===$('seekIn')){if(k==='Escape')e.target.blur();return}const on=e.target.closest('button,a,summary');
  if(k==='Escape'){if($('sheet').classList.contains('show'))closeSheet();else if($('hub').classList.contains('show'))openHub(false);else openDock(false);return}
  if($('sheet').classList.contains('show')&&k==='Tab'){const f=[...$('sheet').querySelectorAll('button,summary,a')],a=document.activeElement;if(e.shiftKey?a===f[0]:a===f[f.length-1]){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}return}
  if(k==='m'||k==='M'){$('soundBtn').click();return}if(covered())return;
@@ -774,7 +893,7 @@ addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=
  if((k==='ArrowRight'||k==='ArrowLeft')&&!side){e.preventDefault();const d=k==='ArrowRight'?1:-1,h=HOOK[cur];if(!(h&&h.swipe&&h.swipe(d)))advance(d)}
  else if((k==='ArrowDown'&&!inList)||k==='PageDown'||(k===' '&&!on)){e.preventDefault();advance(1)}
  else if((k==='ArrowUp'&&!inList)||k==='PageUp'){e.preventDefault();advance(-1)}
- else if(k==='Home'&&started){e.preventDefault();go(1)}else if(k==='End'&&started){e.preventDefault();go(N-1)}
+ else if(k==='Home'&&started){e.preventDefault();go(1)}else if(k==='End'&&started){e.preventDefault();go(END)}
  else if(k==='p'||k==='P')$('autoBtn').click()});
 
 /* ---------- the song pill ---------- */
@@ -831,6 +950,19 @@ const T=[
 {id:'taste',n:1750307079,a:'Sabrina Carpenter',t:'Taste',g:'Pop',q:'Sabrina Carpenter Taste',re:/sabrina carpenter/,by:'Our taste, shared by Firas'},
 {id:'vogue',n:6844289988,a:'Don Toliver',t:'VOGUE',g:'Hip-hop',q:'Don Toliver VOGUE NITROUS',re:/don toliver/,by:'Faiz’s pick: pose for the card'},
 {id:'endworld',n:6838484084,a:'SIENNA SPIRO',t:'The End Of The World',g:'Pop',q:'SIENNA SPIRO The End Of The World',re:/^sienna spiro$/,by:'For the final slide, picked by Faiz'},
+{id:'lost',n:1440766784,a:'Frank Ocean',t:'Lost',g:'R&B',q:'Frank Ocean Lost channel ORANGE',re:/^frank ocean$/,by:'Faiz’s pick for finding yourself'},
+{id:'checkyoself',n:1444057517,a:'Ice Cube',t:'Check Yo Self',g:'Hip-hop',q:'Ice Cube Check Yo Self Das EFX',re:/^ice cube$/,by:'Faiz’s pick: go on, check'},
+{id:'lushlife',n:1201057326,a:'Zara Larsson',t:'Lush Life',g:'Pop',q:'Zara Larsson Lush Life',re:/^zara larsson$/,by:'Faiz’s pick for your loudest month'},
+{id:'worry',n:1838749858,a:'LONOWN & riserayss',t:'worry (Slowed)',g:'Electronic',q:'LONOWN riserayss worry Slowed',re:/lonown/,by:'Faiz’s pick for your late hours'},
+{id:'downunder',n:282960968,a:'Men At Work',t:'Down Under',g:'Rock',q:'Men At Work Down Under',re:/^men at work$/,by:'Faiz’s pick: do you speak our language?'},
+{id:'playdate',n:1021871625,a:'Melanie Martinez',t:'Play Date',g:'Alt-pop',q:'Melanie Martinez Play Date',re:/^melanie martinez$/,by:'Faiz’s pick for you and your sidekick'},
+{id:'fashionweek',n:1765824317,a:'blackbear',t:'fashion week',g:'Alt R&B',q:'blackbear fashion week',re:/^blackbear$/,by:'Faiz’s pick: strike a pose'},
+{n:1862852236,a:'PIXY',t:'LEGACY',g:'Alternative',q:'PIXY LEGACY',re:/^pixy$/,by:'Picked by Faiz'},
+{n:1440098017,a:'Sia',t:'Snowman',g:'Holiday pop',q:'Sia Snowman',re:/^sia$/,by:'Picked by Faiz'},
+{n:1387634629,a:'Christina Aguilera',t:'Pipe',g:'R&B',q:'Christina Aguilera Pipe XNDA Liberation',re:/christina aguilera/,by:'Picked by Faiz'},
+{n:1450334159,a:'Ariana Grande',t:'bloodline',g:'Pop',q:'Ariana Grande bloodline',re:/^ariana grande$/,by:'Picked by Faiz'},
+{n:1233869909,a:'Calvin Harris',t:'Slide',g:'Funk pop',q:'Calvin Harris Slide Frank Ocean Migos',re:/^calvin harris$/,by:'“Take vacation to Malaysia”. Faiz’s pick'},
+{n:1750576834,a:'NewJeans',t:'Supernatural',g:'K-pop',q:'NewJeans Supernatural',re:/^newjeans$/,by:'Picked by Faiz'},
 {n:1488408568,a:'The Weeknd',t:'Blinding Lights',g:'Synth-pop',q:'The Weeknd Blinding Lights',re:/the weeknd/,by:'For the late crowd'},
 {n:1787023936,a:'Bad Bunny',t:'DtMF',g:'Latin',q:'Bad Bunny DtMF',re:/^bad bunny$/,by:'Top 10 on Spotify in 2026'},
 {n:1843595808,a:'PinkPantheress & Zara Larsson',t:'Stateside',g:'UK garage',q:'PinkPantheress Stateside Zara Larsson',re:/pinkpantheress/,by:'In TikTok’s 2026 top 10'},
@@ -850,7 +982,7 @@ const T=[
 {n:289076746,a:'The Script',t:"The Man Who Can't Be Moved",g:'Pop rock',q:"The Script The Man Who Can't Be Moved",re:/the script/,by:'Named by Faiz'},
 {n:1754240700,a:'EPIC: The Musical',t:'Warrior of the Mind',g:'Musical theatre',q:'Jorge Rivera-Herrans Warrior of the Mind',re:/jorge rivera-herrans|epic/,by:'Named by Acap'}
 ].map(x=>({...x,ok:0,sp:'https://open.spotify.com/search/'+encodeURIComponent(x.a+' '+x.t)}));const M=T.length;
-/* the song that belongs to slide i, or -1 */
+/* the song that belongs to slide i, or -1. */
 const storySong=i=>{const id=slides[i]&&slides[i].dataset.song;return id?T.findIndex(x=>x.id===id):-1};
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’‘]/g,"'").toLowerCase(),BAD=/remix|mixed|live|instrumental|acoustic|sped|slowed|karaoke|cover|demo|reverb|8d/;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

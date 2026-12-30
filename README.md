@@ -77,6 +77,15 @@ Since 29 December 2026 the 2026 edition is one full-screen story per slide: an o
 - **Months per person** in the drawers come from the `MONTHS` list. Refresh it together with `APPS`, and leave out anyone who asked to be removed.
 - **The homepage card** reads `APPS`, `YEARS` and `SUM` from this page, so keep their names and format.
 
+### Your own Wrapped
+
+After the finale, visitors can type a name and get seven more screens: the search, their total, loudest month, power hour, signature words, sidekick and a character card to save. The empty slides carry `data-mine`, and `fillMine()` fills them once someone is found.
+
+- **The data** is the `MINE` and `ALIAS` lines between the `mine:start` and `mine:end` markers. A script outside this repository makes them from the chat exports, so refresh them together with `APPS` and `MONTHS`. Never edit them by hand, except to remove someone.
+- **Who is in it:** members already named on the page, plus members who agreed. To remove someone, delete their entry from both `MINE` and `ALIAS`, and from `APPS`, `MONTHS` and other people's `replies`.
+- **The search** (`findName()`) reads names the way people type them: capitals, accents, extra letters, digits for letters, sound-alike spellings (Asyraf, Ashraf), one or two typos, and usernames. A strong match opens at once, a weaker one is offered as a guess. Usernames and nicknames are stored as hashes, so this repository doesn't list who is behind which account. That is tidiness, not security.
+- **Too little data:** below 50 messages for the hour, 50 text messages for the words or 20 replies for the sidekick, the slide gives the reason instead of a number.
+
 ## Keeping it light
 
 A first visit to most pages downloads about 40 KB. To keep it that way:
@@ -125,7 +134,7 @@ Deploys are automatic. Every push to `main` (including every merged pull request
 `static/stats.js` sends anonymous, cookie-free counts from every page and FN Wrapped to [Umami Cloud](https://cloud.umami.is/). The dashboard is private to the Umami account that owns the site. Keep Umami's **Share URL** off, or anyone with that link can see it.
 
 - **Setup:** `statsWebsiteId` in `content/reference.json` is the Website ID from Umami. It is visible in the page source and is not a secret. The build stops without it, because the privacy notice says visits are counted.
-- **Events:** `link-out`, `news-topic`, `news-search` (never the words), `question-open`, `theme`, `copy-address`, `leave` (time and reading depth), and in FN Wrapped `wrapped-start`, `wrapped-slide`, `wrapped-more`, `wrapped-finish`, `wrapped-song`, `wrapped-player`, `wrapped-save-card`, `wrapped-share` and `wrapped-replay`.
+- **Events:** `link-out`, `news-topic`, `news-search` (never the words), `question-open`, `theme`, `copy-address`, `leave` (time and reading depth), and in FN Wrapped `wrapped-start`, `wrapped-slide`, `wrapped-more`, `wrapped-finish`, `wrapped-song`, `wrapped-player`, `wrapped-save-card`, `wrapped-share`, `wrapped-own` (whether the name search found someone, never the name) and `wrapped-replay`.
 - **Never counted:** the safety, reporting and support sections, links to helplines, local previews, and visitors who opted out or whose browser sends Global Privacy Control or Do Not Track.
 - **Adding an event:** call `send()` in `stats.js`, or `stat()` in FN Wrapped, and add it to the privacy notice in both languages and to this list. Never send names, typed text or anything about reports.
 - **Not counting yourself:** press "Don't count my visits" on the privacy page, once per browser.
