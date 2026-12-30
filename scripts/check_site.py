@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'fnsquadofficial.github.io'
 BASE = '/v2/'
 SITE = f'https://{ORIGIN}{BASE[:-1]}'
-# People should read 29 December 2026 and 10:00 PM, not 2026-12-29 and 22:00.
-NOT_MALAYSIAN = re.compile(r'(?<![\w/-])20\d\d-(?:0[1-9]|1[0-2])(?:-\d\d)?(?![\w-])|(?<![\d:])(?:[01]?\d|2[0-4]):[0-5]\d(?![\d:]|\s?[AP]M)')
+# People should read 29 December 2026 and 10:00 PM, not 2026-12-29 and 22:00. Lap times such as 1:30.076 are fine.
+NOT_MALAYSIAN = re.compile(r'(?<![\w/-])20\d\d-(?:0[1-9]|1[0-2])(?:-\d\d)?(?![\w-])|(?<![\d:])(?:[01]?\d|2[0-4]):[0-5]\d(?![\d:]|\.\d|\s?[AP]M)')
 
 
 class Page(HTMLParser):
