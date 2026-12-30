@@ -234,6 +234,8 @@ a.pillb{display:inline-flex;align-items:center;text-decoration:none}
 .hits button.best{background:var(--acc);color:#151613}
 .hits small{font:700 .85rem/1.2 var(--sans)}
 .again{min-height:2.75rem;margin-top:.75rem;padding:0 .75rem;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:.21em}
+.tune{margin-top:1.25rem;font:700 1rem/1.35 var(--sans);color:var(--ink)}
+.tune::before{content:"♪ ";color:var(--acc)}.tune b{color:var(--acc)}.tune span{display:block;text-wrap:balance;font-weight:500;font-size:.9rem;opacity:.8}
 .mecard{display:block;width:min(66vw,33vh,20rem);height:auto;aspect-ratio:9/16;margin:1rem auto 0;border-radius:1rem;background:#1e1f1b;box-shadow:0 0 0 1px #ffffff26}
 
 /* ---------- drawers and the story shelf ---------- */
@@ -384,12 +386,12 @@ a.pillb{display:inline-flex;align-items:center;text-decoration:none}
 
 <!-- Your own Wrapped: optional, after the finale. The slides after the search are empty until someone is found. -->
 <section class="slide find" id="find" data-hue="mist" data-art="ping" data-build="900" data-song="lost" data-tease="That was the squad.|Now it’s your turn." aria-label="Your Wrapped: Find yourself"><div class="inner"><h2 class="head">Who are you?</h2><p class="body">Real name, nickname, username, bad spelling. We’ll work it out.</p><form class="seek" id="seek" role="search"><input id="seekIn" type="text" maxlength="60" placeholder="Type your name" aria-label="Your name, nickname or username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="pillb" type="submit">Find me</button></form><div class="found" id="found" aria-live="polite"></div><p class="fine">The search runs on your device. What you type is never sent or saved.</p></div></section>
-<section class="slide" data-mine="total" data-song="checkyoself" data-hue="lime" data-art="flow" data-build="2800" data-tease="Found you.|We checked all four apps." aria-label="Your Wrapped: Your total"><div class="inner wide"></div><template data-t="Your apps" data-raw></template></section>
-<section class="slide" data-mine="peak" data-song="lushlife" data-hue="coral" data-art="bars" data-build="2400" data-tease="You showed up.|Then came one very big month." aria-label="Your Wrapped: Your peak month"><div class="inner wide"></div><template data-t="About your months" data-raw></template></section>
-<section class="slide" data-mine="hour" data-song="worry" data-hue="peri" data-art="vortex" data-build="2200" data-tease="We know when you’re online." aria-label="Your Wrapped: Your hour"><div class="inner wide"></div><template data-t="About your hours" data-raw></template></section>
-<section class="slide" data-mine="words" data-song="downunder" data-hue="lime" data-art="edge" data-tease="Everyone has that one word.|This is yours." aria-label="Your Wrapped: Your words"><div class="inner"></div><template data-t="About your words" data-raw></template></section>
-<section class="slide" data-mine="replies" data-song="playdate" data-hue="mist" data-art="track" data-tease="You talk. Someone always answers.|Guess who." aria-label="Your Wrapped: Your sidekick"><div class="inner"></div><template data-t="About the replies" data-raw></template></section>
-<section class="slide" data-mine="card" data-song="fashionweek" data-hue="lime" data-art="burst" data-build="1800" data-tease="Every squad has a cast.|Here’s your part." aria-label="Your Wrapped: Your character"><div class="inner"></div></section>
+<section class="slide" data-mine="total" data-hue="lime" data-art="flow" data-build="2800" data-tease="Found you.|We checked all four apps." aria-label="Your Wrapped: Your total"><div class="inner wide"></div><template data-t="Your apps" data-raw></template></section>
+<section class="slide" data-mine="peak" data-hue="coral" data-art="bars" data-build="2400" data-tease="You showed up.|Then came one very big month." aria-label="Your Wrapped: Your peak month"><div class="inner wide"></div><template data-t="About your months" data-raw></template></section>
+<section class="slide" data-mine="hour" data-hue="peri" data-art="vortex" data-build="2200" data-tease="We know when you’re online." aria-label="Your Wrapped: Your hour"><div class="inner wide"></div><template data-t="About your hours" data-raw></template></section>
+<section class="slide" data-mine="words" data-hue="lime" data-art="edge" data-tease="Everyone has that one word.|This is yours." aria-label="Your Wrapped: Your words"><div class="inner"></div><template data-t="About your words" data-raw></template></section>
+<section class="slide" data-mine="replies" data-hue="mist" data-art="track" data-tease="You talk. Someone always answers.|Guess who." aria-label="Your Wrapped: Your sidekick"><div class="inner"></div><template data-t="About the replies" data-raw></template></section>
+<section class="slide" data-mine="card" data-hue="lime" data-art="burst" data-build="1800" data-tease="Every squad has a cast.|Here’s your part." aria-label="Your Wrapped: Your character"><div class="inner"></div></section>
 </main>
 <noscript><p style="position:fixed;inset:auto 16px 16px;z-index:50;margin:0;padding:12px 16px;border-radius:14px;background:#1d1e1a;color:#f1f3e8;font:600 14px system-ui">FN Wrapped needs JavaScript to run.</p></noscript>
 
@@ -838,8 +840,21 @@ const WHY={WhatsApp:'No messages under your name in the groups.',Instagram:'No m
 /* Too little to be fair about it? Say so, and say why, instead of guessing. */
 const FAIR=50,thin=(title,why)=>`<h2 class="head">${title}</h2><p class="body">${why}</p><p class="body">Talk more in 2027 and we’ll have an answer.</p>`;
 /* fill the empty slides after the search with one person's numbers */
+/* Everyone's own songs, a different six each: a song in T (its id or Apple number) and why it's theirs. Recheck the reasons when the data is refreshed. */
+const OWN={
+Acap:{total:[1478926053,'For typing more words than anyone'],peak:[1634312814,'You wanted the whole squad to sing this in December'],hour:[1461912470,'It’s your power hour, in a song title'],words:[1737962890,'The K-pop way to say “shii”'],replies:[1810796703,'From the F1 movie, because you two talk F1 the most'],card:[1763992986,'Hera is in this one, and you’re the one who brought up EPIC']},
+Harkesh:{total:[1440892167,'You named this one yourself'],peak:[1888707289,'You brought it up in the chat'],hour:[1146195720,'You only listen to the good stuff, and you named this'],words:[534882587,'“Aku” is your word, and you like the old songs'],replies:[1542959224,'For whoever answers you first'],card:[1821963565,'The F1 movie theme, for the Pit Boss']},
+Faiz:{total:['checkyoself','Your own pick: go on, check'],peak:['lushlife','Your own pick for the loudest month'],hour:['worry','Your own pick for the late hours'],words:['downunder','Your own pick: do you speak our language?'],replies:['playdate','Your own pick for you and your sidekick'],card:['fashionweek','Your own pick: strike a pose']},
+Firas:{total:[1778649401,'You told everyone it was coming out'],peak:[1867890258,'FN SMP opened that month, so it’s Minecraft music'],hour:[1488408568,'For when the lights come on'],words:[1527579780,'For all the “lol”s'],replies:[1445949267,'A Spider-Man song, for the squad’s superhero fan'],card:[1657583932,'For Daredevil, who writes like it’s a comic']},
+Ajim:{total:[1749616863,'Biggest in 2024, just like you'],peak:[1752214923,'The song of that summer'],hour:[1450334168,'7 rings for 7:00 PM'],words:[1368025193,'Your word is the title'],replies:[576670467,'Because someone always answers'],card:[1444156738,'Still here. OGs only']},
+Aidil:{total:[1610017784,'The sound of your 🗿'],peak:[1842897454,'It was everywhere that month'],hour:[350475463,'It’s your power hour, in a song title'],words:[1122776156,'“Pukul” is how you tell the time'],replies:[1452873021,'For the ones who answer you'],card:[1440872929,'For the one who’s up before everyone']},
+Masyari:{total:[1268152499,'You don’t say much. We noticed'],peak:[1739659142,'It was everywhere that summer'],hour:[1524680849,'For your evenings online'],words:[1462702889,'No signature word, so this one fits'],replies:[738196409,'For whoever answers when you show up'],card:[1488413283,'It’s your title: the Rare Drop']},
+Izzul:{total:[1695485157,'Money and shopping is your top topic'],peak:[1801499708,'FN SMP opened that month, so it’s Minecraft'],hour:[1690274412,'Right inside your power hour'],words:[863835363,'For someone who types “hahaha” this much'],replies:[1445317372,'Your sidekick is the superhero fan'],card:[1741038151,'A Minecraft music disc, for the Builder']},
+Tashan:{total:[1810796702,'From the F1 movie, for the F1 talk'],peak:[1441154562,'For the month of the Sepang race'],hour:[1499378615,'You’re loudest right before midnight'],words:[1440813515,'For whoever keeps typing “supreme leader”'],replies:[974485805,'Every driver needs someone on the radio'],card:[1434529339,'For the Race Day Recruit']},
+Ariq:{total:[1833078315,'Gaming is your top topic'],peak:[1591640885,'A gamer’s song for your busiest month'],hour:[1665312291,'For your late evenings'],words:[1089260138,'“Tk” means no. So does this'],replies:[1455648996,'For when the squad calls you to play'],card:[1443871630,'A team song for the Team Player']},
+Aqkil:{total:[1440912993,'You’re still here'],peak:[1469579716,'For that hole you fell in'],hour:[1440829752,'We couldn’t work out when you’re on'],words:[1006937308,'We listened for your word'],replies:[1440874008,'That sidekick spot is still open'],card:[217363250,'It’s your title: the Survivor']}};
 function fillMine(n){me=n;const m=MINE[n],total=SENT[n],months=m.months||MONTHS_ALL[n],top=Math.max(...months),pk=months.indexOf(top),place=WHO.indexOf(n)+1,apps=MY_APPS(n),none=APPS.filter((_,i)=>!apps[i]).map(a=>a.name),hTop=Math.max(...m.hours),hr=m.hours.indexOf(hTop),hSum=sum(m.hours),night=Math.round(sum(m.hours.slice(0,5))/hSum*100),home=APPS[apps.indexOf(Math.max(...apps))].name;
- const put=(k,tease,html,more)=>{const s=mineOf(k),t=s.querySelector('.teaser').children;tease.forEach((x,i)=>{if(x)t[i].textContent=x});s.querySelector('.inner').innerHTML=html;if(more)s.querySelector('template').innerHTML=more;return s};
+ const put=(k,tease,html,more)=>{const s=mineOf(k),t=s.querySelector('.teaser').children;tease.forEach((x,i)=>{if(x)t[i].textContent=x});const [song,why]=OWN[n][k],x=T.find(x=>x.id===song||x.n===song);s.dataset.song=song;s.querySelector('.inner').innerHTML=html+`<p class="tune"><b>${esc(x.t)}</b> by ${esc(x.a)}<span>${esc(why)}</span></p>`;if(more)s.querySelector('template').innerHTML=more;return s};
  const how=t=>`<p class="how">${t}</p>`,fact=(a,b)=>`<p class="fact"><b>${a}</b><span>${b}</span></p>`;
  put('total',[`Found you, ${n}.`,'We checked all four apps.'],`<p class="lead">${n} sent</p><p class="num" data-count="${total}">${num(total)}</p><h2 class="cap">messages. ${place===1?'More than anyone.':place<9?`Number ${place} in the squad.`:'Every one of them counted.'}</h2>${splitHTML(apps)}<p class="body">${pc(total,TOTAL)} of everything we said.${none.length?` Nothing from you on ${none.length>1?none.slice(0,-1).join(', ')+' or '+none[none.length-1]:none[0]}. Tap More for why.`:' Active on all four apps.'}</p><button class="again" type="button">Not you? Search again</button>`,
   APPS.map((a,i)=>apps[i]?fact(num(apps[i]),`on ${a.name}, ${pc(apps[i],a.total).toLowerCase()} of everything there`):fact('None',`on ${a.name}. ${WHY[a.name]}`)).join('')+fact(num(m.active),'days with at least one message, not counting Discord')+(m.starts>1?fact(num(m.starts),'times you restarted FreakyHomie after 4 quiet hours or more'):''));
@@ -851,7 +866,7 @@ function fillMine(n){me=n;const m=MINE[n],total=SENT[n],months=m.months||MONTHS_
  if(okWord)picks('mineWords',w.map(([a,c,x])=>[a,c,!x?'Nobody else says this. It’s yours.':x>30?'Hardly anyone else says this.':`You say it ${x} times more often than the rest of us.`]));
  const rp=m.replies;put('replies',[okReply?'You talk. Someone always answers.':'You talk. Who answers?',okReply?'Guess who.':'Good question.'],!okReply?thin('Sidekick: still open',`Someone spoke right after you only ${num(sum(rp.map(x=>x[1])))} times in FreakyHomie. We need at least 20 to pick a sidekick.`):`<h2 class="head">${rp[0][0]} answers ${n} the most</h2><p class="body">Who speaks next after you in FreakyHomie.</p><ol class="picks" id="mineReplies"></ol>`,how('Counted when someone else’s message follows yours within 30 minutes in FreakyHomie, our main WhatsApp group.'));
  if(okReply)picks('mineReplies',rp.map(([a,c])=>[a,c,`Spoke right after you ${num(c)} times.`]));
- const aw=AWARDS.filter(a=>a[1]===n).map(a=>a[0]),rows=[['Messages',num(total)],okHour&&['Power hour',showHour(hr)],okWord&&['Says',w[0][0]],okReply&&['Sidekick',rp[0][0]],m.topic[1]>=3&&['Talks about',m.topic[0].replace('Superheroes and films','Superheroes').replace('Money and shopping','Shopping')],['Home',home],aw.length?['Awards',String(aw.length)]:['Active days',num(m.active)]].filter(Boolean);if(rows.length<6)rows.push(['Loudest month',monthName(pk)],['Here since',showDate(m.first)]);if(m.code)rows.unshift(['Codename',m.code]);
+ const aw=AWARDS.filter(a=>a[1]===n).map(a=>a[0]),rows=[['Messages',num(total)],okHour&&['Power hour',showHour(hr)],okWord&&['Says',w[0][0]],okReply&&['Sidekick',rp[0][0]],m.topic[1]>=3&&['Talks about',m.topic[0].replace('Superheroes and films','Superheroes').replace('Money and shopping','Shopping')],['Home',home],aw.length?['Awards',String(aw.length)]:['Active days',num(m.active)]].filter(Boolean);if(rows.length<6)rows.push(['Loudest month',monthName(pk)],['Here since',showDate(m.first)]);if(m.code)rows.unshift(['Codename',m.code]);rows.push(['Theme song',T.find(x=>x.n===OWN[n].card[0]||x.id===OWN[n].card[0]).t]);
  const s=put('card',['',`You’re ${m.role[0].replace('The','the')}.`],`<h2 class="head">${m.role[0]}</h2><img class="mecard" id="mePic" src="${ICON}" alt="${esc(`${n}, ${m.role[0]}. ${m.role[1]} ${rows.map(r=>r.join(': ')).join('. ')}.`)}" width="1080" height="1920"><div class="row"><button class="pillb" id="shareMine" type="button">Share my card</button><button class="pillb alt" id="saveMine" type="button">Save image</button></div><button class="again" type="button">Look up someone else</button>`);
  s.dataset.home=s.dataset.hue={Acap:'peri',Harkesh:'coral',Firas:'mist',Aidil:'mist',Masyari:'peri'}[n]||'lime';
  const file=`fn-wrapped-${n.toLowerCase()}.png`,card=mineCard=ownCard(n,m,rows,s.dataset.home).then(async c=>{const b=await blob(c);if(me===n){const p=$('mePic'),u=window.URL.createObjectURL(b);p.onload=()=>window.URL.revokeObjectURL(u);p.src=u}return b});
@@ -904,7 +919,7 @@ let mqT=0,mqFor='';function marquee(){const key=$('sT').textContent;if(key===mqF
 /* The song list needs a small cover per song. They load when its slide is next, not all at the start. */
 const mixSlide=slides.findIndex(s=>s.querySelector('#list'));let coversOn=false;
 function setCover(i){const x=T[i],pic=rows[i].querySelector('img');if(x.ok&&!pic.dataset.on){pic.dataset.on=1;pic.src=x.thumb}}
-function showCovers(){if(!coversOn){coversOn=true;T.forEach((x,i)=>setCover(i))}}
+function showCovers(){if(!coversOn){coversOn=true;T.forEach((x,i)=>i<M&&setCover(i))}}
 
 /* ---------- music ----------
    Nothing is requested from Apple until the visitor presses Start (or taps a song / play).
@@ -980,14 +995,71 @@ const T=[
 {n:1888707289,a:'Kanye West',t:'Father',g:'Hip-hop',q:'Ye Father Travis Scott',re:/\b(ye|kanye west|travis scott)\b/,by:'Named by Harkesh'},
 {n:1435546783,a:'The 1975',t:'I Always Wanna Die (Sometimes)',g:'Indie rock',q:'The 1975 I Always Wanna Die Sometimes',re:/the 1975/,m:'always wanna die',by:'Named by Firas'},
 {n:289076746,a:'The Script',t:"The Man Who Can't Be Moved",g:'Pop rock',q:"The Script The Man Who Can't Be Moved",re:/the script/,by:'Named by Faiz'},
-{n:1754240700,a:'EPIC: The Musical',t:'Warrior of the Mind',g:'Musical theatre',q:'Jorge Rivera-Herrans Warrior of the Mind',re:/jorge rivera-herrans|epic/,by:'Named by Acap'}
-].map(x=>({...x,ok:0,sp:'https://open.spotify.com/search/'+encodeURIComponent(x.a+' '+x.t)}));const M=T.length;
+{n:1754240700,a:'EPIC: The Musical',t:'Warrior of the Mind',g:'Musical theatre',q:'Jorge Rivera-Herrans Warrior of the Mind',re:/jorge rivera-herrans|epic/,by:'Named by Acap'},
+/* Songs for people’s own Wrapped. OWN, by the name search, says whose they are. They aren’t in the list, and Apple is asked for them only from the name search on. */
+{own:1,n:1478926053,a:'Armin van Buuren',t:'Blah Blah Blah',g:'Trance',q:'Armin van Buuren Blah Blah Blah',re:/armin van buuren/},
+{own:1,n:1634312814,a:'Cast of Sofia the First',t:'Sofia the First',g:'Disney',q:'Cast of Sofia the First Sofia the First',re:/sofia the first/},
+{own:1,n:1461912470,a:'Maluma',t:'11 PM',g:'Reggaeton',q:'Maluma 11 PM',re:/^maluma$/},
+{own:1,n:1737962890,a:'BABYMONSTER',t:'SHEESH',g:'K-pop',q:'BABYMONSTER SHEESH',re:/^babymonster$/},
+{own:1,n:1810796703,a:'Tate McRae',t:'Just Keep Watching',g:'Dance pop',q:'Tate McRae Just Keep Watching',re:/tate mcrae/},
+{own:1,n:1763992986,a:'EPIC: The Musical',t:'God Games',g:'Musical theatre',q:'EPIC: The Musical God Games',re:/jorge rivera-herrans|epic/},
+{own:1,n:534882587,a:'Dewa 19',t:'Aku Milikmu',g:'Indonesian rock',q:'Dewa 19 Aku Milikmu',re:/^dewa/},
+{own:1,n:1542959224,a:'Saweetie & Doja Cat',t:'Best Friend',g:'Pop rap',q:'Saweetie Doja Cat Best Friend',re:/^saweetie/},
+{own:1,n:1821963565,a:'Hans Zimmer',t:'F1',g:'Film score',q:'Hans Zimmer F1',re:/^hans zimmer$/},
+{own:1,n:1867890258,a:'C418',t:'Aria Math',g:'Game soundtrack',q:'C418 Aria Math',re:/c418/},
+{own:1,n:1527579780,a:'Drake',t:'Laugh Now Cry Later',g:'Hip-hop',q:'Drake Laugh Now Cry Later',re:/^drake$/},
+{own:1,n:1445949267,a:'Post Malone & Swae Lee',t:'Sunflower',g:'Pop rap',q:'Post Malone Swae Lee Sunflower',re:/post malone/},
+{own:1,n:1657583932,a:'Metro Boomin, Future & Chris Brown',t:'Superhero',g:'Trap',q:'Metro Boomin Future Chris Brown Superhero',re:/metro boomin/},
+{own:1,n:1749616863,a:'Tommy Richman',t:'MILLION DOLLAR BABY',g:'R&B',q:'Tommy Richman MILLION DOLLAR BABY',re:/^tommy richman$/},
+{own:1,n:1752214923,a:'Sabrina Carpenter',t:'Espresso',g:'Pop',q:'Sabrina Carpenter Espresso',re:/^sabrina carpenter$/},
+{own:1,n:1450334168,a:'Ariana Grande',t:'7 rings',g:'Pop',q:'Ariana Grande 7 rings',re:/^ariana grande$/},
+{own:1,n:1368025193,a:'Anji',t:'Dia',g:'Indonesian pop',q:'Anji Dia',re:/^anji$/},
+{own:1,n:576670467,a:'Bruno Mars',t:'Count On Me',g:'Pop',q:'Bruno Mars Count On Me',re:/^bruno mars$/},
+{own:1,n:1444156738,a:'Dr. Dre & Snoop Dogg',t:'Still D.R.E.',g:'Hip-hop',q:'Dr. Dre Snoop Dogg Still D.R.E.',re:/dr\. dre/},
+{own:1,n:1610017784,a:'INTERWORLD',t:'METAMORPHOSIS',g:'Phonk',q:'INTERWORLD METAMORPHOSIS',re:/^interworld$/},
+{own:1,n:1842897454,a:'Taylor Swift',t:'The Fate of Ophelia',g:'Pop',q:'Taylor Swift The Fate of Ophelia',re:/^taylor swift$/},
+{own:1,n:350475463,a:'ATB',t:'9 PM (Till I Come)',g:'Trance',q:'ATB 9 PM Till I Come',re:/^atb$/,m:'9 pm'},
+{own:1,n:1122776156,a:'Coldplay',t:'Clocks',g:'Alt-rock',q:'Coldplay Clocks',re:/^coldplay$/},
+{own:1,n:1452873021,a:'Randy Newman',t:'You’ve Got a Friend in Me',g:'Film song',q:'Randy Newman You’ve Got a Friend in Me',re:/^randy newman$/},
+{own:1,n:1440872929,a:'Avicii',t:'Wake Me Up',g:'EDM',q:'Avicii Wake Me Up',re:/^avicii$/},
+{own:1,n:1268152499,a:'Marshmello & Khalid',t:'Silence',g:'EDM',q:'Marshmello Khalid Silence',re:/^marshmello/},
+{own:1,n:1739659142,a:'Billie Eilish',t:'BIRDS OF A FEATHER',g:'Alt-pop',q:'Billie Eilish BIRDS OF A FEATHER',re:/^billie eilish$/},
+{own:1,n:1524680849,a:'One Direction',t:'Night Changes',g:'Pop',q:'One Direction Night Changes',re:/^one direction$/},
+{own:1,n:1462702889,a:'Naomi Scott',t:'Speechless',g:'Film song',q:'Naomi Scott Speechless',re:/^naomi scott$/},
+{own:1,n:738196409,a:'Ben E. King',t:'Stand By Me',g:'Soul',q:'Ben E. King Stand By Me',re:/^ben e\. king$/},
+{own:1,n:1488413283,a:'Selena Gomez',t:'Rare',g:'Pop',q:'Selena Gomez Rare',re:/^selena gomez$/},
+{own:1,n:1695485157,a:'LISA',t:'MONEY',g:'K-pop',q:'LISA MONEY',re:/^lisa$/},
+{own:1,n:1801499708,a:'Jack Black',t:'Steve’s Lava Chicken',g:'Film song',q:'Jack Black Steve’s Lava Chicken',re:/^jack black$/},
+{own:1,n:1690274412,a:'Tiësto & Tate McRae',t:'10:35',g:'Dance',q:'Tiësto Tate McRae 10:35',re:/tiesto/},
+{own:1,n:863835363,a:'Pharrell Williams',t:'Happy',g:'Pop soul',q:'Pharrell Williams Happy',re:/^pharrell williams$/},
+{own:1,n:1445317372,a:'Alesso & Tove Lo',t:'Heroes (we could be)',g:'EDM',q:'Alesso Tove Lo Heroes we could be',re:/^alesso/},
+{own:1,n:1741038151,a:'Lena Raine',t:'Creator',g:'Game soundtrack',q:'Lena Raine Creator',re:/lena raine/},
+{own:1,n:1810796702,a:'Ed Sheeran',t:'Drive',g:'Pop rock',q:'Ed Sheeran Drive',re:/^ed sheeran$/},
+{own:1,n:1441154562,a:'Rihanna',t:'Shut Up and Drive',g:'Pop rock',q:'Rihanna Shut Up and Drive',re:/^rihanna$/},
+{own:1,n:1499378615,a:'The Weeknd',t:'After Hours',g:'R&B',q:'The Weeknd After Hours',re:/^the weeknd$/},
+{own:1,n:1440813515,a:'Tears for Fears',t:'Everybody Wants to Rule the World',g:'New wave',q:'Tears for Fears Everybody Wants to Rule the World',re:/^tears for fears$/},
+{own:1,n:974485805,a:'twenty one pilots',t:'Ride',g:'Alt-pop',q:'twenty one pilots Ride',re:/^twenty one pilots$/},
+{own:1,n:1434529339,a:'Teriyaki Boyz',t:'Tokyo Drift',g:'Hip-hop',q:'Teriyaki Boyz Tokyo Drift',re:/^teriyaki boyz$/},
+{own:1,n:1833078315,a:'League of Legends & Against The Current',t:'Legends Never Die',g:'Game anthem',q:'League of Legends Against The Current Legends Never Die',re:/league of legends/},
+{own:1,n:1591640885,a:'Imagine Dragons & JID',t:'Enemy',g:'Alt-rock',q:'Imagine Dragons JID Enemy',re:/^imagine dragons/},
+{own:1,n:1665312291,a:'Kali Uchis',t:'Moonlight',g:'R&B',q:'Kali Uchis Moonlight',re:/^kali uchis$/},
+{own:1,n:1089260138,a:'Meghan Trainor',t:'NO',g:'Pop',q:'Meghan Trainor NO',re:/^meghan trainor$/},
+{own:1,n:1455648996,a:'Alan Walker, Sabrina Carpenter & Farruko',t:'On My Way',g:'EDM',q:'Alan Walker Sabrina Carpenter Farruko On My Way',re:/^alan walker/},
+{own:1,n:1443871630,a:'K’naan',t:'Wavin’ Flag',g:'Pop',q:'K’naan Wavin’ Flag',re:/^k'naan$/},
+{own:1,n:1440912993,a:'Elton John',t:'I’m Still Standing',g:'Pop rock',q:'Elton John I’m Still Standing',re:/^elton john$/},
+{own:1,n:1469579716,a:'Tom Petty',t:'Free Fallin’',g:'Rock',q:'Tom Petty Free Fallin’',re:/^tom petty$/},
+{own:1,n:1440829752,a:'Skrillex, Justin Bieber & Diplo',t:'Where Are Ü Now',g:'EDM',q:'Skrillex Justin Bieber Diplo Where Are Ü Now',re:/skrillex/},
+{own:1,n:1006937308,a:'Disturbed',t:'The Sound of Silence',g:'Rock',q:'Disturbed The Sound of Silence',re:/^disturbed$/},
+{own:1,n:1440874008,a:'Carly Rae Jepsen',t:'Call Me Maybe',g:'Pop',q:'Carly Rae Jepsen Call Me Maybe',re:/^carly rae jepsen$/},
+{own:1,n:217363250,a:'Destiny’s Child',t:'Survivor',g:'R&B',q:'Destiny’s Child Survivor',re:/^destiny's child$/}
+].map(x=>({...x,ok:0,sp:'https://open.spotify.com/search/'+encodeURIComponent(x.a+' '+x.t)}));/* songs in the list; the ones after them belong to people’s own Wrapped */
+const M=T.findIndex(x=>x.own);
 /* the song that belongs to slide i, or -1. */
-const storySong=i=>{const id=slides[i]&&slides[i].dataset.song;return id?T.findIndex(x=>x.id===id):-1};
+const storySong=i=>{const id=slides[i]&&slides[i].dataset.song;return id?T.findIndex(x=>x.id===id||x.n===+id):-1};
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’‘]/g,"'").toLowerCase(),BAD=/remix|mixed|live|instrumental|acoustic|sped|slowed|karaoke|cover|demo|reverb|8d/;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const jsonp=u=>new Promise((res,rej)=>{const n='fn'+Math.random().toString(36).slice(2),s=document.createElement('script'),end=()=>{clearTimeout(to);delete window[n];s.remove()},to=setTimeout(()=>{end();rej()},9000);window[n]=d=>{end();res(d)};s.onerror=()=>{end();rej()};s.src=u+'&callback='+n;document.head.append(s)});
-const list=$('list');list.innerHTML=T.map((x,i)=>`${!x.id&&T[i-1].id?'<p class="listhead">More from the squad</p>':''}<div class="tr" data-i="${i}"><img alt="" src="${MARK}" width="46" height="46"><button class="trb" type="button"><b>${esc(x.t)}</b><small><i>${esc(x.g)}</i>${esc(x.a)} · ${esc(x.by)}</small></button><a href="${x.sp}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(x.t)} in Spotify">↗</a></div>`).join('');
+const list=$('list');list.innerHTML=T.slice(0,M).map((x,i)=>`${!x.id&&T[i-1].id?'<p class="listhead">More from the squad</p>':''}<div class="tr" data-i="${i}"><img alt="" src="${MARK}" width="46" height="46"><button class="trb" type="button"><b>${esc(x.t)}</b><small><i>${esc(x.g)}</i>${esc(x.a)} · ${esc(x.by)}</small></button><a href="${x.sp}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(x.t)} in Spotify">↗</a></div>`).join('');
 const rows=[...list.querySelectorAll('.tr')];
 
 /* ---- two decks ---- */
@@ -1034,20 +1106,23 @@ async function tryWebAudio(src){if(corsTried||volOK||!ctx)return;corsTried=true;
 
 /* is this Apple result the right recording of song x? */
 function fits(x,r){if(!r.previewUrl||!x.re.test(norm(r.artistName||'')))return false;const Tt=norm(x.t),need=x.m||Tt,n=norm(r.trackName||''),hit=need instanceof RegExp?need.test(n):n.includes(need);return hit&&!BAD.test(n.replace(need instanceof RegExp?'':need,'').replace(Tt,''))}
-function found(x,i,r){x.src=r.previewUrl;x.img=r.artworkUrl100.replace('100x100','400x400');x.thumb=r.artworkUrl100.replace('100x100','150x150');x.ok=1;if(coversOn)setCover(i)}
+function found(x,i,r){x.src=r.previewUrl;x.img=r.artworkUrl100.replace('100x100','400x400');x.thumb=r.artworkUrl100.replace('100x100','150x150');x.ok=1;if(coversOn&&i<M)setCover(i)}
 /* One request per Apple store covers every song with a track number, because Apple limits how many searches a visitor
    can make per minute. Songs use the US store unless they set c (Hong Kong isn't in the US one). Only songs it doesn't return are searched for one by one. */
-function lookups(){const shop=x=>x.c||'us',byId={};
- [...new Set(T.map(shop))].forEach(c=>{byId[c]=jsonp('https://itunes.apple.com/lookup?country='+c+'&id='+T.filter(x=>x.n&&shop(x)===c).map(x=>x.n).join(',')).then(d=>new Map((d.results||[]).map(r=>[r.trackId,r]))).catch(()=>new Map())});
- T.forEach((x,i)=>{x.p=(async()=>{const r=x.n&&(await byId[shop(x)]).get(x.n);if(r&&fits(x,r)){found(x,i,r);return}
-  const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=15&country='+shop(x)+'&term='+encodeURIComponent(x.q)),s=(d.results||[]).find(r=>fits(x,r));if(s)found(x,i,s)})().catch(()=>{}).then(()=>{if(!x.ok){rows[i].classList.add('off');rows[i].querySelector('.trb').disabled=true}})})}
+function lookups(from=0,to=M){const shop=x=>x.c||'us',byId={},ask=T.slice(from,to);
+ [...new Set(ask.map(shop))].forEach(c=>{byId[c]=jsonp('https://itunes.apple.com/lookup?country='+c+'&id='+ask.filter(x=>x.n&&shop(x)===c).map(x=>x.n).join(',')).then(d=>new Map((d.results||[]).map(r=>[r.trackId,r]))).catch(()=>new Map())});
+ ask.forEach((x,k)=>{const i=from+k;x.p=(async()=>{const r=x.n&&(await byId[shop(x)]).get(x.n);if(r&&fits(x,r)){found(x,i,r);return}
+  const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=15&country='+shop(x)+'&term='+encodeURIComponent(x.q)),s=(d.results||[]).find(r=>fits(x,r));if(s)found(x,i,s)})().catch(()=>{}).then(()=>{if(!x.ok&&i<M){rows[i].classList.add('off');rows[i].querySelector('.trb').disabled=true}})})}
+/* everyone's own songs in one request, so Apple isn't told whose Wrapped is open before a song plays */
+let ownAsked=false;
+function lookupOwn(){if(ownAsked||!inited||cur<FIND)return;ownAsked=true;lookups(M,T.length)}
 /* the first playable song at i, walking in direction d */
-async function find(i,d){for(let k=0;k<M;k++){const j=((i+k*d)%M+M)%M,x=T[j];await x.p;if(x.ok)return j}return -1}
+async function find(i,d){if(T[i]&&T[i].own&&T[i].p){await T[i].p;if(T[i].ok)return i}for(let k=0;k<M;k++){const j=((i+k*d)%M+M)%M,x=T[j];await x.p;if(x.ok)return j}return -1}
 function show(j){const x=T[j];$('sT').textContent=x.t;$('sA').textContent='• '+x.a;marquee();$('songline').setAttribute('aria-label',`${x.t} • ${x.a}, player controls`);$('dCover').src=x.img;$('dT').textContent=x.t;$('dA').textContent=x.a+' · '+x.g;rows.forEach((r,n)=>{r.classList.toggle('now',n===j);const b=r.querySelector('.trb');n===j?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
  if('mediaSession'in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:x.t,artist:x.a,album:'FN Wrapped',artwork:[{src:x.img,sizes:'400x400'}]})}catch(e){}}
 const saver=!!(navigator.connection&&navigator.connection.saveData);
 /* load the song that will most likely play next (the next slide's, or the next in the list) into the idle player so it can start instantly. Skipped when the visitor's phone asks sites to save data. */
-async function prep(){if(saver)return;const want=ci,at=cur,up=ci===storySong(cur)?storySong(cur+1):-1;if(up>=0)await T[up].p;const n=up>=0&&T[up].ok?up:await find(ci+1,1);if(at!==cur)return;if(want!==ci||n<0||n===ci)return;const a=deck[1-live];if(!a.paused&&!isSilent(a))return;
+async function prep(){if(saver)return;const want=ci,at=cur,up=ci===storySong(cur)?storySong(cur+1):-1;if(up>=0)await T[up].p;const n=up>=0&&T[up].ok?up:await find(ci<M?ci+1:0,1);if(at!==cur)return;if(want!==ci||n<0||n===ci)return;const a=deck[1-live];if(!a.paused&&!isSilent(a))return;
  prepped=n;a.preload='auto';if(a.src!==T[n].src){a.src=T[n].src;try{a.load()}catch(e){}}rows.forEach((r,i)=>r.classList.toggle('next',i===n))}
 /* switch to song n on the other player, crossfading over sec seconds */
 function swapTo(n,sec,play){const from=live,to=1-live,a=deck[to],b=deck[from];
@@ -1060,12 +1135,12 @@ function swapTo(n,sec,play){const from=live,to=1-live,a=deck[to],b=deck[from];
  prep()}
 /* the slide changed: fade to its song. Waits a moment so flicking through slides doesn't start every song on the way. */
 let followT=0;
-function follow(){clearTimeout(followT);if(!inited)return;followT=setTimeout(async()=>{const at=cur,n=storySong(at);if(n<0||ci<0)return;await T[n].p;if(at!==cur||!T[n].ok)return;if(n===ci)prep();else swapTo(n,XF_STORY,wantPlay&&!userPaused)},180)}
+function follow(){clearTimeout(followT);if(!inited)return;lookupOwn();followT=setTimeout(async()=>{const at=cur,n=storySong(at);if(n<0||ci<0)return;await T[n].p;if(at!==cur||!T[n].ok)return;if(n===ci)prep();else swapTo(n,XF_STORY,wantPlay&&!userPaused)},180)}
 /* a song reached its end: a story's song repeats while its slide is open; on the soundtrack slide, or after picking another song, the list plays on */
 function songOver(sec){if(ci===storySong(cur)&&slides[cur].dataset.song!=='taste')swapTo(ci,sec,!userPaused);else next(1,sec)}
 let busy=false;
-async function next(d,sec){if(busy||!inited)return;busy=true;try{const n=await find(ci+d,d);if(n>=0)swapTo(n,sec,!userPaused)}finally{busy=false}}
-function initMusic(i,picked){if(inited)return;inited=true;$('dA').textContent='Finding songs…';lookups();
+async function next(d,sec){if(busy||!inited)return;busy=true;try{const n=await find(ci<M?(ci+d+M)%M:0,d);if(n>=0)swapTo(n,sec,!userPaused)}finally{busy=false}}
+function initMusic(i,picked){if(inited)return;inited=true;$('dA').textContent='Finding songs…';lookups();lookupOwn();
  find(i,1).then(async n=>{if(n<0){$('dA').textContent='Songs unavailable right now';return}
   /* decide on Web Audio before any real song is loaded: crossOrigin must be set before src */
   await tryWebAudio(T[n].src);
