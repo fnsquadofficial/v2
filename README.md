@@ -56,6 +56,10 @@ The build stops if an edition is missing, has the wrong canonical link, or uses 
 
 **The lock:** until the launch, `/wrapped/` and the latest edition's own link forward to `/launch/`, a countdown page that opens FN Wrapped when the time comes (`hold_until_launch()` and `launch_page()` in `build.py`). Older editions stay open. It goes by the visitor's own clock, and the results are still in the page's source and in this public repository, so it stops peeking, not digging. To see FN Wrapped before the launch, build locally with `at` set to a past time.
 
+**The video button:** `teaserUrl` is the first video. `nextVideo` replaces it on the homepage and `/launch/` from its own `from` time, set five minutes after YouTube makes the video public so nobody lands on a private video.
+
+**Link previews:** WhatsApp and other apps read a page's description without running the lock, so keep totals and names out of the descriptions in the edition's `<head>`.
+
 To move the launch, change `at`, then the dates in the card and update text. Once people have stopped using `/launch/`, delete `wrappedLaunch`, `beforeLaunch` and the teaser picture. That removes the lock and the launch page too.
 
 ## Guide and install pages

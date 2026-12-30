@@ -169,6 +169,7 @@ if (countdowns.length) {
   const tick = () => {
     clearTimeout(timer);
     const left = launch - Date.now();
+    if (Date.now() >= Date.parse(countdowns[0].dataset.nextVideo)) document.documentElement.classList.add("next-video");
     if (left <= 0) {
       document.documentElement.classList.remove("before-wrapped");
       const open = document.querySelector("#open-wrapped");
