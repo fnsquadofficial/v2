@@ -35,7 +35,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
-      status.textContent = "Address copied.";
+      status.textContent = button.closest("#share") ? "Link copied." : "Address copied.";
     } catch {
       status.textContent = "Select the address and copy it manually.";
     }
@@ -53,6 +53,10 @@ if (controls) {
     const content = card.textContent.toLocaleLowerCase();
     return { card, topics, content };
   });
+  // Show a dozen stories at a time. styles.css hides the rest from the first paint, so nothing jumps.
+  const batch = 12;
+  const more = document.querySelector("#more-stories");
+  let shown = batch;
   let topic = "all";
 
   function filterStories() {
@@ -60,15 +64,17 @@ if (controls) {
     let matches = 0;
     for (const { card, topics, content } of stories) {
       const visible = (topic === "all" || topics.includes(topic)) && terms.every(term => content.includes(term));
-      card.hidden = !visible;
       if (visible) matches += 1;
+      card.hidden = !visible || matches > shown;
     }
+    more.hidden = matches <= shown;
     count.textContent = `${matches} ${matches === 1 ? "story" : "stories"}`;
     empty.hidden = matches !== 0;
   }
 
   function selectTopic(nextTopic) {
     topic = nextTopic;
+    shown = batch;
     for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.filter === topic));
     filterStories();
   }
@@ -76,15 +82,39 @@ if (controls) {
   for (const button of filters) {
     button.addEventListener("click", () => selectTopic(button.dataset.filter));
   }
-  search.addEventListener("input", filterStories);
+  search.addEventListener("input", () => {
+    shown = batch;
+    filterStories();
+  });
+  more.addEventListener("click", () => {
+    const next = stories.filter(({ card }) => !card.hidden).length;
+    shown += batch;
+    filterStories();
+    // Carry on from the first new story, for keyboards and screen readers.
+    stories.filter(({ card }) => !card.hidden)[next]?.card.querySelector("h3 a").focus({ preventScroll: true });
+  });
   document.querySelector("#clear-news").addEventListener("click", () => {
     search.value = "";
     selectTopic("all");
     search.focus();
   });
 
+  // Older links point at a story inside the feed (/freakynews/#story-id), so make sure that one is showing.
+  function openLinked() {
+    const place = stories.findIndex(({ card }) => `#${card.id}` === location.hash);
+    if (place < 0) return;
+    search.value = "";
+    selectTopic("all");
+    shown = Math.max(shown, place + 1);
+    filterStories();
+    stories[place].card.scrollIntoView();
+  }
+  addEventListener("hashchange", openLinked);
+
   filterStories();
+  document.querySelector("#stories").dataset.ready = "";
   controls.hidden = false;
+  openLinked();
 }
 
 /* The install page shows the steps for the visitor's device first, and offers one button where the browser supports it. */
