@@ -253,7 +253,7 @@ def layout(route, title, description, body, *, error=False):
 # Each page opens with a colour block, like a slide in FN Wrapped. Pages in the main menu are numbered
 # in menu order and show a story-style progress bar; support and policy pages share the mist tone.
 STORY = ["/", "/freakynews/", "/fn-smp/", "/community/", "/wrapped/", "/about/", "/help/"]
-TONES = {"/": "lime", "/freakynews/": "peri", "/fn-smp/": "lime", "/community/": "peri", "/about/": "lime",
+TONES = {"/": "lime", "/wrapped/": "peri", "/freakynews/": "peri", "/fn-smp/": "lime", "/community/": "peri", "/about/": "lime",
          "/help/": "peri", "/guide/": "peri", "/install/": "lime", "/contact/": "lime", "/404/": "peri"}
 
 
@@ -391,6 +391,17 @@ def launch_card():
       <div><p class="index">{esc(card["label"])}</p><h2 id="launch-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{button(card["cta"], card["teaserUrl"], "ink")}</div></div>
       {launch_panel()}
     </div></section>'''
+
+
+def launch_page():
+    """What people see at the FN Wrapped links until it launches. app.js opens FN Wrapped when the countdown ends."""
+    card = DATA["wrappedLaunch"]
+    weekday = WEEKDAYS[wrapped_launch().weekday()]
+    actions = (f'<span class="before-launch">{button(card["cta"], card["teaserUrl"], "ink")}</span>'
+               f'<a class="button button-ink after-launch" id="open-wrapped" href="/wrapped/">Open FN Wrapped</a>{button("Back to FN Squad", "/")}')
+    return intro("/wrapped/", "FN Wrapped 2025–26", f"Opens<br><em>{weekday}.</em>",
+                 "No peeking. Our year in the group chats is ready, and everyone finds out together. Keep this page open and FN Wrapped starts here when the countdown ends.",
+                 actions, launch_panel())
 
 
 def home_card():
@@ -1133,6 +1144,17 @@ def lock_scripts(page, name):
     return page
 
 
+def hold_until_launch(page):
+    """Send visitors to the launch page until wrappedLaunch. It runs before anything is drawn, so no results flash up.
+
+    This keeps people from peeking, not from digging: the results are still in the page's source and in the public repository.
+    """
+    target = f"{PAGES_BASE_PATH}/launch/"
+    gate = (f"<script>if(Date.now()<Date.parse('{wrapped_launch().isoformat()}')){{document.documentElement.style.display='none';location.replace('{target}')}}</script>"
+            f'<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>')
+    return page.replace("<title>", gate + "<title>", 1)
+
+
 def write_wrapped(output):
     """Check every FN Wrapped edition, then make /wrapped/ open the latest one."""
     folders = sorted(path.name for path in (output / "wrapped").iterdir())
@@ -1148,6 +1170,8 @@ def write_wrapped(output):
         for path in sorted(set(re.findall(r"""\.\./\.\./([^"'`)#\s]*)""", page))):
             if not (output / path).exists():
                 raise SystemExit(f"static/wrapped/{year}/index.html uses static/{path}, which does not exist.")
+        if DATA.get("wrappedLaunch") and year == WRAPPED_EDITIONS[-1]:
+            page = hold_until_launch(page)
         (folder / "index.html").write_text(lock_scripts(page, f"static/wrapped/{year}/index.html"), encoding="utf-8")
     # The page is copied, not redirected, so it opens at once and link previews work. Its address changes to
     # the edition's own before stats.js runs, so copied links stay right and each edition has one set of counts.
@@ -1191,6 +1215,10 @@ def build(output=DIST):
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {script_hashes(f"<script>{MOVED_SCRIPT}</script>")}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
 <body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>{MOVED_SCRIPT}</script></body></html>''')
     write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("/404/", "404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), error=True))
+    if DATA.get("wrappedLaunch"):
+        (output / "launch").mkdir()
+        # error=True keeps it out of search and the sitemap: it only matters until the launch.
+        write_page(output / "launch/index.html", layout("/launch/", "FN Wrapped launch", "FN Wrapped 2025–26 is on its way. See the countdown and watch the teaser.", launch_page(), error=True))
 
     def entry(route):
         lastmod = f"<lastmod>{DATA['updated']}</lastmod>" if route in DATED_ROUTES else ""

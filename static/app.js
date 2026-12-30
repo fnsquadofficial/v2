@@ -160,9 +160,10 @@ if (devices) {
   addEventListener("appinstalled", () => installed("FN Squad is installed", "Look for the FN icon with your other apps."));
 }
 
-/* Homepage: count down to the FN Wrapped launch, then switch the page over without a reload. */
+/* Count down to the FN Wrapped launch. Then the homepage switches over without a reload, and the launch page opens
+   FN Wrapped. The time comes from the page itself, so an older cached theme.js can't bounce people between the two. */
 const countdowns = document.querySelectorAll("[data-countdown]");
-if (countdowns.length && document.documentElement.classList.contains("before-wrapped")) {
+if (countdowns.length) {
   const launch = Date.parse(countdowns[0].dataset.countdown);
   let timer;
   const tick = () => {
@@ -170,6 +171,8 @@ if (countdowns.length && document.documentElement.classList.contains("before-wra
     const left = launch - Date.now();
     if (left <= 0) {
       document.documentElement.classList.remove("before-wrapped");
+      const open = document.querySelector("#open-wrapped");
+      if (open) location.replace(open.href);
       return;
     }
     const minutes = Math.ceil(left / 60000);

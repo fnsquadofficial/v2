@@ -54,7 +54,9 @@ The build stops if an edition is missing, has the wrong canonical link, or uses 
 | Seasonal card is up, but before the launch | The seasonal card, with the launch time and teaser in place of the numbers and the FN Wrapped button |
 | After the launch | The seasonal card with its numbers, and the Squad update itself |
 
-This changes the homepage only. The FN Wrapped page and its menu link stay open the whole time. To move the launch, change `at`, then the dates in the card and update text. After the launch, `wrappedLaunch`, `beforeLaunch` and the teaser picture can be deleted.
+**The lock:** until the launch, `/wrapped/` and the latest edition's own link forward to `/launch/`, a countdown page that opens FN Wrapped when the time comes (`hold_until_launch()` and `launch_page()` in `build.py`). Older editions stay open. It goes by the visitor's own clock, and the results are still in the page's source and in this public repository, so it stops peeking, not digging. To see FN Wrapped before the launch, build locally with `at` set to a past time.
+
+To move the launch, change `at`, then the dates in the card and update text. Once people have stopped using `/launch/`, delete `wrappedLaunch`, `beforeLaunch` and the teaser picture. That removes the lock and the launch page too.
 
 ## Guide and install pages
 
