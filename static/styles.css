@@ -171,13 +171,17 @@ time { white-space:nowrap }
 
 /* Seasonal homepage card. theme.js adds .show-home-card to <html> between the card's dates. */
 .home-card { display:none }
-.show-home-card .home-card { display:block }
+.show-home-card .season-card,.before-wrapped:not(.show-home-card) .launch-card { display:block }
+/* theme.js adds .before-wrapped to <html> until FN Wrapped launches. */
+html:not(.before-wrapped) .before-launch,.before-wrapped .after-launch { display:none }
 .home-card h2 { font-size:var(--fs-h1);line-height:.94;letter-spacing:-.065em;text-transform:uppercase;margin-bottom:var(--s5) }
 .home-card .highlight { padding-bottom:.09em }
 .recap { padding:clamp(20px,2.6vw,32px);border-radius:var(--r);background:var(--black);color:#f1f3e8 }
 .recap ul { display:grid;gap:var(--s4);margin:0;padding:0;list-style:none }
 .recap li { padding-bottom:var(--s4);border-bottom:1px solid #ffffff2e }
+.recap.before-launch li:last-child { padding-bottom:0;border-bottom:0 }
 .recap strong { display:block;color:var(--bgc);font:700 clamp(2rem,3.9vw,3.1rem)/1 var(--headline);letter-spacing:-.05em }
+.recap b { font:inherit;font-variant-numeric:tabular-nums }
 .recap span { display:block;margin-top:6px;font-size:.92rem;font-weight:700 }
 .recap p { margin-top:var(--s4);color:#c3c6b9;font-size:.78rem;line-height:1.5 }
 

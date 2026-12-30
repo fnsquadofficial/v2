@@ -159,3 +159,27 @@ if (devices) {
   });
   addEventListener("appinstalled", () => installed("FN Squad is installed", "Look for the FN icon with your other apps."));
 }
+
+/* Homepage: count down to the FN Wrapped launch, then switch the page over without a reload. */
+const countdowns = document.querySelectorAll("[data-countdown]");
+if (countdowns.length && document.documentElement.classList.contains("before-wrapped")) {
+  const launch = Date.parse(countdowns[0].dataset.countdown);
+  let timer;
+  const tick = () => {
+    clearTimeout(timer);
+    const left = launch - Date.now();
+    if (left <= 0) {
+      document.documentElement.classList.remove("before-wrapped");
+      return;
+    }
+    const minutes = Math.ceil(left / 60000);
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor(minutes / 60) % 24;
+    const text = days ? `${days}d ${hours}h ${minutes % 60}m` : hours ? `${hours}h ${minutes % 60}m` : `${minutes} min`;
+    for (const countdown of countdowns) countdown.textContent = text;
+    timer = setTimeout(tick, left % 60000 || 60000);
+  };
+  tick();
+  // Phones pause timers in the background, so catch up when the page is opened again.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+}

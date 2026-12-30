@@ -44,6 +44,18 @@ The build stops if an edition is missing, has the wrong canonical link, or uses 
 
 `homeCard` in `content/reference.json` is a card under the homepage hero that shows and hides itself. It appears at midnight on `from` and disappears after `until` ends, both in Malaysian time, so it can be merged early. The three numbers are read from the FN Wrapped edition named in `wrappedYear`, so refreshing Wrapped refreshes the card. To see it before its date, set `from` to today in your local copy and rebuild. To remove it, delete `homeCard`.
 
+## FN Wrapped launch
+
+`wrappedLaunch` in `content/reference.json` holds the launch time (`at`, Malaysian time) and the teaser link. It needs no deploy at launch time, because each visitor's browser switches the homepage over by itself:
+
+| When | Homepage |
+| --- | --- |
+| Before the launch | A launch card with a countdown and the teaser. A Squad update shows its `beforeLaunch` version |
+| Seasonal card is up, but before the launch | The seasonal card, with the launch time and teaser in place of the numbers and the FN Wrapped button |
+| After the launch | The seasonal card with its numbers, and the Squad update itself |
+
+This changes the homepage only. The FN Wrapped page and its menu link stay open the whole time. To move the launch, change `at`, then the dates in the card and update text. After the launch, `wrappedLaunch`, `beforeLaunch` and the teaser picture can be deleted.
+
 ## Guide and install pages
 
 - `/guide/` (`guide()` in `build.py`) explains which group is for what, how the website works and how to use FN Wrapped. Update it when a group, page or Wrapped control changes.

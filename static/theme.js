@@ -29,6 +29,8 @@
   // The build fills these in. Deciding here, before the page is drawn, means nothing jumps when the card appears.
   const now = Date.now();
   if (now >= Date.parse("__HOME_CARD_FROM__") && now < Date.parse("__HOME_CARD_END__")) root.classList.add("show-home-card");
+  // Until FN Wrapped launches (wrappedLaunch), the homepage shows the launch time and teaser. app.js switches it over.
+  if (now < Date.parse("__WRAPPED_LAUNCH__")) root.classList.add("before-wrapped");
 
   setTheme(preference === "dark" || preference === "light" ? preference : systemChoice());
   systemTheme.addEventListener("change", () => {
