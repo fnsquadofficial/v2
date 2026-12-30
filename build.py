@@ -369,15 +369,33 @@ def wrapped_launch():
     return datetime.fromisoformat(f'{launch["at"]}:00+08:00') if launch else None
 
 
+def video_links(make):
+    """The FN Wrapped video link. With nextVideo there are two, and theme.js shows the second from its time on.
+
+    make(label, url, extra class) draws one link.
+    """
+    launch = DATA["wrappedLaunch"]
+    later = launch.get("nextVideo")
+    if not later:
+        return make(launch["cta"], launch["teaserUrl"], "")
+    return make(launch["cta"], launch["teaserUrl"], " video-first") + make(later["cta"], later["url"], " video-next")
+
+
+def video_button():
+    return video_links(lambda label, url, extra: button(label, url, "ink" + extra))
+
+
 def launch_panel():
     """The dark box with the launch day, time and a countdown (app.js fills the countdown in)."""
     at = wrapped_launch()
     clock = f"{at.hour % 12 or 12}:{at.minute:02} {'AM' if at.hour < 12 else 'PM'}"
     day = at.date().isoformat()
+    later = DATA["wrappedLaunch"].get("nextVideo")
+    switch = f' data-next-video="{later["from"]}:00+08:00"' if later else ""
     rows = [
         (time_tag(day, short=True), f"{WEEKDAYS[at.weekday()]}, FN Wrapped launch day"),
         (f'<time datetime="{at.isoformat()}">{clock}</time>', "Malaysian time"),
-        (f'<b data-countdown="{at.isoformat()}">&nbsp;</b>', "to go"),
+        (f'<b data-countdown="{at.isoformat()}"{switch}>&nbsp;</b>', "to go"),
     ]
     return f'''<div class="recap before-launch"><ul role="list">{"".join(f"<li><strong>{value}</strong> <span>{label}</span></li>" for value, label in rows)}</ul></div>'''
 
@@ -388,7 +406,7 @@ def launch_card():
     if not card:
         return ""
     return f'''<section class="home-card launch-card block" data-tone="peri" aria-labelledby="launch-card-title"><div class="block-grid">
-      <div><p class="index">{esc(card["label"])}</p><h2 id="launch-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{button(card["cta"], card["teaserUrl"], "ink")}</div></div>
+      <div><p class="index">{esc(card["label"])}</p><h2 id="launch-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{video_button()}</div></div>
       {launch_panel()}
     </div></section>'''
 
@@ -397,7 +415,7 @@ def launch_page():
     """What people see at the FN Wrapped links until it launches. app.js opens FN Wrapped when the countdown ends."""
     card = DATA["wrappedLaunch"]
     weekday = WEEKDAYS[wrapped_launch().weekday()]
-    actions = (f'<span class="before-launch">{button(card["cta"], card["teaserUrl"], "ink")}</span>'
+    actions = (f'<span class="before-launch">{video_button()}</span>'
                f'<a class="button button-ink after-launch" id="open-wrapped" href="/wrapped/">Open FN Wrapped</a>{button("Back to FN Squad", "/")}')
     return intro("/wrapped/", "FN Wrapped 2025–26", f"Opens<br><em>{weekday}.</em>",
                  "No peeking. Our year in the group chats is ready, and everyone finds out together. Keep this page open and FN Wrapped starts here when the countdown ends.",
@@ -423,13 +441,14 @@ def home_card():
     rows = "".join(f"<li><strong>{value}</strong> <span>{label}</span></li>" for value, label in facts)
     launch = DATA.get("wrappedLaunch")
     action = button(card["cta"], f"/wrapped/{year}/", "ink")
-    before = after = ""
+    before = after = note = ""
     if launch:
         after = " after-launch"
         before = launch_panel()
-        action = f'<span class="after-launch">{action}</span><span class="before-launch">{button(launch["cta"], launch["teaserUrl"], "ink")}</span>'
+        note = f' <span class="after-launch">{esc(card["afterLaunch"])}</span>' if card.get("afterLaunch") else ""
+        action = f'<span class="after-launch">{action}</span><span class="before-launch">{video_button()}</span>'
     return f'''<section class="home-card season-card block" data-tone="peri" aria-labelledby="home-card-title"><div class="block-grid">
-      <div><p class="index">{esc(card["label"])}</p><h2 id="home-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}</p><div class="actions">{action}</div></div>
+      <div><p class="index">{esc(card["label"])}</p><h2 id="home-card-title">{esc(card["title"])}<br><em class="highlight">{esc(card["highlight"])}</em></h2><p class="lede">{esc(card["body"])}{note}</p><div class="actions">{action}</div></div>
       {before}<div class="recap{after}"><ul role="list">{rows}</ul><p>{apps} group chats, counted to {time_tag(recap["counted"])}</p></div>
     </div></section>'''
 
@@ -453,6 +472,8 @@ def update_card(item, extra=""):
     else:
         art = '<div class="wrapped-art" aria-hidden="true"><span>FN</span><strong>Wrapped</strong><small>2025–26</small></div>'
     action = link(item["cta"], item["url"], cls="text-link", arrow=True) if item.get("url") else ""
+    if item.get("url") and item["url"] == DATA.get("wrappedLaunch", {}).get("teaserUrl"):
+        action = video_links(lambda label, url, more: link(label, url, cls="text-link" + more, arrow=True))
     return f'<article class="update-card{extra}"><div class="update-art">{art}</div><div class="update-body">{time_tag(item["date"])}<h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p>{action}</div></article>'
 
 
@@ -602,7 +623,7 @@ def help_page():
         ("Joining and updates", [
             ("I’m new. Where should I start?", f'<p>Start with the {link("FN Squad Discord", DISCORD, mark="discord")}. Read <code>#rules</code> first, then say hi. Your phone number isn’t shown to other members there. Check the {link("age requirements", DISCORD_AGE)} for your country.</p>'),
             ("Which WhatsApp group is the main one?", f'<p>{link("FreakyHomie", platform_links("main"), mark="whatsapp")} is the main FN Squad WhatsApp group. {GROUP_NOTE}</p>'),
-            ("What is FN Wrapped?", '<p><a href="/wrapped/2026/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards and a soundtrack. Music previews load only if you turn sound on. See the <a href="/privacy/#wrapped-stats">privacy notice</a>.</p>'),
+            ("What is FN Wrapped?", '<p><a href="/wrapped/2026/">FN Wrapped 2025–26</a> is a look back at the squad’s year in our group chats, with stats, awards, squad lore and a soundtrack. After the last story you can look up your own Wrapped. Music previews load only if you turn sound on. See the <a href="/privacy/#wrapped-stats">privacy notice</a>.</p>'),
             ("Where do I follow announcements?", f'<p>Follow the {link("FreakyNews WhatsApp channel", platform_links("news"))} for news and {link("FN Squad Updates", platform_links("updates"))} for community announcements.</p>'),
             ("Why can’t I open the FN Squad WhatsApp channel?", '<p>Since <time datetime="2026-10-18">18 October 2026</time>, WhatsApp has closed the FN Squad channel for Belarus (+375) phone numbers after a copyright claim. It works everywhere else. If you are outside Belarus and still can’t open it, update WhatsApp and try the link again. See the <a href="/legal/#notices">service notice</a>.</p>'),
         ]),
@@ -678,7 +699,7 @@ def guide():
       ])}
     </section>
     <section class="section" id="wrapped">{section_head("How FN Wrapped works", "Our year in the group chats, told as full-screen stories.", link("Open FN Wrapped", "/wrapped/", cls="text-link", arrow=True))}
-      <ol class="steps"><li><h3>Press Start</h3><p>Choose <strong>Start with sound</strong> for a song on each story, or <strong>Start without sound</strong>. With sound on, the previews come from Apple.</p></li><li><h3>Move through it</h3><p>Tap <strong>Next</strong> or the right side of the screen. Tap the left side to go back. On a computer, scroll or use the arrow keys.</p></li><li><h3>See more, then share</h3><p>Tap <strong>More</strong> for the details behind a story. Near the end, <strong>Save image</strong> keeps your summary card.</p></li><li><h3>Find your own</h3><p>After the last story, tap <strong>Now find your own Wrapped</strong> and type any name you go by. You get your own stories and a card to share.</p></li></ol>
+      <ol class="steps"><li><h3>Press Start</h3><p>Choose <strong>Start with sound</strong> for a song on each story, or <strong>Start without sound</strong>. With sound on, the previews come from Apple.</p></li><li><h3>Move through it</h3><p>Tap <strong>Next</strong> or the right side of the screen. Tap the left side to go back. On a computer, scroll or use the arrow keys.</p></li><li><h3>See more, then share</h3><p>Tap <strong>More</strong> for the details behind a story. Near the end, <strong>Save image</strong> keeps your summary card.</p></li><li><h3>Find your own</h3><p>After the last story, tap <strong>Now find your own Wrapped</strong> and type any name you go by. You get your own stories, your lore and a card to share.</p></li></ol>
       {faq([
           ("Can I jump to one story?", "<p>Yes. Tap the arrow at the top left to see every story, then pick one. <strong>Auto-play</strong> is there too, if you want it to move by itself.</p>"),
           ("Why can’t it find me, or why is a story missing a number?", "<p>The search only knows members named in FN Wrapped. If you are not in it and want to be, ask an admin. When someone has too few messages for a fair answer, the story says so and gives the reason.</p>"),
@@ -821,7 +842,7 @@ def about():
           <p>All four leaders agreed to use V2 as the sole official FN Squad website, confirmed on <time datetime="2026-11-17">17 November 2026</time>. The earlier websites remain available as historical archives.</p>
           <p>V2 first launched with a frosted Liquid Glass header. It reworked the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
           <p>FreakyNews search and topic filters run in the browser. Saved links to the old page URLs lead to the new pages.</p>
-          <p>In <time datetime="2026-12">December 2026</time>, V2 added <a href="/wrapped/2026/">FN Wrapped 2025–26</a>, a look back at the squad’s year, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, and a dark header and footer. Dates and times are written the Malaysian way, such as 29 December 2026 and 10:00 PM.</p>
+          <p>In <time datetime="2026-12">December 2026</time>, V2 added <a href="/wrapped/2026/">FN Wrapped 2025–26</a>, a look back at the squad’s year where members can look up their own Wrapped, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, and a dark header and footer. Dates and times are written the Malaysian way, such as 29 December 2026 and 10:00 PM.</p>
           <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div>
         </li>
       </ol>
@@ -1038,6 +1059,13 @@ def validate_content():
         if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", str(launch.get("at"))):
             errors.append("wrappedLaunch: at must look like 2027-01-01T21:00, in Malaysian time")
         check_url("wrappedLaunch teaserUrl", launch.get("teaserUrl"))
+        later = launch.get("nextVideo")
+        if later:
+            if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", str(later.get("from"))):
+                errors.append("wrappedLaunch nextVideo: from must look like 2026-12-31T21:05, in Malaysian time")
+            check_url("wrappedLaunch nextVideo", later.get("url"))
+            if not later.get("cta"):
+                errors.append("wrappedLaunch nextVideo: missing cta (the button text)")
     card = DATA.get("homeCard")
     if card:
         for key in ("from", "until", "label", "title", "highlight", "body", "wrappedYear", "cta"):
@@ -1194,8 +1222,10 @@ def build(output=DIST):
     start = f'{card["from"]}T00:00:00+08:00' if card else ""
     end = f'{date.fromisoformat(card["until"]) + timedelta(days=1)}T00:00:00+08:00' if card else ""
     launch = wrapped_launch().isoformat() if DATA.get("wrappedLaunch") else ""
+    later = DATA.get("wrappedLaunch", {}).get("nextVideo")
+    video = f'{later["from"]}:00+08:00' if later else ""
     theme = output / "theme.js"
-    theme.write_text(theme.read_text(encoding="utf-8").replace("__HOME_CARD_FROM__", start).replace("__HOME_CARD_END__", end).replace("__WRAPPED_LAUNCH__", launch), encoding="utf-8")
+    theme.write_text(theme.read_text(encoding="utf-8").replace("__HOME_CARD_FROM__", start).replace("__HOME_CARD_END__", end).replace("__WRAPPED_LAUNCH__", launch).replace("__NEXT_VIDEO__", video), encoding="utf-8")
     minify(output)
 
     def write_page(path, document):

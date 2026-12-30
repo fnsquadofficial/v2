@@ -31,6 +31,8 @@
   if (now >= Date.parse("__HOME_CARD_FROM__") && now < Date.parse("__HOME_CARD_END__")) root.classList.add("show-home-card");
   // Until FN Wrapped launches (wrappedLaunch), the homepage shows the launch time and teaser. app.js switches it over.
   if (now < Date.parse("__WRAPPED_LAUNCH__")) root.classList.add("before-wrapped");
+  // The launch card's second video (nextVideo) replaces the first once it is public.
+  if (now >= Date.parse("__NEXT_VIDEO__")) root.classList.add("next-video");
 
   setTheme(preference === "dark" || preference === "light" ? preference : systemChoice());
   systemTheme.addEventListener("change", () => {

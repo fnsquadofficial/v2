@@ -5,9 +5,14 @@
     "label": "Coming up",
     "title": "FN Wrapped",
     "highlight": "lands Friday.",
-    "body": "Who talked the most? What did we never shut up about? Our 2025–26 in the group chats, told as stories you tap through. Everyone finds out together.",
+    "body": "Who talked the most? What did we never shut up about? Our 2025–26 in the group chats, told as stories you tap through. One of them might be yours. Everyone finds out together.",
     "teaserUrl": "https://youtube.com/shorts/gM-AQGe5KbY",
-    "cta": "Watch the teaser"
+    "cta": "Watch the teaser",
+    "nextVideo": {
+      "from": "2026-12-31T21:05",
+      "url": "https://youtube.com/shorts/z-YNG9WCyJ0",
+      "cta": "Watch the release video"
+    }
   },
   "homeCard": {
     "from": "2027-01-01",
@@ -16,6 +21,7 @@
     "title": "Happy new year.",
     "highlight": "Hello, 2027.",
     "body": "The squad’s loudest year so far is in the books. We opened FN SMP, launched a new website and barely put the group chat down.",
+    "afterLaunch": "FN Wrapped has all of it, and you can look up your own at the end.",
     "wrappedYear": "2026",
     "cta": "Open FN Wrapped"
   },
@@ -544,16 +550,16 @@
     {
       "date": "2027-01-01",
       "title": "FN Wrapped 2025–26 is here",
-      "body": "Four apps, thousands of messages and one very loud squad. Press Start, turn the sound on and find out who’s #1. Then save your summary card and send it to the group.",
+      "body": "Four apps, thousands of messages and some very real squad lore. Press Start and find out who’s #1. After the last story, type your name to look up your own Wrapped, then send your card to the group.",
       "url": "/wrapped/2026/",
       "cta": "Open FN Wrapped",
       "art": "wrapped",
       "beforeLaunch": {
         "date": "2026-12-30",
         "title": "FN Wrapped lands on 1 January 2027",
-        "body": "Who’s #1? Find out on Friday, 1 January 2027 at 9:00 PM, Malaysian time. The official teaser is out now on our YouTube channel.",
+        "body": "Who’s #1? Find out on Friday, 1 January 2027 at 9:00 PM, Malaysian time. Get ready with the video on our YouTube channel.",
         "url": "https://youtube.com/shorts/gM-AQGe5KbY",
-        "cta": "Watch the teaser on YouTube",
+        "cta": "Watch the teaser",
         "image": "/assets/updates/fn-wrapped-teaser.webp",
         "imageAlt": "FN Wrapped teaser artwork asking “Who’s #1?”, with the name in first place hidden"
       }
