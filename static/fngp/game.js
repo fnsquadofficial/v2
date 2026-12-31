@@ -192,8 +192,11 @@ function wall(k){const c=k.c,sd=c.d>0?1:-1,w=T.wall[sd][c.i],o=Math.abs(c.d)-w+.
 /* ---------- one step of the whole race ---------- */
 const prog=k=>(k.lap-1)*L+k.c.s;
 function tick(dt){G.clock+=dt;
-  if(G.phase==='lights'){G.lt+=dt;const r=Math.min(5,Math.floor(G.lt/.9));if(r>G.reds){G.reds=r;SOUND.play('knock',.3,.62)}for(const k of G.cars){k.c.rpm+=((k.me&&!(keys.has('u')||pedT||conf.help==='full')?4200:11700+Math.sin(G.clock*19)*60)-k.c.rpm)*.03}
-    if(G.lt>4.5+G.hold){G.phase='go';G.reds=0;G.lightsT=1.5;say('Go!','',1.1)}return}
+  if(G.phase==='lights'){
+    // give the sounds up to 3 seconds to arrive, so the first light isn't silent
+    if(!G.sim&&!SOUND.ready&&G.lt<.9&&(G.wait=(G.wait||0)+dt)<3)G.lt-=dt;
+    G.lt+=dt;const r=Math.min(5,Math.floor(G.lt));if(r>G.reds){G.reds=r;SOUND.play('light',.8)}for(const k of G.cars){k.c.rpm+=((k.me&&!(keys.has('u')||pedT||conf.help==='full')?4200:11700+Math.sin(G.clock*19)*60)-k.c.rpm)*.03}
+    if(G.lt>5+G.hold){G.phase='go';G.reds=0;G.lightsT=1.5;say('Go!','',1.1)}return}
   if(!G.over||G.sim)G.t+=dt;if(G.lightsT){G.lightsT-=dt;if(G.lightsT<=0){G.lightsT=0;G.reds=null}}
   for(const k of G.cars){const c=k.c;k.free=Math.max(0,(k.free||0)-dt);
     // slipstream and dirty air

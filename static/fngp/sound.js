@@ -1,9 +1,9 @@
 /* All sound in the game comes from real recordings: sounds.mp3 holds the clips, music.mp3 the soundtrack.
    Sources and licences are listed in index.html ("How real is it?"). tools/sound/make_sounds.py cuts them and writes CLIPS:
    name:[start, length, and for engine loops the engine speed on the recording]. Files load on the first tap or key. */
-const CLIPS={idle:[0.25,3.2946,3133],mid:[3.8946,1.156,7432],high:[5.4006,0.7156,9520],near:[6.4662,0.8631,9910],up:[7.5293,0.173,10280],pop:[7.9023,0.041],kerbs:[8.2933,1.6,20],kerbf:[10.2433,1.2,50],thud:[11.6433,0.092],skid:[12.0853,1.5373],lock:[13.8226,0.77],gravel:[14.9426,4.9873],grass:[20.2799,3.0712],road:[23.7011,4.1905],crash:[28.0916,2.24],metal:[30.5316,1.44],knock:[32.1716,0.45],rain:[32.9716,7.4824],thunder:[40.654,8.7],radio:[49.554,1.0913]};
+const CLIPS={idle:[0.25,3.2946,3133],mid:[3.8946,1.156,7432],high:[5.4006,0.7156,9520],near:[6.4662,0.8631,9910],up:[7.5293,0.173,10280],pop:[7.9023,0.041],kerbs:[8.2933,1.6,20],kerbf:[10.2433,1.2,50],thud:[11.6433,0.092],skid:[12.0853,1.5373],lock:[13.8226,0.77],gravel:[14.9426,4.9873],grass:[20.2799,3.0712],road:[23.7011,4.1905],crash:[28.0916,2.24],metal:[30.5316,1.44],knock:[32.1716,0.45],light:[32.8216,0.558],rain:[33.7296,7.4824],thunder:[41.412,8.7],radio:[50.312,1.0913]};
 const MUSIC_LEN=44.13794;
-const SOUND=(()=>{let C=null,S=null,M=null,o={},on=true,music=true,scene='menu',V={},lastLock=0,nextThunder=0,rev=4200,lastRev=4200,gear=1,blip=-9,cut=-9,nCar=null,nGear=1,onKerb=false,push=0,lift=0,wasThr=0,wasBrk=false,mSrc=null;
+const SOUND=(()=>{let C=null,S=null,M=null,o={},on=true,music=true,scene='menu',V={},lastLock=0,nextThunder=0,failed=false,rev=4200,lastRev=4200,gear=1,blip=-9,cut=-9,nCar=null,nGear=1,onKerb=false,push=0,lift=0,wasThr=0,wasBrk=false,mSrc=null;
 const LEVEL={menu:0,run:1,pause:0,done:0},MUSIC={menu:.55,run:.34,pause:.2,done:.5},clamp=(x,a,b)=>x<a?a:x>b?b:x,ease=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const set=(p,v,k=.03)=>p.setTargetAtTime(v,C.currentTime,k),gain=(to,v=0)=>{const g=C.createGain();g.gain.value=v;g.connect(to);return g},pan=to=>{if(!C.createStereoPanner)return null;const p=C.createStereoPanner();p.connect(to);return p};
 const get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const p=C.decodeAudioData(b,y,n);p&&p.catch&&p.catch(()=>{})}));
@@ -24,13 +24,13 @@ function init(){if(!C){try{C=new(window.AudioContext||window.webkitAudioContext)
     const comp=C.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=6;comp.attack.value=.004;comp.release.value=.2;
     // a soft ceiling, so a crash on top of a full-throttle engine never crackles
     const top=C.createWaveShaper(),cv=new Float32Array(1025);for(let i=0;i<1025;i++)cv[i]=.95*Math.tanh((i/512-1)*2.2);top.curve=cv;const trim=gain(top,.3);comp.connect(trim);top.connect(C.destination);o.master=gain(comp);o.fx=gain(o.master);o.ui=gain(o.master,1);o.mus=gain(o.master);o.mlp=C.createBiquadFilter();o.mlp.type='lowpass';o.mlp.connect(o.mus);
-    get('sounds.mp3').then(b=>{S=b;build()}).catch(()=>{});wantMusic();mix()}
+    get('sounds.mp3').then(b=>{S=b;build()}).catch(()=>{failed=true});wantMusic();mix()}
   if(C.state!=='running'&&!document.hidden)C.resume().catch(()=>{})}
 for(const e of['pointerdown','pointerup','keydown'])addEventListener(e,init,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(C)document.hidden?C.suspend().catch(()=>{}):C.resume().catch(()=>{})});
 // one clip, once. v: loudness, rate: pitch and speed, p: -1 left to 1 right
 function play(name,v=1,rate=1,p=0,to=o.fx){if(!S||!on||!CLIPS[name])return;const[t,len]=CLIPS[name],s=C.createBufferSource(),g=C.createGain(),q=p&&pan(to);s.buffer=S;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(q||to);if(q)q.pan.value=clamp(p,-1,1);s.start(0,t,len)}
-return{init,play:(n,v,r,p)=>play(n,v,r,p),ui:(n,v,r)=>play(n,v,r,0,o.ui),
+return{init,get ready(){return!!S||!on||!C||failed},play:(n,v,r,p)=>play(n,v,r,p),ui:(n,v,r)=>play(n,v,r,0,o.ui),
   get on(){return on},set on(v){on=v;mix()},get music(){return music},set music(v){music=v;if(C&&v)wantMusic();mix()},
   scene(s){scene=s;mix();if(s!=='run')nextThunder=0},
   // every frame: c is your car, near the closest rival with its distance and side
