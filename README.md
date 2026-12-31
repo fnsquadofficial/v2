@@ -19,6 +19,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | `SECURITY.md` | How to report a security problem privately | Yes |
 | `scripts/check_site.py` | Checks run on the build before every deploy and pull request | Yes |
 | `scripts/make_fonts.py` | Makes the small font files. Only needed when a font changes | Yes |
+| `scripts/make_news_cards.cjs` | Makes the FreakyNews link preview pictures. Only needed when a topic is added | Yes |
 | `dist/` | The built site. Recreated from scratch on every build and not committed | No |
 
 FN Grand Prix (`static/sepang/`) is a 2D race game in plain canvas and JavaScript, with no libraries. `track.js` and `scenery.js` are generated map data. `RECORDS` and `SRC` in `game.js` hold the real lap records and their sources; `CAR` in `physics.js` holds the car. Like FN Wrapped it is kept out of search engines and has its own Content-Security-Policy. It saves settings and best laps in the browser only.
@@ -41,6 +42,20 @@ To start the 2027 edition:
 3. Add `"2027"` to the end of `WRAPPED_EDITIONS` in `build.py`. When that reaches `main`, `/wrapped/` opens 2027 and 2026 stays where it is.
 
 The build stops if an edition is missing, has the wrong canonical link, or uses a shared font, logo or script that no longer exists.
+
+## FreakyNews
+
+Add a story to `stories` in `content/reference.json` and update `updated`. The build then makes everything from that one entry:
+
+- **The feed** (`/freakynews/`), newest first. `app.js` shows 12 stories at a time; without JavaScript they are all listed. Older links to a story inside the feed (`/freakynews/#story-id`) still work.
+- **The story's own page** (`/freakynews/story-id/`, `story_page()` in `build.py`), with its source, what its label means, a WhatsApp share button and related stories. The address comes from `id`, so don't change an `id` after publishing, and don't delete old stories, or shared links break.
+- **The homepage block** with the five newest stories, the sitemap, and the RSS feed (`/freakynews/feed.xml`, the 20 newest).
+
+Link previews use one picture per topic, `static/assets/og-news-TOPIC.png`, picked by the story's first topic. To add a topic, add it to `TOPICS` in `build.py` and to `scripts/make_news_cards.cjs`, then run that script.
+
+## Homepage hero
+
+The hero shows three special edition logos as a stack of cards. To feature a new edition, change `HERO_EDITIONS` in `build.py` (the last one sits in front). Each needs its `-480.webp` and `-640.webp` copies in `static/assets/updates/`.
 
 ## Seasonal homepage card
 
@@ -109,7 +124,7 @@ After the finale, visitors can type a name and get eight more screens: the searc
 
 ## Keeping it light
 
-A first visit to most pages downloads about 40 KB. To keep it that way:
+A first visit to most pages downloads about 40 KB. The homepage adds about 35 KB for the hero pictures, and loads the rest as you scroll. To keep it that way:
 
 - **Fonts:** Manrope and Space Grotesk are cut to the weights and characters the design uses. Accents and rare symbols sit in the `-ext` files, which browsers fetch only when a page needs them. Manrope covers weights 500 to 800 and Space Grotesk is 700 only; to change that, run `scripts/make_fonts.py`.
 - **Icons:** the build joins `static/assets/*.svg` into one `icons.svg`. A new icon must be `<svg xmlns viewBox fill>` with plain shapes inside.

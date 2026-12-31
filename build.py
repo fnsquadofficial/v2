@@ -15,6 +15,7 @@ import shutil
 from base64 import b64encode
 from datetime import date, datetime, timedelta
 from hashlib import sha256
+from email.utils import format_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -153,7 +154,12 @@ def brand():
 
 
 def navigation(routes, current=""):
-    return "".join(f'<a href="{url}"' + (' aria-current="page"' if url == current else '') + f'>{title}</a>' for title, url in routes.items())
+    """Menu links. A FreakyNews story lights up FreakyNews, as the section it is in rather than the page itself."""
+    def mark(url):
+        if url == current:
+            return ' aria-current="page"'
+        return ' aria-current="true"' if url == "/freakynews/" and current.startswith(url) else ""
+    return "".join(f'<a href="{url}"{mark(url)}>{title}</a>' for title, url in routes.items())
 
 
 def footer_socials():
@@ -162,11 +168,11 @@ def footer_socials():
     return "".join(link(name, accounts[name], cls="footer-social-link", mark=name.lower()) for name in featured)
 
 
-def structured_data(route, name, description):
+def structured_data(route, name, description, extra=()):
     """JSON-LD for search engines. Data blocks are not executed, so the CSP does not apply to them."""
     page = {"@type": "WebPage", "@id": f"{PAGES_URL}{route}", "url": f"{PAGES_URL}{route}", "name": name,
             "description": description, "inLanguage": "en-MY", "isPartOf": {"@id": f"{PAGES_URL}/#website"}}
-    graph = [page]
+    graph = [page, *extra]
     if route == "/":
         graph += [
             {"@type": "Organization", "@id": f"{PAGES_URL}/#organization", "name": SITE_NAME, "url": f"{PAGES_URL}/",
@@ -180,14 +186,17 @@ def structured_data(route, name, description):
     return '<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>"
 
 
-def layout(route, title, description, body, *, error=False):
+def layout(route, title, description, body, *, error=False, share=None, extra=()):
+    """One whole page. share is (picture, alt text) for link previews, and extra is more structured data."""
     name = title if route == "/" else f"{title} · {SITE_NAME}"
-    og_image, og_alt = ("og-fn-smp.png", "FN SMP logo") if route == "/fn-smp/" else ("og-fn-squad.png", "FN Squad logo")
+    og_image, og_alt = share or (("og-fn-smp.png", "FN SMP logo") if route == "/fn-smp/" else ("og-fn-squad.png", "FN Squad logo"))
     if error:
         indexing = '<meta name="robots" content="noindex">'
     else:
         indexing = (f'<link rel="canonical" href="{PAGES_URL}{route}">\n  <meta property="og:url" content="{PAGES_URL}{route}">'
-                    f'\n  {structured_data(route, name, description)}')
+                    f'\n  {structured_data(route, name, description, extra)}')
+    if route.startswith("/freakynews/"):
+        indexing += f'\n  <link rel="alternate" type="application/rss+xml" title="FreakyNews" href="{PAGES_URL}/freakynews/feed.xml">'
     preload = "".join(f'\n  <link rel="preload" href="/assets/{font}" as="font" type="font/woff2" crossorigin>' for font in FONTS)
     support_links = {**SUPPORT, "Terms of use": "/terms/", "Editorial standards": "/editorial/"}
     return f"""<!doctype html>
@@ -202,7 +211,7 @@ def layout(route, title, description, body, *, error=False):
   {indexing}
   <meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{'article' if extra else 'website'}">
   <meta property="og:site_name" content="{SITE_NAME}">
   <meta property="og:locale" content="en_MY">
   <meta property="og:title" content="{esc(name)}">
@@ -304,18 +313,32 @@ def document(route, title, description, entries, malay=""):
     <div class="prose">{''.join(writing_section(*entry) for entry in entries)}{malay}</div></div>'''
 
 
+CHAT_ART = f'<div class="chat-visual"><div>{icon("discord")}</div><div>{icon("whatsapp")}</div></div>'
+# The special edition logos in the homepage hero, back to front. Each needs -480 and -640 copies in static/assets/updates/.
+HERO_EDITIONS = ("fn-logo-vice-edition", "fn-logo-doomsday-edition", "fn-logo-battleworld-edition")
+
+
+def edition_art():
+    """The homepage hero picture: our own special edition logos as a loose stack of cards."""
+    cards = "".join(f'<img src="/assets/updates/{name}-480.webp" srcset="/assets/updates/{name}-480.webp 480w, /assets/updates/{name}-640.webp 640w" '
+                    # Phones have very dense screens, so a smaller hint is still sharp.
+                    f'sizes="(max-width: 640px) 110px, 340px" width="480" height="300" alt="" decoding="async"{" fetchpriority=high" if name == HERO_EDITIONS[-1] else ""}>'
+                    for name in HERO_EDITIONS)
+    return f'<div class="editions" aria-hidden="true">{cards}</div>'
+
+
 def home():
     projects = [
         ("smp", "Minecraft", "FN SMP", "Explore our Minecraft community, server rules and whitelist process.", "/fn-smp/"),
-        ("news", "News & culture", "FreakyNews", "Catch up on gaming, tech and culture, with links to the original sources.", "/freakynews/"),
         ("community", "Chat & updates", "Community", "Find our WhatsApp groups, Discord server and announcement channels.", "/community/"),
+        ("race", "Browser game", "FN Grand Prix", "Race the squad at Sepang and chase real lap records. Nothing to install.", "/sepang/"),
     ]
     art = {
         "smp": '<img src="/assets/fn-smp-logo-256.webp" alt="" width="100" height="100" loading="lazy" decoding="async">',
-        "news": '<div class="news-stamp"><span>Freaky</span><strong>News</strong></div>',
-        "community": f'<div class="chat-visual"><div>{icon("discord")}</div><div>{icon("whatsapp")}</div></div>',
+        "community": CHAT_ART,
+        "race": '<img src="/assets/updates/fn-grand-prix-480.webp" alt="" width="480" height="300" loading="lazy" decoding="async">',
     }
-    cards = "".join(f'''<a class="project-card" id="{"smp" if key == "smp" else url.strip("/")}" href="{url}"><div class="project-art art-{key}" aria-hidden="true">{art[key]}</div><div class="project-body"><span class="meta-label">{kind}</span><h3>{title}</h3><p>{desc}</p><span class="circle-arrow" aria-hidden="true"><span class="arrow arrow-up"></span></span></div></a>''' for key, kind, title, desc, url in projects)
+    cards = "".join(f'''<a class="project-card" id="{"smp" if key == "smp" else url.strip("/")}" href="{url}"><div class="project-art art-{key}" aria-hidden="true">{art[key]}</div><div class="project-body"><span class="meta-label">{kind}</span><h3>{title}</h3><p>{desc}</p><span class="circle-arrow" aria-hidden="true"><span class="arrow arrow-right"></span></span></div></a>''' for key, kind, title, desc, url in projects)
     return f'''
     <section class="hero block" data-tone="lime" aria-labelledby="home-title">
       {progress("/")}
@@ -326,23 +349,21 @@ def home():
           <p class="lede">Play Minecraft, catch up with FreakyNews, or find the squad on Discord and WhatsApp.</p>
           <div class="actions">{button("Join Discord", DISCORD, "discord", "discord")}{button("Find your group", "/community/#official-links")}</div>
         </div>
-        <div class="block-art" aria-hidden="true">
-          <img width="668" height="412" src="/assets/fn-hero.webp" alt="" fetchpriority="high">
-          <div class="tags"><span>FN SQUAD</span><span>MY</span></div>
-        </div>
+        {edition_art()}
       </div>
     </section>
     {launch_card()}
     {home_card()}
-    <section id="projects" class="section projects">{section_head("Explore FN Squad")}{f'<div class="project-grid">{cards}</div>'}</section>
-    {squad_updates()}
-    <section id="official-links" class="section">{section_head("Start here", "Find the right place to chat, play or follow updates.", link("View all official links", "/community/#official-links", cls="text-link", arrow=True))}
+    <section id="official-links" class="section">{section_head("Start here", "Three taps and you’re in the loop.", link("View all official links", "/community/#official-links", cls="text-link", arrow=True))}
       <div class="shortcut-grid">
         {shortcut("FN Squad Discord", "Discord server · New here? Start with this one", DISCORD, "discord")}
         {shortcut("FreakyNews", "WhatsApp channel · News and culture updates", platform_links("news"), "whatsapp")}
         {shortcut("FN Squad Updates", "WhatsApp channel · Community announcements", platform_links("updates"), "whatsapp")}
       </div>
     </section>
+    <section id="freakynews" class="section">{section_head("Latest from FreakyNews", "Gaming, tech, Malaysia and culture, each with its source.", link(f"Read all {len(DATA['stories'])} stories", "/freakynews/", cls="text-link", arrow=True))}{latest_news()}</section>
+    <section id="projects" class="section projects">{section_head("Explore FN Squad")}<div class="project-grid">{cards}</div></section>
+    {squad_updates()}
     <aside class="notice home-notice" aria-labelledby="need-a-hand"><div><h2 id="need-a-hand">Need a hand?</h2><p>See how everything works, put FN Squad on your phone like an app, or get help with a problem.</p></div><div class="actions">{button("How to use FN Squad", "/guide/")}{button("Install the web app", "/install/")}{button("Help centre", "/help/")}</div></aside>'''
 
 
@@ -526,7 +547,7 @@ def community():
     ]
     directory = "".join(shortcut(title, desc, platform_links(key), platform, note) for title, desc, key, platform, note in primary)
     socials = "".join(social_link(item["name"], item["url"]) for item in CONFIG["socialLinks"])
-    return f'''{intro("/community/", "Community", "Find your<br><em>people.</em>", "Join the squad on Discord or WhatsApp, follow announcements, and see how to get help.", button("Official links", "#official-links", "ink") + button("Community rules", "#rules"))}
+    return f'''{intro("/community/", "Community", "Find your<br><em>people.</em>", "Join the squad on Discord or WhatsApp, follow announcements, and see how to get help.", button("Official links", "#official-links", "ink") + button("Community rules", "#rules"), f'<div class="block-art stamp" aria-hidden="true">{CHAT_ART}</div>')}
     <section id="official-links" class="section inset">
       {section_head("Official links", "Groups are for conversation. Channels are for following updates.")}
       <div class="shortcut-grid community-grid">{directory}</div>
@@ -598,24 +619,118 @@ def correction_notes(story):
                    for note in story.get("corrections", []))
 
 
+def newest_stories():
+    return sorted(DATA["stories"], key=lambda story: story["date"], reverse=True)
+
+
+def story_route(story):
+    return f"/freakynews/{story['id']}/"
+
+
+def story_topics(story):
+    return [key for key in story["category"].split() if key in TOPICS]
+
+
+def topic_names(story):
+    return " · ".join(TOPICS[key] for key in story_topics(story))
+
+
+def story_label(story):
+    return f'<strong class="story-label">{esc(story["label"])}</strong>'
+
+
+def story_card(item, heading="h3", anchor=False):
+    """One story in the feed. The title opens the story's own page, and the link at the bottom opens the source."""
+    where = f' id="{item["id"]}"' if anchor else ""
+    return f'''<article class="story"{where} data-topics="{esc(" ".join(story_topics(item)))}" data-label="{esc(item["label"])}"><div class="story-meta"><span>{topic_names(item)}</span>{time_tag(item["date"])}</div><{heading}><a href="{story_route(item)}">{esc(item["title"])}</a></{heading}><p>{esc(item["body"])}</p>{correction_notes(item)}<div class="story-source">{link(item["source"], item["sourceUrl"], cls="text-link", arrow=True)}<small>{story_label(item)} · {esc(item["sourceType"])}</small></div></article>'''
+
+
+def latest_news():
+    """The homepage news block: the newest story in full, then the next four as headlines."""
+    lead, *rest = newest_stories()[:5]
+    rows = "".join(f'''<li><a href="{story_route(item)}"><span class="story-meta"><span>{topic_names(item)}</span>{time_tag(item["date"], short=True)}</span><strong>{esc(item["title"])}</strong></a></li>''' for item in rest)
+    return f'''<div class="news-front"><a class="news-lead block" data-tone="peri" href="{story_route(lead)}"><span class="story-meta"><span>{topic_names(lead)}</span>{time_tag(lead["date"])}</span><h3>{esc(lead["title"])}</h3><p>{esc(lead["body"])}</p><span class="news-lead-end"><span>{story_label(lead)} {esc(lead["source"])}</span><span class="circle-arrow" aria-hidden="true"><span class="arrow arrow-right"></span></span></span></a><ul class="news-rows" role="list">{rows}</ul></div>'''
+
+
 def news():
-    stories = sorted(DATA["stories"], key=lambda story: story["date"], reverse=True)
+    stories = newest_stories()
     last_updated = time_tag(DATA["updated"])
     filters = "".join(f'<button class="chip" type="button" data-filter="{key}" aria-pressed="{str(key == "all").lower()}">{label}</button>' for key, label in TOPICS.items())
-    cards = []
-    for item in stories:
-        tags = " ".join(key for key in item["category"].split() if key in TOPICS)
-        label = " · ".join(TOPICS[key] for key in tags.split())
-        cards.append(f'''<article class="story" id="{item["id"]}" data-topics="{esc(tags)}" data-label="{esc(item["label"])}"><div class="story-meta"><span>{label}</span>{time_tag(item["date"])}</div><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p>{correction_notes(item)}<div class="story-source">{link(item["source"], item["sourceUrl"], cls="text-link", arrow=True)}<small><strong class="story-label">{esc(item["label"])}</strong> · {esc(item["sourceType"])}</small></div></article>''')
     used = [name for name in NEWS_LABELS if any(story["label"] == name for story in stories)]
     label_text = ", ".join(f"<strong>{name}</strong> ({LABEL_SHORT[name]})" for name in used)
     return f'''{intro("/freakynews/", "News and culture", "Freaky<br><em>News.</em>", "A community-curated feed about gaming, tech, Malaysia and culture. Each summary links to its source and says whether it is confirmed or reported.", button("Follow on WhatsApp", platform_links("news"), "whatsapp", "whatsapp") + button("Editorial standards", "/editorial/"), '<div class="block-art stamp" aria-hidden="true"><div class="news-stamp"><span>Freaky</span><strong>News</strong></div></div>')}
     <section class="section" id="feed"><div id="how-it-works">{section_head("The feed", f"Last curated on {last_updated}. Every story carries a label. Labels used here: {label_text}. See the <a href=\"/editorial/#labels\">labels</a>.")}</div>
       <div id="news-controls" hidden><div class="filters" role="group" aria-label="Filter news by topic">{filters}</div><div class="search-row"><label for="news-search">Search stories</label><input id="news-search" type="search" autocomplete="off" placeholder="Title, topic or source"><span id="story-count" role="status"></span></div></div>
-      <div class="story-grid">{''.join(cards)}</div>
+      <div class="story-grid" id="stories">{"".join(story_card(item, anchor=True) for item in stories)}</div>
+      <div class="more-row"><button class="button button-plain" id="more-stories" type="button" hidden>Show more stories</button></div>
       <aside class="notice" id="no-stories" aria-labelledby="no-stories-title" hidden><div><h3 id="no-stories-title">No stories found</h3><p>Try another search or clear your filters.</p></div><button class="button button-plain" id="clear-news" type="button">Clear filters</button></aside>
     </section>
-    <aside class="notice" id="tips" aria-labelledby="tips-title"><div><h2 id="tips-title">Got a tip or spotted a mistake?</h2><p>Send the link or screenshot, when it happened, and whether you want credit. We check every tip before posting, and reply to correction requests within 24 hours.</p></div><div class="actions">{button("Send a tip", "/contact/#tips")}{button("Request a correction", "/contact/#editorial")}</div></aside>'''
+    <aside class="notice" id="tips" aria-labelledby="tips-title"><div><h2 id="tips-title">Got a tip or spotted a mistake?</h2><p>Send the link or screenshot, when it happened, and whether you want credit. We check every tip before posting, and reply to correction requests within 24 hours. You can also follow FreakyNews in a feed reader with our <a href="/freakynews/feed.xml">RSS feed</a>.</p></div><div class="actions">{button("Send a tip", "/contact/#tips")}{button("Request a correction", "/contact/#editorial")}</div></aside>'''
+
+
+def related_stories(story, count=3):
+    """The newest other stories that share a topic, topped up with the newest of the rest."""
+    others = [item for item in newest_stories() if item is not story]
+    topics = set(story_topics(story))
+    return sorted(others, key=lambda item: not topics & set(story_topics(item)))[:count]
+
+
+def story_page(story):
+    """A story at its own address, so it can be sent to a group chat and opens with its own preview."""
+    address = f"{PAGES_URL}{story_route(story)}"
+    share = "https://wa.me/?text=" + quote(f"{story['title']}\n{address}", safe="")
+    corrections = f'<div class="article-notes">{correction_notes(story)}</div>' if story.get("corrections") else ""
+    return f'''<article data-label="{esc(story["label"])}">
+      <header class="page-intro story-intro block" data-tone="peri"><p class="index"><a href="/freakynews/">FreakyNews</a> / {topic_names(story)}</p><h1>{esc(story["title"])}</h1><p class="story-line">{story_label(story)} {time_tag(story["date"])}</p></header>
+      <div class="article-layout">
+        <div class="article-body"><p>{esc(story["body"])}</p>{corrections}<div class="actions">{button(f"Read it at {story['source']}", story["sourceUrl"], "ink")}</div></div>
+        <aside class="article-side" aria-label="About this story"><h2>{esc(story["label"])}</h2><p>{esc(NEWS_LABELS[story["label"]])}</p><p>Source: {esc(story["source"])}. {esc(story["sourceType"])}. This is our own short summary. <a href="/editorial/">How we work</a></p><p>Something wrong? <a href="/contact/#editorial">Request a correction</a>.</p></aside>
+      </div>
+    </article>
+    <section class="notice" id="share" aria-labelledby="share-title"><div><h2 id="share-title">Send it to the group chat</h2><p>The link opens this story, not the whole feed.</p><span class="status-copy" role="status"></span></div><div class="actions">{button("Share on WhatsApp", share, "whatsapp", "whatsapp")}<button type="button" class="button button-plain" data-copy="{address}" hidden>Copy link</button></div></section>
+    <section class="section">{section_head("More FreakyNews", "", link("All stories", "/freakynews/", cls="text-link", arrow=True))}<div class="story-grid">{"".join(story_card(item) for item in related_stories(story))}</div></section>'''
+
+
+def story_summary(story, limit=155):
+    """The first sentences of a story that fit in a search result or link preview."""
+    if len(story["body"]) <= limit:
+        return story["body"]
+    return story["body"][:limit].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
+
+
+def story_data(story):
+    """Structured data: who published the summary, and the report it is based on."""
+    organization = {"@type": "Organization", "@id": f"{PAGES_URL}/#organization", "name": SITE_NAME, "url": f"{PAGES_URL}/"}
+    route = story_route(story)
+    data = {"@type": "NewsArticle", "@id": f"{PAGES_URL}{route}#story", "headline": story["title"], "datePublished": story["date"],
+            "description": story_summary(story), "image": f"{PAGES_URL}/assets/{story_picture(story)[0]}", "inLanguage": "en-MY",
+            "articleSection": [TOPICS[key] for key in story_topics(story)], "mainEntityOfPage": {"@id": f"{PAGES_URL}{route}"},
+            "author": organization, "publisher": organization,
+            "isBasedOn": {"@type": "CreativeWork", "url": story["sourceUrl"], "publisher": {"@type": "Organization", "name": story["source"]}}}
+    if story.get("corrections"):
+        data["dateModified"] = story_changed(story)
+    return data
+
+
+def story_changed(story):
+    return max([story["date"], *(note["date"] for note in story.get("corrections", []))])
+
+
+def story_picture(story):
+    """The link preview picture for the story's first topic, made by scripts/make_news_cards.cjs."""
+    topic = story_topics(story)[0]
+    return f"og-news-{topic}.png", f"FreakyNews, {TOPICS[topic]}"
+
+
+def news_feed():
+    """FreakyNews as RSS, for feed readers and apps that repost new stories."""
+    items = "".join(f'''  <item><title>{esc(item["title"])}</title><link>{PAGES_URL}{story_route(item)}</link><guid>{PAGES_URL}{story_route(item)}</guid><pubDate>{format_datetime(datetime.fromisoformat(item["date"] + "T00:00:00+08:00"))}</pubDate><description>{esc(f"{item['body']} ({item['label']}. Source: {item['source']})")}</description></item>\n''' for item in newest_stories()[:20])
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+  <title>FreakyNews</title><link>{PAGES_URL}/freakynews/</link><description>Gaming, tech, Malaysia, sports and culture, from FN Squad.</description><language>en-MY</language>
+  <atom:link href="{PAGES_URL}/freakynews/feed.xml" rel="self" type="application/rss+xml"/>
+{items}</channel></rss>
+'''
 
 
 def help_page():
@@ -693,7 +808,7 @@ def guide():
       {faq([
           ("Where is the menu?", "<p>On a computer, the links are at the top of every page. On a phone, tap the three lines at the top right. Every page also has the full list of links at the bottom.</p>"),
           ("How do I switch between light and dark?", "<p>Tap the half-filled circle at the top of any page. The website starts with your device’s own setting, then remembers your choice in that browser.</p>"),
-          ("How do I find a FreakyNews story?", '<p>Open <a href="/freakynews/#feed">the feed</a>, tap a topic such as Gaming or Malaysia, or type in the search box. You can use both together. Tap the source under a story to read the original.</p>'),
+          ("How do I find a FreakyNews story?", '<p>Open <a href="/freakynews/#feed">the feed</a>, tap a topic such as Gaming or Malaysia, or type in the search box. You can use both together. Tap a headline to open the story’s own page, where you can send it to WhatsApp or copy its link. Tap the source to read the original.</p>'),
           ("What do Confirmed and Reported mean?", '<p><strong>Confirmed</strong> means an official source or the company involved said it. <strong>Reported</strong> means a reputable outlet reports it and we have not confirmed it ourselves. See the <a href="/editorial/#labels">editorial labels</a>.</p>'),
           ("Do I need an account?", '<p>No. The website has no sign-up or login. Discord, WhatsApp and the other apps have their own accounts.</p>'),
           ("How do I stop my visits being counted?", '<p>We count visits without names or cookies. To turn that off, open <a href="/privacy/#visit-stats">Visit counts</a> and press “Don’t count my visits”. Do it once in each browser you use.</p>'),
@@ -818,33 +933,34 @@ def about():
         ("Firas", "Daredevil", "Producer / Director", "Organises productions, scheduling and creative workflows."),
     ]
     cards = "".join(f'<article class="contact-card member"><span class="initial" aria-hidden="true">{title[0]}</span><span class="meta-label">{esc(alias)}</span><h3>{title}</h3><strong>{esc(role)}</strong><p>{description}</p></article>' for title, alias, role, description in team)
-    return f'''{intro("/about/", "About FN Squad", "Meet the<br><em>squad.</em>", "We’re an independent Malaysian creator and gaming community. Our projects bring together Minecraft, news, culture and the people who make them happen.", button("Contact the team", "/contact/", "ink") + button("Website history", "#origins"))}
+    return f'''{intro("/about/", "About FN Squad", "Meet the<br><em>squad.</em>", "We’re an independent Malaysian creator and gaming community. Our projects bring together Minecraft, news, culture and the people who make them happen.", button("Contact the team", "/contact/", "ink") + button("Website history", "#origins"), '<div class="block-art" aria-hidden="true"><img width="668" height="412" src="/assets/fn-hero.webp" alt=""><div class="tags"><span>FN SQUAD</span><span>MY</span></div></div>')}
     <section class="section" id="the-four">{section_head("The team")}<div class="team-grid">{cards}</div></section>
     <section class="section" id="origins" aria-labelledby="history-title">
       <div class="section-heading"><div><h2 id="history-title">How this site was built</h2></div></div>
       <ol class="site-history" role="list">
         <li>
-          <span class="meta-label">Original Era archive</span>
-          <h3>From a gaming homepage</h3>
-          <p>The archive repository’s first commit dates to <time datetime="2024-09">September 2024</time>. The <time datetime="2026-04">April 2026</time> snapshot shows the site’s dark gaming layout, animated FN branding, Minecraft server pages and feedback page.</p>
+          <div><span class="meta-label">Original Era archive</span>
+          <h3>From a gaming homepage</h3></div>
+          <div><p>The archive repository’s first commit dates to <time datetime="2024-09">September 2024</time>. The <time datetime="2026-04">April 2026</time> snapshot shows the site’s dark gaming layout, animated FN branding, Minecraft server pages and feedback page.</p>
           <p>The archive retains its historical wording and artwork. Use the <a href="/fn-smp/#join">current FN SMP guide</a> for joining and connection information.</p>
-          <div class="history-links">{link("Browse the archive", ARCHIVE, cls="text-link", arrow=True)}{link("Commit history", ARCHIVE_HISTORY, cls="text-link", arrow=True)}</div>
+          <div class="history-links">{link("Browse the archive", ARCHIVE, cls="text-link", arrow=True)}{link("Commit history", ARCHIVE_HISTORY, cls="text-link", arrow=True)}</div></div>
         </li>
         <li>
-          <span class="meta-label">Previous FN Squad website</span>
-          <h3>Into a community hub</h3>
-          <p>The previous website’s GitHub repository began in <time datetime="2026-10">October 2026</time>. It brought FreakyNews, FN SMP and community links together under the FN Squad name, using the monochrome FN identity, light and dark modes, and a frosted, floating menu.</p>
+          <div><span class="meta-label">Previous FN Squad website</span>
+          <h3>Into a community hub</h3></div>
+          <div><p>The previous website’s GitHub repository began in <time datetime="2026-10">October 2026</time>. It brought FreakyNews, FN SMP and community links together under the FN Squad name, using the monochrome FN identity, light and dark modes, and a frosted, floating menu.</p>
           <p>The following updates added cleaner URLs, an official links directory and source links for FreakyNews.</p>
-          <div class="history-links">{link("Explore the previous repository", PREVIOUS_SOURCE, cls="text-link", arrow=True)}</div>
+          <div class="history-links">{link("Explore the previous repository", PREVIOUS_SOURCE, cls="text-link", arrow=True)}</div></div>
         </li>
         <li>
-          <span class="meta-label">V2 · Current official website</span>
-          <h3>A clearer way to explore</h3>
-          <p>All four leaders agreed to use V2 as the sole official FN Squad website, confirmed on <time datetime="2026-11-17">17 November 2026</time>. The earlier websites remain available as historical archives.</p>
+          <div><span class="meta-label">V2 · Current official website</span>
+          <h3>A clearer way to explore</h3></div>
+          <div><p>All four leaders agreed to use V2 as the sole official FN Squad website, confirmed on <time datetime="2026-11-17">17 November 2026</time>. The earlier websites remain available as historical archives.</p>
           <p>V2 first launched with a frosted Liquid Glass header. It reworked the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
           <p>FreakyNews search and topic filters run in the browser. Saved links to the old page URLs lead to the new pages.</p>
           <p>In <time datetime="2026-12">December 2026</time>, V2 added <a href="/wrapped/2026/">FN Wrapped 2025–26</a>, a look back at the squad’s year where members can look up their own Wrapped, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, and a dark header and footer. Dates and times are written the Malaysian way, such as 29 December 2026 and 10:00 PM.</p>
-          <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div>
+          <p>It also gained its first game, <a href="/sepang/">FN Grand Prix</a>, and every FreakyNews story got its own page to share.</p>
+          <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div></div>
         </li>
       </ol>
       <aside class="craft-notes" aria-labelledby="craft-title"><h3 id="craft-title">Under the hood</h3><p>A small Python build script generates the static HTML from shared templates. One shared stylesheet holds the design system: colour, type and spacing tokens, flat cards and an A4 print layout. JavaScript handles the menu, theme switch and news filters. Fonts and logos are served with the site, and the public build is packaged for GitHub Pages.</p></aside>
@@ -1034,6 +1150,9 @@ def validate_content():
                 errors.append(f"{where}: each correction needs a note that says what changed")
         if not any(topic in TOPICS for topic in str(story.get("category", "")).split()):
             errors.append(f"{where}: category needs at least one of {', '.join(key for key in TOPICS if key != 'all')}")
+    for topic in TOPICS:
+        if topic != "all" and not (STATIC / f"assets/og-news-{topic}.png").is_file():
+            errors.append(f"TOPICS {topic}: no link preview picture. Add it to scripts/make_news_cards.cjs and run that.")
     updates = []
     for number, item in enumerate(DATA.get("squadUpdates", []), 1):
         updates.append((f"squadUpdates[{number}] ({item.get('title', 'no title')})", item))
@@ -1248,6 +1367,12 @@ def build(output=DIST):
             write_page(legacy, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {script_hashes(f"<script>{MOVED_SCRIPT}</script>")}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
 <body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>{MOVED_SCRIPT}</script></body></html>''')
+    for story in DATA["stories"]:
+        route = story_route(story)
+        directory = output / route.strip("/")
+        directory.mkdir(parents=True)
+        write_page(directory / "index.html", layout(route, story["title"], story_summary(story), story_page(story), share=story_picture(story), extra=(story_data(story),)))
+    (output / "freakynews/feed.xml").write_text(news_feed(), encoding="utf-8")
     write_page(output / "404.html", layout("/404/", "Page not found", "Find your way back to FN Squad.", intro("/404/", "404", "Page not found", "The link may have moved. Try the homepage or the official community directory.", button("Back to FN Squad", "/", "ink") + button("Official links", "/community/#official-links")), error=True))
     if DATA.get("wrappedLaunch"):
         (output / "launch").mkdir()
@@ -1257,8 +1382,9 @@ def build(output=DIST):
     def entry(route):
         lastmod = f"<lastmod>{DATA['updated']}</lastmod>" if route in DATED_ROUTES else ""
         return f"  <url><loc>{PAGES_URL}{route}</loc>{lastmod}</url>\n"
+    stories = "".join(f"  <url><loc>{PAGES_URL}{story_route(story)}</loc><lastmod>{story_changed(story)}</lastmod></url>\n" for story in newest_stories())
     urls = "".join(entry(route) for route in [*(page[0] for page in PAGES), *STATIC_SITEMAP])
-    (output / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n', encoding="utf-8")
+    (output / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + stories + '</urlset>\n', encoding="utf-8")
     # Crawlers only read the domain-root robots.txt (fnsquadofficial/fnsquadofficial.github.io); this copy is informational.
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: {PAGES_BASE_PATH}/\nSitemap: {PAGES_URL}/sitemap.xml\n", encoding="utf-8")
     write_wrapped(output)
