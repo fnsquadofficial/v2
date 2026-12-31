@@ -1,0 +1,52 @@
+rules_version = '2';
+// FN Grand Prix leaderboard. Paste all of this into Firebase: Firestore Database, Rules, Publish.
+// Anyone can read the board. A player can write only their own row, only with a sensible name and believable numbers.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function player(uid) { return /databases/$(db)/documents/fngp_players/$(uid); }
+
+    // Fastest lap that counts, in seconds. The computer driver's own best is well above these.
+    function lapOk(v, low) { return v is number && v >= low && v <= 900; }
+
+    // A saved time can only get faster.
+    function faster(now, old, k) { return !(k in old) || (k in now && now[k] <= old[k]); }
+
+    function rowOk(uid, d) {
+      return request.auth != null && request.auth.uid == uid
+        && d.keys().hasAll(['name', 'laps', 'at'])
+        && d.keys().hasOnly(['name', 'laps', 'at', 'dry', 'dryHelp', 'wet', 'wetHelp'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 16
+        && d.name.matches('^[A-Za-z0-9]([A-Za-z0-9 _.-]*[A-Za-z0-9])?$')
+        && d.at == request.time
+        && d.laps is int && d.laps >= 0
+        && (!('dry' in d) || (lapOk(d.dry, 88) && d.dryHelp in ['full', 'some', 'none']))
+        && (!('wet' in d) || (lapOk(d.wet, 100) && d.wetHelp in ['full', 'some', 'none']))
+        // the name must belong to this player once the write is done
+        && getAfter(/databases/$(db)/documents/fngp_names/$(d.name.lower())).data.uid == uid;
+    }
+
+    match /fngp_players/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow create: if rowOk(uid, request.resource.data) && request.resource.data.laps <= 200;
+      allow update: if rowOk(uid, request.resource.data)
+        && faster(request.resource.data, resource.data, 'dry')
+        && faster(request.resource.data, resource.data, 'wet')
+        // laps can't grow faster than someone could drive them
+        && request.resource.data.laps >= resource.data.laps
+        && request.resource.data.laps - resource.data.laps <= 1 + (request.time.toMillis() - resource.data.at.toMillis()) / 80000;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // One small record per name in use, so two people can't share a name.
+    match /fngp_names/{key} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && existsAfter(player(request.auth.uid)) && getAfter(player(request.auth.uid)).data.name.lower() == key;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid
+        && (!existsAfter(player(request.auth.uid)) || getAfter(player(request.auth.uid)).data.name.lower() != key);
+    }
+  }
+}
