@@ -57,6 +57,10 @@ Link previews use one picture per topic, `static/assets/og-news-TOPIC.png`, pick
 
 The hero shows three special edition logos as a stack of cards. To feature a new edition, change `HERO_EDITIONS` in `build.py` (the last one sits in front). Each needs its `-480.webp` and `-640.webp` copies in `static/assets/updates/`.
 
+## Logos
+
+Every FN logo is the same two letters: Inter Bold, `#d9d9d9` on `#000000`. A sub-brand adds one short word under them in the same font and colour, and changes nothing else (no other background or accent colour). `fn-smp-logo-*.webp`, `og-fn-smp.png` and `logo-*` in `static/assets/` follow this. `SPACE_LOGOS` in `build.py` picks the logo shown beside each Discord, WhatsApp group and channel link. The special edition artwork in `static/assets/updates/` is the only exception.
+
 ## Seasonal homepage card
 
 `homeCard` in `content/reference.json` is a card under the homepage hero that shows and hides itself. It appears at midnight on `from` and disappears after `until` ends, both in Malaysian time, so it can be merged early. The three numbers are read from the FN Wrapped edition named in `wrappedYear`, so refreshing Wrapped refreshes the card. To see it before its date, set `from` to today in your local copy and rebuild. To remove it, delete `homeCard`.
