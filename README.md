@@ -22,7 +22,7 @@ This repository builds the project site at [fnsquadofficial.github.io/v2/](https
 | `scripts/make_news_cards.cjs` | Makes the FreakyNews link preview pictures. Only needed when a topic is added | Yes |
 | `dist/` | The built site. Recreated from scratch on every build and not committed | No |
 
-FN Grand Prix (`static/sepang/`) is a 2D race game in plain canvas and JavaScript, with no libraries. `track.js` and `scenery.js` are generated map data. `RECORDS` and `SRC` in `game.js` hold the real lap records and their sources; `CAR` in `physics.js` holds the car. Like FN Wrapped it is kept out of search engines and has its own Content-Security-Policy. It saves settings and best laps in the browser only.
+FN Grand Prix (`static/fngp/`) is a 2D race game in plain canvas and JavaScript, with no libraries. `track.js` and `scenery.js` are generated map data. `RECORDS` and `SRC` in `game.js` hold the real lap records and their sources; `CAR` in `physics.js` holds the car. Like FN Wrapped it is kept out of search engines and has its own Content-Security-Policy. It saves settings and best laps in the browser only. `/sepang/` was its first address and forwards here (`MOVED_PAGES` in `build.py`). The Malaysian flag (`FLAG` in `scene.js`) follows the government flag guide: keep it whole, in proportion and clear of text, cars and logos.
 
 Each FN Wrapped edition (`static/wrapped/2026/index.html`) is a self-contained page. It uses the site's shared fonts and logos from `static/assets/`, is kept out of search engines on purpose (it names members next to their chat stats), and is not in the sitemap.
 

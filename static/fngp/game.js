@@ -203,15 +203,17 @@ function ghostAt(gh,t){if(!gh||!gh.rec.length)return null;const f=t/(gh.k||1)*10
 function timeAt(gh,s){const r=gh.rec;let a=0,b=r.length-1;if(s<r[0][3]||s>r[b][3])return null;while(b-a>1){const m=(a+b)>>1;r[m][3]<=s?a=m:b=m}return((a+1+(s-r[a][3])/Math.max(.1,r[b][3]-r[a][3]))/10)*(gh.k||1)}
 function draw(dt){const c=G.me.c,port=HH>W,u=c.u,small=Math.min(W,HH)<520;
   const vy=camS.north?.5:port?(document.body.classList.contains('touch')?.62:.7):.76,ahead=(small?56:62)+u*(small?.9:.85);let z=clamp(HH*(camS.north?.5:vy-.1)/ahead,small?2.8:4,small?8:10.5);if(camS.north)z=clamp(z,2.6,6);
+  /* Upright phones: after Turn 2 the car eases to the right and the view widens, so the flag on the left fits on screen. */
+  const near=port&&!camS.north?clamp((c.s-785)/50,0,1)*clamp((985-c.s)/70,0,1):0,view=near*near*(3-2*near);z*=1-.3*view;
   const k=1-Math.exp(-dt*2.2);camS.z+=(z-camS.z)*k;const dir=u>6?c.psi+Math.atan2(c.v,u):c.psi;camS.a=wrap(camS.a+wrap(dir-camS.a)*(1-Math.exp(-dt*6.5)));
   const fx=camS.north?Math.cos(dir)*u*.35:0,fy=camS.north?Math.sin(dir)*u*.35:0;camS.x=c.x;camS.y=c.y;if(camS.north){camS.fx=(camS.fx||0)+(fx-(camS.fx||0))*k;camS.fy=(camS.fy||0)+(fy-(camS.fy||0))*k;camS.x+=camS.fx;camS.y+=camS.fy}
-  const rot=camS.north?0:Math.PI/2-camS.a,sh=calm?0:G.shake*5,Z=camS.z,px=W/2+(Math.random()-.5)*sh,py=HH*vy+(Math.random()-.5)*sh,cs=Math.cos(rot),sn=Math.sin(rot),q=DPR*Z;
+  const rot=camS.north?0:Math.PI/2-camS.a,sh=calm?0:G.shake*5,Z=camS.z,px=W*(.5+.33*view)+(Math.random()-.5)*sh,py=HH*vy+(Math.random()-.5)*sh,cs=Math.cos(rot),sn=Math.sin(rot),q=DPR*Z;
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#41632f';g.fillRect(0,0,cv.width,cv.height);
   // world to screen: rotate, flip y, scale
   const M=[q*cs,-q*sn,-q*sn,-q*cs];g.setTransform(M[0],M[1],M[2],M[3],px*DPR-(M[0]*camS.x+M[2]*camS.y),py*DPR-(M[1]*camS.x+M[3]*camS.y));
   const scr=(x,y)=>{const a=x-camS.x,b=y-camS.y;return[px+Z*(cs*a-sn*b),py-Z*(sn*a+cs*b)]};
   const rad=Math.hypot(Math.max(px,W-px),Math.max(py,HH-py))/Z,H=62+rad*.35;
-  const la=T.pos(c.s+60+u*1.6,0);camS.ahead=la;S.road(g,camS,rad,G.wetOn);S.trackside(g,camS,rad);
+  const la=T.pos(c.s+60+u*1.6,0);camS.ahead=la;S.road(g,camS,rad,G.wetOn);S.trackside(g,camS,rad);S.flag(g,camS,rad);
   g.strokeStyle='rgba(14,15,18,.42)';g.lineWidth=.42;g.beginPath();for(const s of G.skids){if(Math.abs(s[0]-camS.x)>rad+5||Math.abs(s[1]-camS.y)>rad+5)continue;for(const w of[1.15,-1.15]){g.moveTo(s[0]+s[4]*w,s[1]+s[5]*w);g.lineTo(s[2]+s[4]*w,s[3]+s[5]*w)}}g.stroke();
   if(conf.help!=='none')line(G.me);
   const gh=!G.race&&G.me.lap>0?ghostAt(G.ghost,G.t-G.me.t0):null;if(gh)S.car(g,gh,conf.ghost==='best'?G.me.D:GH,{ghost:1});

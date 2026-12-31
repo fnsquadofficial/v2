@@ -192,6 +192,15 @@ const pit=(()=>{const lane=new Path2D(),wall=new Path2D();for(let k=0;k<=40;k++)
 const BOARDS=[];for(let s=20;s<T.len;s+=46){const i=T.at(s);for(const sd of[1,-1]){if(Math.abs(T.k[i])>.012||WALL[sd][i]-half(i,sd)<5||(s/46+(sd>0?0:2))%5<1.2)continue;BOARDS.push({i,sd,v:(s/46|0)+(sd>0?0:3),x:T.x[i]-T.ty[i]*sd*WALL[sd][i],y:T.y[i]+T.tx[i]*sd*WALL[sd][i]})}}
 const BT=[['FN SQUAD','#d8f478','#151613'],['SEPANG','#0f3b2b','#fbfcf8'],['FN GRAND PRIX','#fbfcf8','#151613'],['FN SQUAD','#c2c5ff','#151613'],['MALAYSIA','#d4202a','#fbfcf8']];
 const PAINT=[[470,-1,15,'FN SQUAD',7],[4620,-1,17,'SEPANG',8],[1300,-1,18,'FN SQUAD',9],[2400,-1,17,'SEPANG',8],[3700,-1,17,'FN SQUAD',8]];
+/* The giant Jalur Gemilang painted on the concrete slope at the north end of the K1 grandstand, facing the track.
+   Official proportions, in units of one stripe: 28 x 14, canton 14 x 8, crescent 6 high, star 5 high with 14 points.
+   Colours are the government guide's print values (C100 M75, M95 Y100, M9 Y100). Never crop, tilt within its own frame,
+   mirror, fade, dim or write over it, keep cars, crowds, trees and building shadows off it, and keep it out of logos. */
+const FLAG=(()=>{const U=36/28,x=-562,y=149,dx=-.6,dy=.8,nx=.8,ny=.6;return{x,y,r:22,m:[dx*U,dy*U,nx*U,ny*U,x-(dx*14+nx*7)*U,y-(dy*14+ny*7)*U],
+  moon:new Path2D('M 5.76,1 C 4.099,1 2.75,2.344 2.75,4 C 2.75,5.656 4.099,7 5.76,7 C 6.36,7 6.92,6.824 7.389,6.522 C 7.116,6.617 6.822,6.668 6.517,6.668 C 5.043,6.668 3.848,5.476 3.848,4.008 C 3.848,2.54 5.043,1.348 6.517,1.348 C 6.842,1.348 7.154,1.406 7.443,1.513 C 6.962,1.189 6.383,1 5.76,1 z'),
+  star:(()=>{const p=new Path2D();for(let i=0;i<28;i++){const a=i*Math.PI/14,r=i%2?1.155:2.5;p.lineTo(8.75+Math.sin(a)*r,4-Math.cos(a)*r)}p.closePath();return p})()}})();
+function flag(g,cam,rad){if(Math.hypot(FLAG.x-cam.x,FLAG.y-cam.y)>rad+FLAG.r)return;g.save();g.transform(...FLAG.m);g.fillStyle='#b9bcb7';g.fillRect(-1.1,-1.1,30.2,16.2);
+  g.fillStyle='#fff';g.fillRect(0,0,28,14);g.fillStyle='#EE3124';for(let i=0;i<14;i+=2)g.fillRect(0,i,28,1);g.fillStyle='#0054A6';g.fillRect(0,0,14,8);g.fillStyle='#FFDF00';g.fill(FLAG.moon);g.fill(FLAG.star);g.restore()}
 function trackside(g,cam,rad){g.textAlign='center';g.textBaseline='middle';
   for(const[s,sd,e,t,z]of PAINT){const i=T.at(s),p=at(i,sd*(half(i,sd)+e));if(Math.hypot(p[0]-cam.x,p[1]-cam.y)>rad+50)continue;g.save();g.translate(...p);g.rotate(T.h[i]);g.scale(1,-1);g.globalAlpha=.8;g.font=`900 ${z}px Anybody,sans-serif`;g.fillStyle='#f7f8f3';g.fillText(t,0,0);g.restore()}
   for(const b of BOARDS){if(Math.hypot(b.x-cam.x,b.y-cam.y)>rad+12)continue;const[t,bg,fg]=BT[b.v%5];g.save();g.translate(b.x,b.y);g.rotate(T.h[b.i]);g.scale(1,-1);g.fillStyle='rgba(8,20,10,.3)';g.fillRect(-10.5,-1,22,2.9);g.fillStyle=bg;g.fillRect(-11,-1.5,22,2.6);g.fillStyle=fg;g.font='900 2px Anybody,sans-serif';g.fillText(t,0,-.1);g.restore()}}
@@ -224,4 +233,4 @@ function car(g,c,D,o={}){g.save();g.translate(c.x,c.y);g.rotate(c.psi);const w=(
   if(c.drs){g.fillStyle='#c8f51a';g.fillRect(-2.78*SC,-.76*SC,.1*SC,1.52*SC)}
   if(o.tail){g.fillStyle='#ff2020';g.shadowColor='#ff2020';g.shadowBlur=8;g.fillRect(-2.95*SC,-.14*SC,.16*SC,.28*SC)}
   g.restore()}
-return{CORNERS,trackside,sky,tiles,setTile(v){if(v!==tilePx){tilePx=v;tiles.clear()}},signs,road,tall,gantry,car,GRID,at,palms,KERB,boxes,PG,carSprite,half}};
+return{CORNERS,FLAG,flag,trackside,sky,tiles,setTile(v){if(v!==tilePx){tilePx=v;tiles.clear()}},signs,road,tall,gantry,car,GRID,at,palms,KERB,boxes,PG,carSprite,half}};
