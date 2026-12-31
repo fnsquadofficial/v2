@@ -193,7 +193,7 @@ function wall(k){const c=k.c,sd=c.d>0?1:-1,w=T.wall[sd][c.i],o=Math.abs(c.d)-w+.
 const prog=k=>(k.lap-1)*L+k.c.s;
 function tick(dt){G.clock+=dt;
   if(G.phase==='lights'){G.lt+=dt;const r=Math.min(5,Math.floor(G.lt/.9));if(r>G.reds){G.reds=r;SOUND.play('knock',.3,.62)}for(const k of G.cars){k.c.rpm+=((k.me&&!(keys.has('u')||pedT||conf.help==='full')?4200:11700+Math.sin(G.clock*19)*60)-k.c.rpm)*.03}
-    if(G.lt>4.5+G.hold){G.phase='go';G.reds=0;G.lightsT=1.5;SOUND.play('cheer',.9);say('Go!','',1.1)}return}
+    if(G.lt>4.5+G.hold){G.phase='go';G.reds=0;G.lightsT=1.5;say('Go!','',1.1)}return}
   if(!G.over||G.sim)G.t+=dt;if(G.lightsT){G.lightsT-=dt;if(G.lightsT<=0){G.lightsT=0;G.reds=null}}
   for(const k of G.cars){const c=k.c;k.free=Math.max(0,(k.free||0)-dt);
     // slipstream and dirty air
@@ -218,23 +218,23 @@ function limits(k,dt){const c=k.c,i=c.i,o=Math.abs(c.d)-(c.d>0?T.wl[i]:T.wr[i])-
   if(o<-.6)k.out=false}
 function cross(k){k.lap++;k.c.rec=0;const t=G.t,lt=t-k.t0;if(k.lap===1){k.t0=G.race?0:t;if(k.me&&!G.race){G.rec=[];G.recN=0;G.valid=true}if(k.me){k.bad=false;G.secs=[]}return}
   k.last=lt;k.t0=t;const bad=k.bad;let hit=null;if(k.me){k.bad=false;if(G.refS&&G.secs.length===2)G.secs.push(lt-k.s2-G.refS[2]);if(!bad&&(G.race||G.valid))hit=beaten(lt)}
-  const cheer=h=>{G.hitRec=true;SOUND.play('cheer',1);say(h.id==='hamilton'?'Fastest lap ever here!':h.id==='verstappen'?'Faster than the 2026 pole!':`You beat ${h.s}!`,`${fmt(lt)}. ${h.n}\u2019s ${h.w} in ${h.y} was ${fmt(h.t)}`,4.6)};
+  const cheer=h=>{G.hitRec=true;say(h.id==='hamilton'?'Fastest lap ever here!':h.id==='verstappen'?'Faster than the 2026 pole!':`You beat ${h.s}!`,`${fmt(lt)}. ${h.n}\u2019s ${h.w} in ${h.y} was ${fmt(h.t)}`,4.6)};
   if(!G.race){const ok=G.valid;G.laps_.push({t:lt,ok});if(ok&&!(k.best<=lt)){k.best=lt;const b={time:lt,rec:G.rec,k:1};G.best=b;store.set(G.key,b);if(hit)cheer(hit);else say(fmt(lt),G.T?`New best, ${sg(lt-G.T.t)} to ${G.T.n}`:'New personal best',3.6)}else say(fmt(lt),ok?`${sg(lt-k.best)} to your best`:'Not counted: track limits',3);G.valid=true;G.rec=[];G.recN=0;aim();return}
-  if(!(k.best<=lt))k.best=lt;if(k.lap>G.laps){if(!k.done){k.done=t}if(k.me){G.endT=hit?3:1.6;if(!hit&&!G.sim)SOUND.play('cheer',.9)}}else if(k.me&&k.lap===G.laps&&!hit)say('Last lap','',2);if(hit)cheer(hit);if(k.me)aim()}
+  if(!(k.best<=lt))k.best=lt;if(k.lap>G.laps){if(!k.done){k.done=t}if(k.me){G.endT=hit?3:1.6}}else if(k.me&&k.lap===G.laps&&!hit)say('Last lap','',2);if(hit)cheer(hit);if(k.me)aim()}
 
 /* ---------- finish ---------- */
 const ladder=(b,row)=>{const all=RECORDS.map(q=>({n:`${q.n}, ${q.w} ${q.y}`,t:q.t}));all.push({n:'You',t:b,me:1});all.sort((x,y)=>x.t-y.t).forEach((q,i)=>row([i+1,q.n,fmt(q.t)],q.me))};
-function finish(){G.over=true;let p=9,hitAny=false;const tb=$('rt');tb.replaceChildren();const row=(a,me)=>{const r=tb.insertRow();a.forEach(x=>r.insertCell().textContent=x);if(me)r.className='me'};
+function finish(){G.over=true;let p=9;const tb=$('rt');tb.replaceChildren();const row=(a,me)=>{const r=tb.insertRow();a.forEach(x=>r.insertCell().textContent=x);if(me)r.className='me'};
   if(G.race){// run the rest of the field to the flag so every time is a real one
     G.sim=1;const lim=G.t+90;while(G.cars.some(k=>!k.done)&&G.t<lim)tick(DT);G.sim=0;
     const R=G.cars.slice().sort((a,b)=>(a.done?a.done+a.pen:1e9-prog(a))-(b.done?b.done+b.pen:1e9-prog(b))),w=R[0];p=R.indexOf(G.me)+1;
     $('rh').textContent=p===1?'You won':`You finished ${['','1st','2nd','3rd'][p]||p+'th'}`;const lead=R.map(k=>k.best).filter(isFinite);const mb=G.me.best;
     $('rp').textContent=`Your best lap was ${fmt(mb)}.`+(mb<=Math.min(...lead)?' That was the fastest lap of the race.':'')+(G.me.pen?` Includes ${G.me.pen} seconds of penalties.`:'')+(G.wetOn||!isFinite(pbDry())?'':(q=>` Next real record to beat: ${q.n}, ${fmt(q.t)}.`)(nextRec()));
     R.forEach((k,i)=>{const t=k.done+k.pen;row([i+1,k.D.name+(k.me?' (you)':''),!k.done?'Did not finish':i?'+'+(t-w.done-w.pen).toFixed(3):fmt(t)],k.me)});$('again').textContent='Race again'}
-  else{const ok=G.laps_.filter(l=>l.ok).map(l=>l.t),b=Math.min(...ok),dry=!G.wetOn;hitAny=!!G.hitRec;$('rh').textContent=ok.length?fmt(b):'No counted lap yet';
+  else{const ok=G.laps_.filter(l=>l.ok).map(l=>l.t),b=Math.min(...ok),dry=!G.wetOn;$('rh').textContent=ok.length?fmt(b):'No counted lap yet';
     if(ok.length&&dry){const p=QUALI.filter(q=>q[1]<=b).length+1;$('rp').textContent=p<11?`That would have been P${p} in real 2026 qualifying at Sepang.`:(q=>`${(b-q.t).toFixed(3)} seconds slower than ${q.n}\u2019s ${q.w} in ${q.y}.`)(RECORDS.find(q=>q.t<=b));ladder(b,row)}
     else{$('rp').textContent=ok.length?'Laps in the storm this session:':'Stay inside the kerbs for a whole lap and it will count.';G.laps_.forEach((l,i)=>row([i+1,l.ok?'Counted':'Track limits',fmt(l.t)],l.t===b))}$('again').textContent='Go again'}
-  mode='done';share();$('res').hidden=false;$('again').focus();SOUND.scene('done');if(G.race?p<4:hitAny)SOUND.ui('cheer',.8)}
+  mode='done';share();$('res').hidden=false;$('again').focus();SOUND.scene('done')}
 
 /* ---------- effects ---------- */
 function effects(dt){for(const k of G.cars){const c=k.c;if(Math.abs(c.x-camS.x)>220||Math.abs(c.y-camS.y)>220){k.sk=null;continue}
@@ -338,7 +338,7 @@ function frame(t){requestAnimationFrame(frame);const dt=lastF?Math.min((t-lastF)
     let near=null;const m=G.me.c;for(const k of G.cars)if(!k.me){const dx=k.c.x-m.x,dy=k.c.y-m.y,d=Math.hypot(dx,dy);if(d<70&&(!near||d<near.d))near={c:k.c,d,dx,dy}}
     // side it is on, and how fast it closes in (for the change in pitch as it goes by)
     if(near){const q=near.d||1,w=o=>[o.u*Math.cos(o.psi)-o.v*Math.sin(o.psi),o.u*Math.sin(o.psi)+o.v*Math.cos(o.psi)],a=w(m),b=w(near.c);near.p=(near.dx*Math.sin(m.psi)-near.dy*Math.cos(m.psi))/Math.max(q,6);near.v=-((b[0]-a[0])*near.dx+(b[1]-a[1])*near.dy)/q}
-    if(mode==='run'){const h=Math.min(m.s,L-m.s);SOUND.update(m,near,G.wetOn,clamp(1-(h-250)/450,0,1))}
+    if(mode==='run'){SOUND.update(m,near,G.wetOn)}
     // lower the drawing resolution if this device can't keep up
     frames++;if(dt>.026)slowN++;if(frames>=120){if(slowN>60&&qual>.5){qual=Math.max(.5,qual-.2);fit()}frames=slowN=0}}}
 fit();reliefFit();if(document.fonts)document.fonts.ready.then(()=>{profBg=null});requestAnimationFrame(frame);
