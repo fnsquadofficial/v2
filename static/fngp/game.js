@@ -213,7 +213,7 @@ function draw(dt){const c=G.me.c,port=HH>W,u=c.u,small=Math.min(W,HH)<520;
   const M=[q*cs,-q*sn,-q*sn,-q*cs];g.setTransform(M[0],M[1],M[2],M[3],px*DPR-(M[0]*camS.x+M[2]*camS.y),py*DPR-(M[1]*camS.x+M[3]*camS.y));
   const scr=(x,y)=>{const a=x-camS.x,b=y-camS.y;return[px+Z*(cs*a-sn*b),py-Z*(sn*a+cs*b)]};
   const rad=Math.hypot(Math.max(px,W-px),Math.max(py,HH-py))/Z,H=62+rad*.35;
-  const la=T.pos(c.s+60+u*1.6,0);camS.ahead=la;S.road(g,camS,rad,G.wetOn);S.trackside(g,camS,rad);S.flag(g,camS,rad);
+  const la=T.pos(c.s+60+u*1.6,0);camS.ahead=la;S.road(g,camS,rad,G.wetOn);S.trackside(g,camS,rad);
   g.strokeStyle='rgba(14,15,18,.42)';g.lineWidth=.42;g.beginPath();for(const s of G.skids){if(Math.abs(s[0]-camS.x)>rad+5||Math.abs(s[1]-camS.y)>rad+5)continue;for(const w of[1.15,-1.15]){g.moveTo(s[0]+s[4]*w,s[1]+s[5]*w);g.lineTo(s[2]+s[4]*w,s[3]+s[5]*w)}}g.stroke();
   if(conf.help!=='none')line(G.me);
   const gh=!G.race&&G.me.lap>0?ghostAt(G.ghost,G.t-G.me.t0):null;if(gh)S.car(g,gh,conf.ghost==='best'?G.me.D:GH,{ghost:1});
