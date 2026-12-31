@@ -166,6 +166,9 @@ def check_page(root, path, page, errors):
         errors.append(f'{label}: missing meta description')
     if page.h1 != 1:
         errors.append(f'{label}: expected one <h1>, found {page.h1}')
+    story = path.parent.parent.name == 'freakynews'
+    if not story and 'id="bm"' not in path.read_text(encoding='utf-8'):
+        errors.append(f'{label}: no Malay section (id="bm")')
     canonical = page.link('canonical')
     if canonical != page_url(root, path):
         errors.append(f'{label}: canonical is {canonical!r}, expected {page_url(root, path)!r}')

@@ -2,7 +2,7 @@
 
 **Version:** 1.3  
 **Published:** 13 November 2026  
-**Website references updated:** 22 December 2026  
+**Website references updated:** 31 December 2026  
 **Owner:** FN Squad (independent Malaysia-based community)  
 **Official site:** https://fnsquadofficial.github.io/v2/  
 **Privacy notice:** https://fnsquadofficial.github.io/v2/privacy/
@@ -22,6 +22,7 @@ The website is informational. On the 13 November 2026 source review, its own cod
 - **Left out on purpose:** the safety, reporting and support sections, and links to helplines and complaint bodies.
 - **Access:** one member of the leadership team. The dashboard is not shared or public.
 - **Choice:** Global Privacy Control and Do Not Track are respected, and the privacy notice has a button to turn counting off (stored as **fn-stats** in the browser).
+- **Site search, added 31 December 2026:** runs in the visitor's browser. The words typed are not sent to FN Squad or Umami.
 - **Open:** a retention period will be published once deletion has been tested.
 
 The site's **fn-theme** value records an optional light/dark appearance preference in browser local storage. The visitor can clear it through browser settings. GitHub Pages separately collects technical hosting information, including IP addresses, under GitHub's privacy policies. Browsing must not be treated as anonymous.

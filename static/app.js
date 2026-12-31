@@ -217,3 +217,65 @@ if (countdowns.length) {
   // Phones pause timers in the background, so catch up when the page is opened again.
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 }
+
+/* Search on /sitemap/. The index is downloaded on the first keystroke, and the words typed never leave the browser. */
+const finder = document.querySelector("#site-search");
+if (finder) {
+  const query = finder.querySelector("#site-query");
+  const list = finder.querySelector("#site-results");
+  const status = finder.querySelector("#site-count");
+  const fold = text => text.toLocaleLowerCase().replace(/[’‘]/g, "'");
+  const most = 20;
+  let index;
+
+  async function load() {
+    const response = await fetch(new URL("../search.json", location.href));
+    if (!response.ok) throw new Error(response.status);
+    return (await response.json()).map(([title, place, url, text]) => ({ title, place, url, text, inTitle: fold(title), all: fold(`${title} ${place} ${text}`) }));
+  }
+
+  /* The words around the first match, so people can tell why a result is there. */
+  function snippet(text, word) {
+    const at = Math.max(0, fold(text).indexOf(word));
+    const from = at < 50 ? 0 : text.lastIndexOf(" ", at - 30) + 1;
+    return (from ? "… " : "") + text.slice(from, from + 130).trim() + (text.length > from + 130 ? " …" : "");
+  }
+
+  async function find() {
+    const words = fold(query.value).trim().split(/\s+/).filter(Boolean);
+    if (words.join("").length < 2) {
+      list.replaceChildren();
+      status.textContent = "";
+      return;
+    }
+    try {
+      index ??= load();
+      const entries = await index;
+      if (words.join(" ") !== fold(query.value).trim().split(/\s+/).join(" ")) return; // typed on while loading
+      const score = entry => words.filter(word => entry.inTitle.includes(word)).length * 2 + (entry.place === "Page");
+      const found = entries.filter(entry => words.every(word => entry.all.includes(word))).sort((a, b) => score(b) - score(a));
+      status.textContent = !found.length ? "No results. Try fewer or different words."
+        : found.length > most ? `Showing ${most} of ${found.length} results` : `${found.length} ${found.length === 1 ? "result" : "results"}`;
+      list.replaceChildren(...found.slice(0, most).map(({ title, place, url, text }) => {
+        const item = document.createElement("li");
+        const anchor = document.createElement("a");
+        const name = document.createElement("strong");
+        const detail = document.createElement("small");
+        anchor.href = url;
+        name.textContent = title;
+        detail.textContent = `${place} · ${snippet(text, words[0])}`;
+        anchor.append(name, detail);
+        if (url.endsWith("#bm")) anchor.lang = "ms-MY";
+        item.append(anchor);
+        return item;
+      }));
+    } catch {
+      index = undefined;
+      status.textContent = "Search couldn’t load. Check your connection, or use the list below.";
+    }
+  }
+  query.addEventListener("input", find);
+  finder.hidden = false;
+  if (query.value) find(); // kept by the browser when coming back from a result
+  if (location.hash === "#search") query.focus({ preventScroll: true });
+}

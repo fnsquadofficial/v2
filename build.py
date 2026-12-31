@@ -48,6 +48,7 @@ ROOT_LINK = re.compile(r'(\b(?:href|src)=")(/(?!/)[^"]*)')
 ROOT_SRCSET = re.compile(r'\bsrcset="[^"]*"')
 NAV = {"Home": HOME, "FreakyNews": "/freakynews/", "FN SMP": "/fn-smp/", "Community": "/community/", "Wrapped": "/wrapped/", "About": "/about/"}
 SUPPORT = {"How to use FN Squad": "/guide/", "Install the web app": "/install/", "Help centre": "/help/", "Contact": "/contact/", "Policies": "/legal/", "Privacy": "/privacy/"}
+SITE_INFO = {"Terms of use": "/terms/", "Editorial standards": "/editorial/", "Standards we follow": "/standards/", "Accessibility": "/legal/#accessibility", "Search and site map": "/sitemap/"}
 GROUP_NOTE = "Other group members can see your phone number."
 GITHUB_PRIVACY = "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
 MY_PRIVACY = "https://www.pdp.gov.my/en/akta709/"
@@ -59,6 +60,13 @@ ISO_PRIVACY = "https://www.iso.org/standard/27701"
 BEFRIENDERS = "https://www.befrienders.org.my/"
 TALIAN_KASIH = "https://www.malaysia.gov.my/en/topics/talian-kasih-15999"
 W3C = "https://www.w3.org/TR/WCAG22/"
+# Malaysian rules, helplines and references (checked 31 December 2026). Recheck them yearly, with standards().
+NSRC = "https://www.malaysia.gov.my/en/topics/nsrc-997-hotline"
+CHILD_CODE = "https://www.theborneopost.com/2026/06/01/mcmc-enforces-social-media-age-verification-minimum-age-set-at-16/"
+CONTENT_CODE = "https://contentforum.my/wp-content/uploads/2022/08/Content-Code-2022.pdf"
+SUICIDE_GUIDE = "https://asianews.network/in-malaysia-mainstream-and-social-media-urged-to-observe-ethical-reporting-in-suicide-cases/"
+MEDIA_COUNCIL = "https://majlismedia.my/"
+GOV_WEBSITES = "https://www.uthm.edu.my/ms/download/portal-webpage-guidelines/5-pengurusan-laman-web-agensi-sektor-awam/file"
 WHATSAPP_PRIVACY = "https://www.whatsapp.com/legal/privacy-policy"
 WHATSAPP_CHANNELS = "https://faq.whatsapp.com/1318001139066835"
 WHATSAPP_GROUPS = "https://faq.whatsapp.com/3307102709559968/"
@@ -73,6 +81,7 @@ PUBLIC_SOURCE = "https://github.com/fnsquadofficial/v2"
 PUBLIC_HISTORY = "https://github.com/fnsquadofficial/v2/commits/main/"
 PREVIOUS_SOURCE = "https://github.com/fnsquadofficial/fnsquadofficial.github.io"
 PRIVACY_UPDATED = "2026-12-31"
+STANDARDS_CHECKED = "2026-12-31"
 # Wording set by the FN Squad operations handbook (Part 11.10). Keep it word for word.
 JURISDICTION_NOTE = ("FN Squad is based in Malaysia. Our privacy approach is informed by Malaysian law and international privacy "
                      "and security good practices. The applicability of overseas laws depends on our activities and your "
@@ -198,7 +207,8 @@ def layout(route, title, description, body, *, error=False, share=None, extra=()
     if route.startswith("/freakynews/"):
         indexing += f'\n  <link rel="alternate" type="application/rss+xml" title="FreakyNews" href="{PAGES_URL}/freakynews/feed.xml">'
     preload = "".join(f'\n  <link rel="preload" href="/assets/{font}" as="font" type="font/woff2" crossorigin>' for font in FONTS)
-    support_links = {**SUPPORT, "Terms of use": "/terms/", "Editorial standards": "/editorial/"}
+    support_links = {**SUPPORT, **SITE_INFO}
+    malay = '<p class="malay-link"><a href="#bm" lang="ms-MY">Baca dalam Bahasa Melayu</a></p>' if 'id="bm"' in body else ""
     return f"""<!doctype html>
 <html lang="en-MY">
 <head>
@@ -238,13 +248,14 @@ def layout(route, title, description, body, *, error=False, share=None, extra=()
         <div class="mobile-only">{navigation({title: url for title, url in SUPPORT.items() if url != "/help/"}, route)}</div>
       </nav>
       <div class="header-actions">
+        <a class="icon-button" href="/sitemap/#search" aria-label="Search the website"><svg width="20" height="20" aria-hidden="true"><use href="/assets/icons.svg#ui-search"/></svg></a>
         <button class="icon-button" id="theme-button" type="button" hidden aria-label="Switch colour theme"><span class="theme-glyph" aria-hidden="true"></span></button>
         <button class="icon-button menu-button" id="menu-button" type="button" hidden aria-controls="navigation" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true"></span></button>
         <div class="header-join">{button("Join Discord", DISCORD, "discord", "discord")}</div>
       </div>
     </div>
   </header>
-  <main id="main" class="wrap{' error-page' if error else ''}">{body}</main>
+  <main id="main" class="wrap{' error-page' if error else ''}">{malay}{body}</main>
   <footer class="footer" id="footer"><div class="wrap">
     <div class="footer-top">
       <div>{brand()}<p>{TAGLINE}</p></div>
@@ -254,7 +265,7 @@ def layout(route, title, description, body, *, error=False, share=None, extra=()
     </div>
     <nav class="footer-socials" aria-label="Follow FN Squad"><h2>Follow FN Squad</h2><div class="footer-social-links">{footer_socials()}{link("All social accounts", "/community/#socials", cls="footer-social-more", arrow=True)}</div></nav>\n    <p class="footer-legal">{esc(JURISDICTION_NOTE)} <a href="/privacy/#standards">Privacy and laws</a></p>
     <p id="new-tab" hidden>Opens in a new tab</p>
-    <div class="footer-bottom"><span>© FN Squad</span><span>Times are in Malaysian time (MYT, UTC+8).</span><span>Platform names and marks identify their respective services.</span></div>
+    <div class="footer-bottom"><span>© {DATA["updated"][:4]} FN Squad</span><span>Times are in Malaysian time (MYT, UTC+8).</span><span>Platform names and marks identify their respective services.</span></div>
   </div></footer>
 </body></html>"""
 
@@ -263,7 +274,7 @@ def layout(route, title, description, body, *, error=False, share=None, extra=()
 # in menu order and show a story-style progress bar; support and policy pages share the mist tone.
 STORY = ["/", "/freakynews/", "/fn-smp/", "/community/", "/wrapped/", "/about/", "/help/"]
 TONES = {"/": "lime", "/wrapped/": "peri", "/freakynews/": "peri", "/fn-smp/": "lime", "/community/": "peri", "/about/": "lime",
-         "/help/": "peri", "/guide/": "peri", "/install/": "lime", "/contact/": "lime", "/404/": "peri"}
+         "/help/": "peri", "/guide/": "peri", "/standards/": "lime", "/sitemap/": "peri", "/install/": "lime", "/contact/": "lime", "/404/": "peri"}
 
 
 def headline(title):
@@ -364,7 +375,8 @@ def home():
     <section id="freakynews" class="section">{section_head("Latest from FreakyNews", "Gaming, tech, Malaysia and culture, each with its source.", link(f"Read all {len(DATA['stories'])} stories", "/freakynews/", cls="text-link", arrow=True))}{latest_news()}</section>
     <section id="projects" class="section projects">{section_head("Explore FN Squad")}<div class="project-grid">{cards}</div></section>
     {squad_updates()}
-    <aside class="notice home-notice" aria-labelledby="need-a-hand"><div><h2 id="need-a-hand">Need a hand?</h2><p>See how everything works, put FN Squad on your phone like an app, or get help with a problem.</p></div><div class="actions">{button("How to use FN Squad", "/guide/")}{button("Install the web app", "/install/")}{button("Help centre", "/help/")}</div></aside>'''
+    <aside class="notice home-notice" aria-labelledby="need-a-hand"><div><h2 id="need-a-hand">Need a hand?</h2><p>See how everything works, put FN Squad on your phone like an app, or get help with a problem.</p></div><div class="actions">{button("How to use FN Squad", "/guide/")}{button("Install the web app", "/install/")}{button("Help centre", "/help/")}</div></aside>
+    <section class="notice" id="bm" lang="ms-MY"><div><h2>Selamat datang ke FN Squad</h2><p>FN Squad ialah komuniti pencipta kandungan dan permainan video bebas di Malaysia. Sertai kami di <a href="/community/#bm">Discord atau WhatsApp</a>, baca berita di <a href="/freakynews/#bm">FreakyNews</a>, bermain Minecraft di <a href="/fn-smp/#bm">FN SMP</a>, atau lihat <a href="/guide/#bm">panduan laman ini</a>. Perlukan bantuan? Buka <a href="/help/#bm">pusat bantuan</a>.</p></div></section>'''
 
 
 def wrapped_recap(year):
@@ -556,10 +568,10 @@ def community():
     </section>
     <section class="section" id="socials">{section_head("Follow FN Squad elsewhere")}<div class="social-grid">{socials}</div></section>
     <div class="document-layout">
-      <nav class="toc" aria-label="On this page"><span>Community guide</span><a href="#rules">House rules</a><a href="#age">Age and safety</a><a href="#report">Report an issue</a><a href="#consequences">Moderation &amp; appeals</a><a href="#support">Get support now</a></nav>
+      <nav class="toc" aria-label="On this page"><span>Community guide</span><a href="#rules">House rules</a><a href="#age">Age and safety</a><a href="#report">Report an issue</a><a href="#consequences">Moderation &amp; appeals</a><a href="#support">Get support now</a><a href="#bm" lang="ms-MY">Bahasa Melayu</a></nav>
       <div class="prose">
         <section id="rules"><h2>House rules</h2><p>These rules apply in every FN Squad and FreakyNews space: WhatsApp, Discord, FN SMP and our Instagram and TikTok comments. English, Bahasa Melayu and Manglish are all welcome, and rules are applied by meaning, not wording. Staff follow the same rules, to a higher standard.</p><ul>
-          <li>Respect other members. Harassment, hate, bullying, threats, pile-ons and doxxing are prohibited, and so are attacks on race, religion or royalty, even as a joke.</li>
+          <li>Respect other members. Harassment, hate, bullying, threats, pile-ons and doxxing are prohibited, and so are attacks on race, religion or royalty, even as a joke. Threats, harassment and sharing someone’s identity details to hurt them can also be crimes under Malaysia’s Penal Code (sections 507B to 507G).</li>
           <li>Keep banter mutual. If someone says stop, stop.</li>
           <li>No sexual or pornographic content, gore or shock content, and nothing that promotes self-harm, violence or illegal activity.</li>
           <li>No gambling, betting, loans, adult services or investment schemes. Scam links, phishing and fake giveaways are banned.</li>
@@ -570,7 +582,7 @@ def community():
           <li>No cheating tools, hacked clients or account trading. Don’t impersonate staff or other members, and don’t use alt accounts to dodge a punishment.</li>
           <li>Stay on topic and use the right group or channel.</li>
         </ul></section>
-        <section id="age"><h2>Age and safety</h2><p>Discord’s minimum age is 13 in most countries. We recommend members of our WhatsApp groups are 16 or older. Members under 18 get stricter protection: adults should only message minors privately for community reasons, and staff never ask for a minor’s personal details or photos.</p><p>Sexual or inappropriate messages to anyone who appears to be a minor lead to an instant ban and may be reported to the platform and the police. Never share personal details publicly, and never meet someone from the community alone.</p></section>
+        <section id="age"><h2>Age and safety</h2><p><strong>In Malaysia, social media accounts are for people aged 16 and over.</strong> Since <time datetime="2026-06-01">1 June 2026</time>, the Child Protection Code under the Online Safety Act 2025 makes licensed platforms, including Facebook, Instagram, TikTok and YouTube, check this. If you are under 16, please don’t open your own account there to follow us. You can read this website without any account. {link("News report on the 16+ rule", CHILD_CODE)}.</p><p>Discord’s minimum age is 13 in most countries. We recommend members of our WhatsApp groups are 16 or older. Members under 18 get stricter protection: adults should only message minors privately for community reasons, and staff never ask for a minor’s personal details or photos.</p><p>Sexual or inappropriate messages to anyone who appears to be a minor lead to an instant ban and may be reported to the platform and the police. Never share personal details publicly, and never meet someone from the community alone.</p></section>
         <section id="report"><h2>Report an issue</h2><p>Send a brief description privately to an FN Squad admin or moderator. Include the channel, a message link if available, and the approximate time. Redact unrelated names and details from screenshots. Read the <a href="/privacy/#reports">reporting privacy notice</a> before sharing evidence.</p><p>Reports are confidential: we never tell the person you reported who made the report. Deliberately false reports count as a rule break.</p><div class="actions">{button("Open Discord", DISCORD, "discord", "discord")}{button("Other contact options", "/contact/#safety")}</div></section>
         <section id="consequences"><h2>Moderation &amp; appeals</h2><p>Small first mistakes may get a friendly reminder. After that, moderators follow a three-strike system:</p><ul>
           <li><strong>Strike 1:</strong> a written warning, with a mute of 24 to 72 hours where needed.</li>
@@ -580,7 +592,33 @@ def community():
         <section id="support"><h2>Get support now</h2><p>If you or someone in the community is in danger, call <strong>999</strong>. You can also tell an admin privately at any time.</p><ul>
           <li>{link("Befrienders KL", BEFRIENDERS)}: free, confidential emotional support, 24 hours, at <a href="tel:+60376272929">03-7627 2929</a>.</li>
           <li>{link("Talian Kasih", TALIAN_KASIH)}: 24-hour help with abuse, neglect or harassment, especially for children, at <a href="tel:15999">15999</a> or WhatsApp 019-261 5999.</li>
+          <li><strong>Talian HEAL</strong>: the Ministry of Health’s free mental health line, 8:00 AM to midnight every day, at <a href="tel:15555">15555</a>.</li>
+          <li>{link("National Scam Response Centre", NSRC)}: if you have lost money to a scam, call <a href="tel:997">997</a> straight away, at any hour. The centre never calls you first, so hang up on anyone who says they are from it.</li>
+          <li>{link("MCMC complaints portal", MCMC_COMPLAINTS)}: for harmful content a platform won’t act on. Report it to the platform first.</li>
         </ul></section>
+        <section id="bm" lang="ms-MY" data-private><h2>Peraturan dan keselamatan komuniti</h2>
+          <p>Peraturan ini terpakai di semua ruang FN Squad dan FreakyNews: WhatsApp, Discord, FN SMP serta ruang komen Instagram dan TikTok kami. Kakitangan mengikut peraturan yang sama.</p>
+          <h3>Peraturan</h3><ul>
+          <li>Hormati ahli lain. Gangguan, kebencian, buli, ugutan, serangan beramai-ramai dan pendedahan maklumat peribadi (doxing) dilarang, begitu juga serangan terhadap kaum, agama atau institusi diraja, walaupun sebagai gurauan. Ugutan, gangguan dan penyebaran maklumat pengenalan seseorang untuk menyakitinya juga boleh menjadi jenayah di bawah Kanun Keseksaan (seksyen 507B hingga 507G).</li>
+          <li>Gurauan mesti diterima kedua-dua pihak. Jika seseorang minta berhenti, berhenti.</li>
+          <li>Tiada kandungan seksual atau lucah, kandungan ngeri, atau apa-apa yang menggalakkan cedera diri, keganasan atau kegiatan haram.</li>
+          <li>Tiada perjudian, pertaruhan, pinjaman, khidmat dewasa atau skim pelaburan. Pautan penipuan, pancingan data dan hadiah palsu dilarang.</li>
+          <li>Jangan kongsi nombor telefon, alamat, nombor kad pengenalan, gambar atau tangkapan skrin sembang tanpa izin orang itu.</li>
+          <li>Jangan hantar lokasi langsung dalam kumpulan. Jangan beri OTP atau kod log masuk kepada sesiapa. Kakitangan tidak akan memintanya.</li>
+          <li>Jangan sebarkan khabar angin yang belum disahkan, terutamanya tentang jenayah, bencana, kesihatan atau politik.</li>
+          <li>Tiada spam atau mesej berantai. Minta izin pentadbir sebelum menghantar iklan, pautan jemputan atau promosi diri.</li>
+          <li>Tiada alat menipu, klien godam atau jual beli akaun. Jangan menyamar sebagai kakitangan atau ahli lain, dan jangan guna akaun lain untuk mengelak hukuman.</li>
+          <li>Kekal pada topik dan gunakan kumpulan atau saluran yang betul.</li></ul>
+          <h3>Umur dan keselamatan</h3><p><strong>Di Malaysia, akaun media sosial adalah untuk mereka yang berumur 16 tahun ke atas.</strong> Sejak {time_tag("2026-06-01", "ms")}, Kod Perlindungan Kanak-kanak di bawah Akta Keselamatan Dalam Talian 2025 mewajibkan platform berlesen, termasuk Facebook, Instagram, TikTok dan YouTube, menyemak perkara ini. Jika anda di bawah 16 tahun, jangan buka akaun sendiri di situ untuk mengikuti kami. Laman ini boleh dibaca tanpa akaun.</p>
+          <p>Umur minimum Discord ialah 13 tahun di kebanyakan negara. Kami mengesyorkan ahli kumpulan WhatsApp berumur 16 tahun ke atas. Orang dewasa hanya patut menghantar mesej peribadi kepada ahli bawah 18 tahun atas urusan komuniti. Mesej seksual atau tidak wajar kepada sesiapa yang kelihatan di bawah umur membawa kepada larangan serta-merta dan mungkin dilaporkan kepada platform dan polis. Jangan berjumpa seseorang daripada komuniti seorang diri.</p>
+          <h3>Membuat laporan</h3><p>Hantar penerangan ringkas secara peribadi kepada pentadbir atau moderator. Sertakan saluran, pautan mesej jika ada dan anggaran masa. Padamkan nama dan butiran yang tidak berkaitan daripada tangkapan skrin. Laporan adalah sulit: kami tidak memberitahu orang yang dilaporkan siapa yang membuat laporan. Laporan palsu yang disengajakan melanggar peraturan.</p>
+          <h3>Tindakan dan rayuan</h3><p>Kesilapan kecil kali pertama mungkin hanya ditegur. Selepas itu: teguran 1 ialah amaran bertulis, dengan senyap 24 hingga 72 jam jika perlu; teguran 2 ialah penggantungan 3 hingga 14 hari atau kehilangan keistimewaan; teguran 3 ialah penyingkiran kekal. Ucapan kebencian, ugutan, doxing, gangguan bersasar, apa-apa yang seksual melibatkan kanak-kanak, penipuan, penggodaman, kerosakan besar-besaran dan cubaan mengelak larangan terus membawa kepada larangan. Teguran 1 dan 2 luput selepas 90 hari tanpa kesalahan lain. Rayu dalam masa 14 hari dengan nombor kes anda. Pentadbir lain menyemaknya dalam masa 7 hari dan keputusan itu muktamad.</p>
+          <h3>Dapatkan bantuan sekarang</h3><ul>
+          <li>Kecemasan: <a href="tel:999">999</a>.</li>
+          <li>Befrienders KL, sokongan emosi percuma dan sulit, 24 jam: <a href="tel:+60376272929">03-7627 2929</a>.</li>
+          <li>Talian Kasih, penderaan, pengabaian atau gangguan, 24 jam: <a href="tel:15999">15999</a> atau WhatsApp 019-261 5999.</li>
+          <li>Talian HEAL Kementerian Kesihatan, kesihatan mental, 8:00 AM hingga tengah malam setiap hari: <a href="tel:15555">15555</a>.</li>
+          <li>Pusat Respons Scam Kebangsaan (NSRC), jika wang anda hilang akibat scam, 24 jam: <a href="tel:997">997</a>. NSRC tidak akan menghubungi anda dahulu.</li></ul></section>
       </div>
     </div>'''
 
@@ -607,6 +645,11 @@ def smp():
     </section>
     <section class="section" id="faq">{section_head("FN SMP FAQ")}
       {faq([("Do I need mods?", "<p>Confirm the server mode and any required modpack with the team in Discord.</p>"), ("Is FN SMP pay-to-win?", "<p>No. Playing does not require a donation, and FN SMP never sells in-game items, currency, claims or rule exceptions. Any supporter perks are cosmetic only.</p>"), ("How do I find the server address?", '<p>Ask the team through Discord once they approve your whitelist application. See <a href="#details">server details</a>.</p>')])}
+    </section>
+    <section class="section prose compact-prose" id="bm" lang="ms-MY"><h2>Cara menyertai FN SMP</h2>
+      <ol><li>Sertai {link("Discord FN Squad", DISCORD)} dan baca <code>#rules</code>. Semak {link("syarat umur Discord", DISCORD_AGE)}.</li><li>Mohon di <code>#whitelist-apply</code> dan jawab soalan dengan jujur.</li><li>Tunggu kelulusan. Pasukan kami akan memberikan butiran sambungan melalui Discord.</li></ol>
+      <h3>Peraturan pelayan</h3><ul><li>Tiada klien godam, x-ray, autoclicker, exploit, dupe atau mesin lag. Laporkan pepijat kepada kakitangan. OptiFine, Sodium, Iris dan peta mini tanpa radar entiti atau gua dibenarkan.</li><li>Jangan rosakkan binaan atau ambil barang orang lain, walaupun tidak dikunci. Bina sekurang-kurangnya 100 blok dari pangkalan lain kecuali dengan izin pemiliknya.</li><li>PvP memerlukan persetujuan kedua-dua pihak atau arena khas.</li><li>Satu akaun utama bagi setiap orang. Maklumkan akaun lain kepada kakitangan dan jangan kongsi kata laluan.</li><li>Tuntutan tanah boleh dilepaskan selepas 90 hari tidak aktif, dengan amaran di Discord dahulu. Beritahu kakitangan jika anda berehat untuk peperiksaan atau kerja.</li><li>Hantar bukti kepada kakitangan secara peribadi. Larangan boleh dirayu dalam masa 14 hari.</li></ul>
+      <p>Bermain adalah percuma. FN SMP tidak menjual barang, mata wang, tuntutan atau pengecualian peraturan. <a href="/community/#bm">Peraturan komuniti</a> juga terpakai dalam sembang permainan.</p>
     </section>'''
 
 
@@ -665,7 +708,8 @@ def news():
       <div class="more-row"><button class="button button-plain" id="more-stories" type="button" hidden>Show more stories</button></div>
       <aside class="notice" id="no-stories" aria-labelledby="no-stories-title" hidden><div><h3 id="no-stories-title">No stories found</h3><p>Try another search or clear your filters.</p></div><button class="button button-plain" id="clear-news" type="button">Clear filters</button></aside>
     </section>
-    <aside class="notice" id="tips" aria-labelledby="tips-title"><div><h2 id="tips-title">Got a tip or spotted a mistake?</h2><p>Send the link or screenshot, when it happened, and whether you want credit. We check every tip before posting, and reply to correction requests within 24 hours. You can also follow FreakyNews in a feed reader with our <a href="/freakynews/feed.xml">RSS feed</a>.</p></div><div class="actions">{button("Send a tip", "/contact/#tips")}{button("Request a correction", "/contact/#editorial")}</div></aside>'''
+    <aside class="notice" id="tips" aria-labelledby="tips-title"><div><h2 id="tips-title">Got a tip or spotted a mistake?</h2><p>Send the link or screenshot, when it happened, and whether you want credit. We check every tip before posting, and reply to correction requests within 24 hours. You can also follow FreakyNews in a feed reader with our <a href="/freakynews/feed.xml">RSS feed</a>.</p></div><div class="actions">{button("Send a tip", "/contact/#tips")}{button("Request a correction", "/contact/#editorial")}</div></aside>
+    <section class="section compact-prose" id="bm" lang="ms-MY"><h2>Tentang FreakyNews</h2><p>FreakyNews ialah suapan berita komuniti tentang permainan video, teknologi, Malaysia, hiburan dan sukan. Ringkasan berita ditulis dalam bahasa Inggeris, dan setiap satu mempunyai pautan ke sumber asalnya. Label <strong>Confirmed</strong> bermaksud disahkan oleh sumber rasmi, manakala <strong>Reported</strong> bermaksud dilaporkan oleh media tetapi belum kami sahkan sendiri.</p><p>Ada maklumat berita atau ternampak kesilapan? Gunakan <a href="/contact/#bm">saluran hubungan kami</a>. Editor membalas permintaan pembetulan dalam masa 24 jam. Lihat juga <a href="/editorial/#bm">piawaian editorial</a>.</p></section>'''
 
 
 def related_stories(story, count=3):
@@ -755,15 +799,17 @@ def help_page():
             ("What do Confirmed and Reported mean?", '<p><strong>Confirmed</strong> means an official source or the company involved said it. <strong>Reported</strong> means a reputable outlet reports it and we have not confirmed it ourselves. See the <a href="/editorial/#labels">editorial labels</a>.</p>'),
         ]),
         ("Reports and privacy", [
+            ("I’m under 16. Can I follow FN Squad?", '<p>You can read this website without an account. In Malaysia, Facebook, Instagram, TikTok and YouTube accounts are for people aged 16 and over. See <a href="/community/#age">age and safety</a>.</p>'),
             ("How do I report bullying, a scam or unsafe behaviour?", '<p>Contact a moderator privately. The <a href="/community/#report">reporting guide</a> explains what to include and what to redact. Reports are confidential.</p>'),
-            ("I need help right now. Who can I contact?", f'<p>In an emergency, call <strong>999</strong>. For free, confidential emotional support at any hour, call {link("Befrienders KL", BEFRIENDERS)} on <a href="tel:+60376272929">03-7627 2929</a>. For abuse, neglect or harassment, call {link("Talian Kasih", TALIAN_KASIH)} on <a href="tel:15999">15999</a>. You can also tell an admin privately.</p>'),
+            ("I’ve been scammed. What do I do?", f'<p>Call the {link("National Scam Response Centre", NSRC)} on <a href="tel:997">997</a> straight away, at any hour, then your bank. Keep every message, receipt and account number. If it happened in one of our groups, tell an admin privately too.</p>'),
+            ("I need help right now. Who can I contact?", f'<p>In an emergency, call <strong>999</strong>. For free, confidential emotional support at any hour, call {link("Befrienders KL", BEFRIENDERS)} on <a href="tel:+60376272929">03-7627 2929</a>. For abuse, neglect or harassment, call {link("Talian Kasih", TALIAN_KASIH)} on <a href="tel:15999">15999</a>. The Ministry of Health’s mental health line, Talian HEAL, is <a href="tel:15555">15555</a>, from 8:00 AM to midnight. You can also tell an admin privately.</p>'),
             ("How can I request access, correction or deletion of my data?", '<p>See <a href="/privacy/#choices">privacy requests</a> for the contact route and the information to include.</p>'),
         ]),
     ]
     topic_sections = "".join(f'<section class="section" id="{key}">{section_head(title)}{faq(questions)}</section>' for key, (title, questions) in zip(("joining", "website", "minecraft", "news", "safety"), topics))
     return f'''{intro("/help/", "Support", "Help centre", "Find out where to join, how to apply for FN SMP, and who to contact when something goes wrong.", button("How to use FN Squad", "/guide/", "ink") + button("Contact FN Squad", "/contact/"))}
     <div id="help-topics">{topic_sections}</div>
-    <section class="notice" id="bm" lang="ms-MY"><div><h2>Bantuan dalam Bahasa Melayu</h2><p>Gunakan <a href="/community/#official-links">direktori rasmi</a> untuk menyertai komuniti. Untuk pertanyaan atau bantuan, gunakan <a href="/contact/#bm">saluran hubungan FN Squad</a>. Dalam kecemasan, hubungi 999. Untuk sokongan emosi 24 jam, hubungi Befrienders KL di 03-7627 2929, dan untuk penderaan atau gangguan, hubungi Talian Kasih di 15999.</p></div></section>'''
+    <section class="notice" id="bm" lang="ms-MY"><div><h2>Bantuan dalam Bahasa Melayu</h2><p>Gunakan <a href="/community/#official-links">direktori rasmi</a> untuk menyertai komuniti. Untuk pertanyaan atau bantuan, gunakan <a href="/contact/#bm">saluran hubungan FN Squad</a>. Dalam kecemasan, hubungi 999. Untuk sokongan emosi 24 jam, hubungi Befrienders KL di 03-7627 2929, dan untuk penderaan atau gangguan, hubungi Talian Kasih di 15999. Jika wang anda hilang akibat scam, hubungi 997 dengan segera. Lihat <a href="/community/#bm">peraturan dan keselamatan komuniti</a>.</p></div></section>'''
 
 
 def ui(name):
@@ -975,7 +1021,7 @@ def privacy():
                   f'Rujuk {link("maklumat GitHub Pages", GITHUB_PRIVACY)}.</p>')
     return document("/privacy/", "Privacy notice", f"How FN Squad handles information on this website and in our community spaces. Last updated {show_date(PRIVACY_UPDATED)}.", [
         ("who", "Who we are", f'''<p>FN Squad is an independent creator and gaming community based in Malaysia, run by the leadership team on the <a href="/about/">About page</a>. It is a community, not a registered company. We have not yet appointed a dedicated privacy officer, so privacy questions and requests go to the official inbox, {link(EMAIL, email("Privacy or personal data request"))}, which the leadership team reads.</p>'''),
-        ("website", "Website visits", f'''<p>The website itself has no registration or upload forms, advertising trackers or social embeds. We count visits as described in <a href="#visit-stats">Visit counts</a>. FreakyNews search runs in your browser, and the words you type are never sent to us.</p>
+        ("website", "Website visits", f'''<p>The website itself has no registration or upload forms, advertising trackers or social embeds. We count visits as described in <a href="#visit-stats">Visit counts</a>. Site search and FreakyNews search run in your browser, and the words you type are never sent to us.</p>
         <p>Your browser saves your appearance choice under <code>fn-theme</code>. It is a functional setting, not a tracking or advertising cookie. Clear the site’s browser data to remove it.</p>
         <p>The race game <a href="/sepang/">FN Grand Prix</a> saves your settings and best laps in your browser, under names that start with <code>fngp</code>. They stay on your device and are never sent to us. Clearing the site’s browser data removes them too.</p>
         {hosting}'''),
@@ -994,6 +1040,8 @@ def privacy():
         <p>The page stores nothing in your browser. To look through it without contacting Apple, choose Start without sound and leave sound off. <a href="#visit-stats">Visit counts</a> work separately.</p>'''),
         ("community-data", "What we use information for", '''<p>In our community spaces, staff may see the names or handles, phone numbers (on WhatsApp), messages and Minecraft usernames that those platforms show to group admins. We use information only to:</p>
         <ul><li>run the community and its groups, and add or remove members;</li><li>keep members safe and enforce the rules, including reports, strikes and appeals;</li><li>run FN SMP, including whitelist applications and server logs that may include IP addresses;</li><li>check FreakyNews tips and stories before publishing;</li><li>answer enquiries and privacy requests; and</li><li>respond to a lawful request from a platform or authority.</li></ul>
+        <p><strong>Where it comes from:</strong> you, the platform you use to talk to us, and people who send us reports or tips.</p>
+        <p><strong>Do you have to give it?</strong> No. You can read this website without telling us anything about yourself, and joining a group is your choice. If you leave out details we need for a whitelist application, report or request, we may not be able to deal with it.</p>
         <p>We collect only what these purposes need and keep it where only the staff who need it can see it. We never sell or rent personal data.</p>'''),
         ("platforms", "External platforms", f'''<p>When you open a link to a third-party service, that provider handles your visit, account activity and settings under its own policies. In a WhatsApp group, other members can see your phone number. WhatsApp Channels apply different visibility rules for followers.</p>
         <p>{link("WhatsApp privacy policy", WHATSAPP_PRIVACY, arrow=True)} · {link("Group privacy settings", WHATSAPP_GROUPS, arrow=True)} · {link("Channel privacy", WHATSAPP_CHANNELS, arrow=True)} · {link("Discord privacy policy", DISCORD_PRIVACY, arrow=True)}</p>'''),
@@ -1004,7 +1052,7 @@ def privacy():
         ("tips", "FreakyNews tips", '''<p>If you send a tip, we use your contact details only to check it with you. We credit you only if you say yes, and we protect tipsters who ask to stay anonymous.</p>'''),
         ("choices", "Your requests and complaints", f'''<p>Email {link(EMAIL, email("Privacy or personal data request"))} to ask what information FN Squad holds about you, ask how it is used, shared or kept, or ask us to correct or delete it. Where the law gives you further rights, such as objecting, restricting use, moving your data or withdrawing consent, you can ask for those too. Include the platform and approximate date.</p>
         <p>We aim to acknowledge requests within 7 days and reply within 14 days. Where the law sets a shorter deadline, we follow it. We won’t ask for identity documents by default, but we may ask a question to make sure a request is really yours, and we protect other people’s information in the reply. A request may be limited where evidence must be kept for safety, an open case or legal reasons. For data a platform holds, such as your WhatsApp or Discord account, ask that provider.</p>
-        <p>For Malaysian personal data complaints, see {link("the Personal Data Protection Commissioner (JPDP)", MY_COMPLAINT, arrow=True)}. For communications and multimedia matters, use the {link("MCMC complaints portal", MCMC_COMPLAINTS, arrow=True)}. Outside Malaysia, you can also complain to your local data protection authority.</p>'''),
+        <p>For Malaysian personal data complaints, see {link("the Personal Data Protection Commissioner (JPDP)", MY_COMPLAINT, arrow=True)}. For communications and multimedia matters, use the {link("MCMC complaints portal", MCMC_COMPLAINTS, arrow=True)}. See also <a href="/standards/">the standards we follow</a>. Outside Malaysia, you can also complain to your local data protection authority.</p>'''),
         ("retention", "Retention and security", '''<p>We keep information only as long as it is needed. We are setting up internal limits for whitelist records, closed cases and tipster contact details, and we will publish them here once deletion has been tested, rather than promise a schedule we have not checked. Until then, ask about the retention period for your case. External providers apply their own retention practices.</p>
         <p>Our staff rules require unique logins, two-factor authentication where available, and removing access on the day someone leaves the team. Report a suspected leak or unauthorised disclosure privately using the contact options above. We assess each incident under the laws that apply to it.</p>'''),
         ("standards", "Laws and references", f'''<p>{esc(JURISDICTION_NOTE)}</p>
@@ -1014,13 +1062,14 @@ def privacy():
     ], f'''<section id="bm" lang="ms-MY"><h2>Notis Privasi FN Squad</h2>
     <p>Dikemas kini pada {time_tag(PRIVACY_UPDATED, "ms")}.</p>
     <h3>Siapa kami</h3><p>FN Squad ialah komuniti bebas yang berpangkalan di Malaysia dan dikendalikan oleh pasukan kepimpinan di <a href="/about/">halaman Perihal</a>. Pegawai privasi khusus belum dilantik, jadi pertanyaan privasi dihantar ke {link(EMAIL, email("Privacy or personal data request"))}.</p>
-    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar. Permainan <a href="/sepang/">FN Grand Prix</a> menyimpan tetapan dan masa pusingan terbaik anda dalam pelayar sahaja; ia tidak dihantar kepada kami.</p>
+    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian laman dan carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar. Permainan <a href="/sepang/">FN Grand Prix</a> menyimpan tetapan dan masa pusingan terbaik anda dalam pelayar sahaja; ia tidak dihantar kepada kami.</p>
     {hosting_ms}
     <h3>Kiraan lawatan</h3><p>Kami mengira lawatan untuk mengetahui halaman dan ciri yang digunakan, melalui perkhidmatan bernama Umami. Ia tidak menggunakan kuki, dan kami tidak menghantar nama, nombor telefon, akaun atau apa-apa yang anda taip. Pelayar anda menghantar halaman yang dibuka dan asal lawatan, bahasa, saiz skrin dan jenis pelayar, ciri yang digunakan (termasuk cerita, butiran tambahan dan lagu yang dibuka dalam FN Wrapped), serta anggaran tempoh lawatan dan sejauh mana halaman dibaca. Umami menerima alamat IP anda untuk menganggar negara, wilayah dan bandar serta menghasilkan kod pelawat yang diacak; Umami menyatakan alamat itu tidak disimpan bersama kiraan, tetapi mungkin ada dalam log keselamatannya. Bahagian keselamatan, laporan dan sokongan serta pautan talian bantuan tidak dikira. Hanya seorang ahli pasukan kepimpinan mempunyai akses. Lawatan tidak dikira jika pelayar anda menghantar isyarat Global Privacy Control atau Do Not Track, atau jika anda menekan butang di bahagian <a href="#visit-stats">Visit counts</a>.</p>
     <h3>Statistik FN Wrapped</h3><p><a href="/wrapped/">FN Wrapped</a> dihasilkan daripada eksport kumpulan WhatsApp FN Squad sembang kumpulan Instagram dan TikToknya, serta pelayan Discordnya. Kiraan Discord termasuk sembang Minecraft FN SMP yang dipaparkan di situ, tetapi tidak termasuk bot, konsol pelayan atau saluran khas moderator. Sembang peribadi antara dua orang tidak pernah dikira. Halaman ini menunjukkan kiraan bagi setiap aplikasi secara berasingan dan kemudian digabungkan, kiraan mesej bulanan bagi ahli yang dinamakan, topik yang paling kerap disebut dan ahli yang paling kerap menyebutnya, beberapa tarikh penting seperti hari perlumbaan atau undian kumpulan, serta beberapa jumlah permainan FN SMP seperti kematian dan pencapaian, dengan nama ahli yang paling banyak. Halaman ini juga menceritakan beberapa peristiwa kumpulan dengan petikan pendek daripada kumpulan WhatsApp kami. Ia tidak menunjukkan sembang peribadi, nombor telefon atau gambar. Selepas cerita terakhir, sesiapa yang mempunyai pautan boleh menaip nama ahli untuk melihat statistik ahli itu: mesej bagi setiap aplikasi dan bulan, tarikh mesej pertama, hari dan waktu paling aktif, beberapa perkataan dan emoji yang kerap digunakan, topik utama, siapa yang biasanya bercakap selepasnya, gelaran watak rekaan, beberapa peristiwa atau petikan pendek daripada kumpulan WhatsApp utama kami, serta lagu yang kami pilih. Kebanyakannya tidak termasuk Discord, manakala perkataan, emoji dan topik juga tidak termasuk kumpulan peribadi. Carian itu hanya merangkumi ahli yang sudah dinamakan dan ahli yang bersetuju untuk ditambah. Carian berjalan dalam pelayar anda; apa yang anda taip tidak dihantar atau disimpan, tetapi angkanya ada dalam kod sumber halaman yang terbuka kepada umum. Mesej dalam kumpulan peribadi, seperti kumpulan staf, dikira dalam jumlah dan statistik keseluruhan, tetapi tidak termasuk dalam topik dan tarikh itu. Ahli paling aktif dinamakan menggunakan nama paparan mereka, manakala kenalan yang disimpan sebagai nombor telefon sahaja tidak dinamakan. Setiap edisi kekal dalam talian di alamatnya sendiri selepas edisi baharu diterbitkan. Untuk mengeluarkan nama anda, termasuk daripada edisi lama, e-mel {link(EMAIL, email("Remove me from FN Wrapped"))} atau hubungi pentadbir.</p>
     <h3>Pratonton muzik FN Wrapped</h3><p>Halaman pilihan <a href="/wrapped/">FN Wrapped</a> tidak memuatkan muzik atau gambar daripada Apple sehingga anda memulakannya dengan bunyi, menghidupkan bunyi atau memilih lagu. Selepas itu, pelayar anda meminta pratonton 30 saat dan arca daripada perkhidmatan iTunes Search Apple, jadi Apple menerima alamat IP anda dan carian lagu tersebut. Halaman ini tidak menyimpan apa-apa dalam pelayar anda.</p>
-    <h3>Penggunaan maklumat</h3><p>Kami menggunakan maklumat hanya untuk mengendalikan komuniti, menjaga keselamatan ahli dan menguatkuasakan peraturan, mengendalikan FN SMP, menyemak maklumat berita FreakyNews, menjawab pertanyaan dan mematuhi permintaan yang sah. Kami tidak menjual data peribadi. Penyedia seperti GitHub, Umami, Apple, Meta dan Discord mungkin memproses data di luar Malaysia di bawah terma mereka sendiri.</p>
+    <h3>Penggunaan maklumat</h3><p>Kami menggunakan maklumat hanya untuk mengendalikan komuniti, menjaga keselamatan ahli dan menguatkuasakan peraturan, mengendalikan FN SMP, menyemak maklumat berita FreakyNews, menjawab pertanyaan dan mematuhi permintaan yang sah. Maklumat itu datang daripada anda, platform yang anda gunakan untuk berhubung dengan kami, dan orang yang menghantar laporan atau maklumat berita. Anda tidak wajib memberikannya: laman ini boleh dibaca tanpa memberitahu kami apa-apa, dan penyertaan kumpulan adalah pilihan anda. Jika butiran yang diperlukan untuk permohonan, laporan atau permintaan tidak diberikan, kami mungkin tidak dapat menguruskannya. Kami tidak menjual data peribadi. Penyedia seperti GitHub, Umami, Apple, Meta dan Discord mungkin memproses data di luar Malaysia di bawah terma mereka sendiri.</p>
     <h3>Platform luar dan laporan</h3><p>Ahli kumpulan WhatsApp boleh melihat nombor telefon anda. Saluran WhatsApp menggunakan tetapan keterlihatan yang berbeza. Hantar laporan terus kepada pentadbir atau moderator dan padamkan butiran peribadi yang tidak berkaitan. Laporan adalah sulit. Sila tanya tempoh penyimpanan bagi laporan anda.</p>
+    <h3>Penyimpanan dan keselamatan</h3><p>Kami menyimpan maklumat hanya selama ia diperlukan. Had dalaman sedang disediakan dan akan diterbitkan di sini selepas proses pemadaman diuji. Peraturan kakitangan memerlukan log masuk tersendiri, pengesahan dua faktor jika ada, dan penarikan akses pada hari seseorang meninggalkan pasukan. Laporkan kebocoran yang disyaki secara peribadi kepada kami.</p>
     <h3>Pertanyaan dan aduan</h3><p>E-mel {link(EMAIL, email("Privacy or personal data request"))} untuk akses, pembetulan, pemadaman atau hak lain yang diberikan oleh undang-undang. Kami cuba mengakui permintaan dalam masa 7 hari dan menjawab dalam masa 14 hari, atau lebih awal jika undang-undang menetapkannya. Rujuk {link("JPDP", MY_COMPLAINT)} bagi aduan berkaitan data peribadi dan {link("portal aduan MCMC", MCMC_COMPLAINTS)} bagi perkara komunikasi dan multimedia. Skop {link("Akta 709", MY_PRIVACY)} bergantung pada aktiviti dan keadaan.</p>
     <p>{esc(JURISDICTION_NOTE_MS)}</p></section>''')
 
@@ -1031,6 +1080,8 @@ def legal():
         ("Terms of use", "Website use, conduct and content.", "/terms/"),
         ("Community rules", "House rules, age and safety, moderation and how to report an issue.", "/community/#rules"),
         ("Editorial standards", "Labels, sourcing, tips, corrections and copyright.", "/editorial/"),
+        ("Standards we follow", "Malaysian rules first, then international ones, and where we stand on each.", "/standards/"),
+        ("Search and site map", "Every page and section in one place.", "/sitemap/"),
     ]
     cards = "".join(f'<a class="policy-card" href="{url}"><div><h2>{title}</h2><p>{description}</p></div><span class="arrow arrow-right" aria-hidden="true"></span></a>' for title, description, url in policies)
     return f'''{intro("/legal/", "FN Squad policies", "Policies &amp;<br><em>notices.</em>", "Find the rules and notices that apply to the website and our community spaces.")}
@@ -1043,9 +1094,13 @@ def legal():
         <p>What we are doing: reviewing recent posts for music, clips, images, screenshots or articles used without permission; removing or replacing anything that may belong to someone else; checking the {link("WhatsApp Channels guidance", WHATSAPP_CHANNELS)} for a review option; and crediting owners and asking permission whenever we share other people’s work. See our <a href="/editorial/#copyright">copyright standards</a>.</p>
       </section>
       <section id="contact"><h2>Contact and requests</h2><p>Use the <a href="/contact/">FN Squad contact page</a> for private questions, reports, tips and corrections.</p></section>
-      <section id="accessibility"><h2>Accessibility</h2><p>FN Squad aims to meet the {link("W3C Web Content Accessibility Guidelines (WCAG 2.2)", W3C, arrow=True)} at Level AA. WCAG 2.2 is also published as the international standard ISO/IEC 40500:2025. On <time datetime="2026-12-21">21 December 2026</time>, after the redesign, automated checks with axe-core and Lighthouse found no issues on the main pages, in light and dark mode, on desktop and mobile. Automated tools can’t catch everything and a full manual audit is still pending, so <a href="/contact/">contact FN Squad</a> if you hit a barrier.</p></section>
+      <section id="accessibility"><h2>Accessibility</h2><p>FN Squad aims to meet the {link("W3C Web Content Accessibility Guidelines (WCAG 2.2)", W3C, arrow=True)} at Level AA. WCAG 2.2 is also published as the international standard ISO/IEC 40500:2025.</p>
+        <p><strong>What we tested:</strong> on <time datetime="2026-12-31">31 December 2026</time> we ran axe-core on every kind of page, in light and dark mode, on a computer screen and at 320 pixels wide, which is like zooming in four times. It found no Level A or AA problems, and text on our main pages also reached the stricter AAA contrast level. Pages kept working with wider text spacing.</p>
+        <p><strong>What we haven’t:</strong> automated tools can’t catch everything. A full check by people who use screen readers and other assistive technology is still pending.</p>
+        <p><strong>Known limits:</strong> <a href="/sepang/">FN Grand Prix</a> is a driving game, so racing needs sight and quick reactions. FN Wrapped and FreakyNews stories are in English only. Linked apps such as WhatsApp and Discord have their own accessibility.</p>
+        <p>If something blocks you, <a href="/contact/">contact FN Squad</a>. Tell us the page, your device and what went wrong.</p></section>
       <section id="references"><h2>Privacy and transparency references</h2><p>{esc(JURISDICTION_NOTE)} See the <a href="/privacy/#standards">Malaysian legal references</a> and the <a href="/privacy/#transparency">transparency statement</a> for context and links to primary sources.</p></section>
-      <section id="bm" lang="ms-MY"><h2>Dasar dan notis FN Squad</h2><p>Semak <a href="/privacy/#bm">notis privasi</a>, <a href="/terms/#bm">terma penggunaan</a> dan <a href="/editorial/#bm">piawaian editorial</a> dalam Bahasa Melayu.</p><p>Notis perkhidmatan: sejak {time_tag("2026-10-18", "ms")}, WhatsApp menutup saluran WhatsApp FN Squad di Belarus kerana tuntutan hak cipta. Pengguna dengan nombor telefon Belarus (+375) tidak dapat melihat atau mengikuti saluran ini. Pengguna lain tidak terjejas. Kami sedang menyemak hantaran dan hanya berkongsi kandungan milik kami, berlesen atau dengan kebenaran.</p></section>
+      <section id="bm" lang="ms-MY"><h2>Dasar dan notis FN Squad</h2><p>Semak <a href="/privacy/#bm">notis privasi</a>, <a href="/terms/#bm">terma penggunaan</a> dan <a href="/editorial/#bm">piawaian editorial</a>, <a href="/community/#bm">peraturan komuniti</a> dan <a href="/standards/#bm">piawaian yang kami ikuti</a> dalam Bahasa Melayu.</p><p>Kebolehcapaian: kami menyasarkan WCAG 2.2 Tahap AA. Ujian automatik pada {time_tag("2026-12-31", "ms")} tidak menemui masalah Tahap A atau AA, tetapi semakan penuh oleh pengguna teknologi bantuan belum dibuat. Jika anda menghadapi halangan, <a href="/contact/#bm">hubungi kami</a>.</p><p>Notis perkhidmatan: sejak {time_tag("2026-10-18", "ms")}, WhatsApp menutup saluran WhatsApp FN Squad di Belarus kerana tuntutan hak cipta. Pengguna dengan nombor telefon Belarus (+375) tidak dapat melihat atau mengikuti saluran ini. Pengguna lain tidak terjejas. Kami sedang menyemak hantaran dan hanya berkongsi kandungan milik kami, berlesen atau dengan kebenaran.</p></section>
     </div>'''
 
 
@@ -1056,10 +1111,12 @@ def terms():
         ("content", "Content and attribution", '<p>Creators and rights holders retain their rights. Credit the original source and obtain permission when required before reuse. Send rights and credit concerns through the <a href="/contact/#editorial">editorial contact</a>.</p>'),
         ("platforms", "External links and privacy", '<p>Linked services operate separately and may change availability or require sign-in. Read the <a href="/privacy/">privacy notice</a> before sending personal information or evidence.</p>'),
         ("risk", "Availability and corrections", '<p>Site content and community services may change or be interrupted. FreakyNews summaries link to the original sources. Use our <a href="/editorial/#corrections">correction process</a> to flag an error.</p>'),
+        ("disclaimer", "Disclaimer", "<p>This website is for general information. We try to keep it accurate and up to date, but we can’t promise that it always is. It isn’t legal, medical or financial advice. We don’t run the websites and apps we link to and are not responsible for what they show.</p>"),
         ("law", "Applicable rights and contact", '<p>Rights and duties under applicable law continue to apply. <a href="/contact/">Contact FN Squad</a> for questions or concerns.</p>'),
     ], '''<section id="bm" lang="ms-MY"><h2>Terma Penggunaan FN Squad</h2>
     <p>FN Squad ialah komuniti bebas di Malaysia. Patuhi <a href="/community/#rules">peraturan komuniti</a> serta terma dan had umur platform yang anda gunakan. Gangguan, penipuan, penyamaran dan pendedahan maklumat peribadi tanpa izin adalah dilarang.</p>
-    <p>Hak cipta kekal pada pemilik masing-masing. Nyatakan sumber asal dan dapatkan kebenaran jika perlu. Perkhidmatan dan kandungan boleh berubah. Hak di bawah undang-undang yang terpakai terus berkuat kuasa. <a href="/contact/#bm">Hubungi FN Squad</a> bagi pertanyaan, aduan atau pembetulan.</p></section>''')
+    <p>Hak cipta kekal pada pemilik masing-masing. Nyatakan sumber asal dan dapatkan kebenaran jika perlu. Perkhidmatan dan kandungan boleh berubah. Hak di bawah undang-undang yang terpakai terus berkuat kuasa. <a href="/contact/#bm">Hubungi FN Squad</a> bagi pertanyaan, aduan atau pembetulan.</p>
+    <p><strong>Penafian:</strong> laman ini adalah untuk maklumat umum. Kami berusaha memastikan ia tepat dan terkini, tetapi tidak dapat menjaminnya setiap masa. Ia bukan nasihat undang-undang, perubatan atau kewangan. Kami tidak mengendalikan laman dan aplikasi luar yang dipautkan dan tidak bertanggungjawab terhadap kandungannya.</p></section>''')
 
 
 def editorial():
@@ -1069,15 +1126,101 @@ def editorial():
         ("who", "Who runs it", '<p>FreakyNews is run by FN Squad, an independent community in Malaysia. It is owned by Faiz (founder) and Harkesh (co-founder). The <a href="/about/#the-four">team page</a> lists the people behind it and what each one does. Contact the editors through the <a href="/contact/#editorial">editorial contact</a>.</p>'),
         ("labels", "Labels", f"<p>Every story says how sure we are:</p><ul>{labels}</ul><p>Leaks are always labelled Rumour and never presented as confirmed. Sponsored or partner posts are labelled clearly, and advertising never changes what we report.</p>"),
         ("sources", "Sourcing and verification", "<p>Every story needs a traceable source: a link, or a screenshot showing the account and date. Anonymous forwards alone are not a source. We confirm stories with at least one other reliable source, and aim for two for sensitive ones.</p><p>Before posting we check who the original source is, whether a credible outlet or official page has it, the date, whether images or video are genuine and not old footage with a new caption, and whether it could harm someone if wrong. Headlines must match the facts, with no clickbait.</p>"),
-        ("sensitive", "Sensitive stories", "<p>Crime, accidents, deaths, health claims, politics, race, religion, royalty, court cases and anything involving minors or private individuals need two editors: one prepares the post and another approves it. We report police and court matters only as officially stated, don’t name suspects before official confirmation, and don’t post graphic images or identify victims or minors. When unsure, we don’t post.</p>"),
+        ("sensitive", "Sensitive stories", "<p>Crime, accidents, deaths, health claims, politics, race, religion, royalty, court cases and anything involving minors or private individuals need two editors: one prepares the post and another approves it. We report police and court matters only as officially stated, don’t name suspects before official confirmation, and don’t post graphic images or identify victims or minors. When unsure, we don’t post.</p><p>If a story involves suicide, we follow the Malaysian Content Forum’s 2025 guidelines: careful wording, no sensational headline, no graphic images or details of how it happened, and always a place to get help, such as <a href=\"/community/#support\">these helplines</a>.</p>"),
         ("tips", "Tips from the community", '<p>Anyone can send a tip through the <a href="/contact/#tips">tip contact</a> or to an editor. Tips are treated as leads, not facts, until verified. We credit tipsters only with their consent, protect those who want to stay anonymous, and don’t pay for tips. Every tipster hears back: received, published or not used.</p>'),
         ("ai", "AI and automation", "<p>We use an AI assistant to help find leads, check sources and draft the story summaries on this website. FN Squad approves stories before they are published here and is responsible for what they say.</p><p>The FreakyNews page shows the newest stories first, in the same order for everyone. It doesn’t pick stories based on who you are or what you read.</p>"),
         ("copyright", "Copyright and credit", "<p>We summarise in our own words and link to the original instead of copying articles. We use images and clips only when they are official press material, openly licensed, our own, or shared with permission and credit, and we never remove watermarks. Memes are credited where the creator is known and removed on request.</p><p>After a copyright claim closed the FN Squad WhatsApp channel in Belarus in <time datetime=\"2026-10\">October 2026</time>, we are reviewing older posts and replacing anything we don’t have the rights to. See the <a href=\"/legal/#notices\">service notice</a>.</p>"),
         ("corrections", "Corrections and takedowns", '<p>Use the <a href="/contact/#editorial">editorial contact</a> and include the story link, the statement in question and any source that can help verify it. Editors reply within 24 hours. When we get something wrong, we post a visible correction and edit or remove the original. On this website, a corrected story shows a dated note that says what changed. If a post could cause serious harm or legal risk, we remove it first and review it after.</p>'),
         ("fairness", "Fairness and conflicts of interest", "<p>Staff declare personal ties to a story and step away from it. We report facts about esports and online drama without piling on individuals, and our memes punch up, never down.</p>"),
+        ("codes", "Malaysian codes", f'<p>We use the {link("Malaysian Content Code 2022", CONTENT_CODE)} as a guide. Following it is voluntary for websites like ours. FreakyNews is not a member of the {link("Malaysian Media Council", MEDIA_COUNCIL)}, whose complaints process covers its members, so send complaints about our stories to <a href="/contact/#editorial">our editors</a>.</p>'),
     ], '''<section id="bm" lang="ms-MY"><h2>Piawaian Editorial FreakyNews</h2>
     <p>Utamakan sumber asal dan laporan yang boleh dipercayai. Semak tarikh, konteks dan bukti sokongan. Rumusan berita di laman ini dirangka dengan bantuan AI, dan FN Squad meluluskannya sebelum diterbitkan. Setiap berita dilabel <strong>Disahkan</strong> (sumber rasmi), <strong>Dilaporkan</strong> (dilaporkan oleh media, belum disahkan sendiri), <strong>Khabar angin</strong> atau <strong>Pendapat</strong>.</p>
-    <p>Berhati-hati dengan dakwaan dan maklumat yang mengenal pasti individu, terutamanya kanak-kanak. Hormati hak cipta dan nyatakan sumber. Untuk pembetulan, berikan pautan artikel dan butiran kesilapan melalui <a href="/contact/#editorial">saluran editorial</a>; editor akan membalas dalam masa 24 jam. Berita yang dibetulkan di laman ini memaparkan nota bertarikh tentang perubahan yang dibuat.</p></section>''')
+    <p>Berhati-hati dengan dakwaan dan maklumat yang mengenal pasti individu, terutamanya kanak-kanak. Hormati hak cipta dan nyatakan sumber. Untuk pembetulan, berikan pautan artikel dan butiran kesilapan melalui <a href="/contact/#editorial">saluran editorial</a>; editor akan membalas dalam masa 24 jam. Berita yang dibetulkan di laman ini memaparkan nota bertarikh tentang perubahan yang dibuat.</p>
+    <p>Berita berkaitan bunuh diri ditulis dengan berhati-hati mengikut garis panduan Forum Kandungan 2025: tiada tajuk sensasi, gambar ngeri atau butiran cara, dan sentiasa disertakan <a href="/community/#bm">talian bantuan</a>. Kami menggunakan Kod Kandungan Malaysia 2022 sebagai panduan. FreakyNews bukan ahli Majlis Media Malaysia.</p></section>''')
+
+
+def standard(title, status, text):
+    return f'<h3>{title}</h3><p class="meta-label">{status}</p><p>{text}</p>'
+
+
+def standards():
+    """Which rules and standards the site is checked against, Malaysian ones first. Describe checks and guides only:
+    the handbook (Part 11) rules out any claim of certification, compliance or approval. Recheck yearly."""
+    tested, guide, others = "Tested by us", "Used as a guide", "Written for others"
+    malaysia = "".join(standard(*item) for item in [
+        ("Personal Data Protection Act 2010 (Act 709)", guide, f'The Act covers personal data in commercial transactions. We use its principles as our guide: our <a href="/privacy/">privacy notice</a> is in English and Malay, and says what we collect, why, who receives it, whether you have to give it, and how to see or correct it. {link("Act 709 and its amendments", MY_PRIVACY)}.'),
+        ("Online Safety Act 2025 (Act 866)", others, f'In force since {time_tag("2026-01-01")} for licensed platforms and network providers, not for small websites. It still affects our members, so we explain the <a href="/community/#age">16+ rule for social media accounts</a> and where to <a href="/community/#support">report harmful content</a>.'),
+        ("Penal Code and Communications and Multimedia Act 1998", "Applies to everyone", 'Online threats, harassment, doxing and some offensive content can be crimes in Malaysia. Our <a href="/community/#rules">house rules</a> ban them in every group.'),
+        ("Content Code 2022 and suicide reporting guidelines", guide, f'The {link("Content Code", CONTENT_CODE)} is voluntary. It shapes how FreakyNews checks facts and treats children, hate and disability. We also use the Content Forum’s {link("2025 guidelines on suicide-related content", SUICIDE_GUIDE)}. See our <a href="/editorial/#sensitive">editorial standards</a>.'),
+        ("Government website guidelines (PPPA 1/2025)", others, f'The National Digital Department’s {link("2025 circular", GOV_WEBSITES)} is for government websites. We borrowed the parts that help visitors: Malay and English, search from every page, a site map, FAQs, contact details, published policies and a disclaimer.'),
+        ("Persons with Disabilities Act 2008 (Act 685)", guide, 'It recognises the right of people with disabilities to reach information and technology. We work towards that through the <a href="#world">accessibility standard below</a>.'),
+        ("Malaysian dates, time and language", tested, 'Dates read 31 December 2026, times read 10:00 PM in Malaysian time, and pages are tagged as Malaysian English and Malay, so browsers and screen readers know which is which. The build stops if a page breaks the date format.'),
+    ])
+    world = "".join(standard(*item) for item in [
+        ("Accessibility: WCAG 2.2 Level AA (ISO/IEC 40500:2025)", tested, f'Automated checks find no Level A or AA problems. A manual audit is still pending. The European standard EN 301 549 and Section 508 in the United States are built on {link("WCAG", W3C)} too. Read the <a href="/legal/#accessibility">accessibility statement</a>.'),
+        ("Web code: HTML and CSS", tested, 'We run the Nu HTML Checker, the one behind the W3C validator, on our main pages and fix the errors it finds.'),
+        ("Security: HTTPS, Content Security Policy and security.txt", tested, f'Every page uses HTTPS and a policy that blocks code from sites we haven’t listed. HTTP Observatory gave the site a B in {time_tag("2026-12")}. Our host doesn’t let us add the settings needed to score higher. Security problems can be reported through {link("our security policy", PUBLIC_SOURCE + "/security/policy")}.'),
+        ("Privacy: GDPR and other overseas laws", guide, 'Whether an overseas law applies depends on what we do and where you are. For everyone, wherever they live, we use no cookies or ad trackers, respect the Global Privacy Control signal, and take <a href="/privacy/#choices">requests</a> to see, correct or delete data.'),
+        ("Security and privacy management: ISO/IEC 27001 and 27701", "Reference only", f'We read {link("ISO/IEC 27001", ISO_SECURITY)} and {link("ISO/IEC 27701", ISO_PRIVACY)} for planning. We have not been audited against either.'),
+        ("News: Journalism Trust Initiative and AI transparency", guide, 'Stories carry a source, a label and dated corrections, and we say openly that <a href="/editorial/#ai">AI helps draft summaries</a>, which people approve.'),
+        ("Speed and energy: Core Web Vitals and sustainable web design", tested, 'Pages are small, so they load fast on mobile data and use less energy.'),
+    ])
+    return document("/standards/", "Standards we follow", f"The rules and standards we check this website against, Malaysian ones first. Last checked {show_date(STANDARDS_CHECKED)}.", [
+        ("meaning", "What this page means", f'<p>These are our own checks. A certificate can only come from an outside auditor, and FN Squad doesn’t hold one. Nothing here is legal advice or approval by any authority.</p><ul><li><strong>{tested}:</strong> we ran a check and fixed what it found.</li><li><strong>{guide}:</strong> we borrow its ideas. Nobody has audited us.</li><li><strong>{others}:</strong> it is aimed at someone else, such as big platforms or government agencies, but we use what helps you.</li></ul>'),
+        ("malaysia", "Malaysia first", malaysia),
+        ("world", "Around the world", world),
+        ("gaps", "What we still need to do", '<ul><li>An accessibility check by people who use assistive technology.</li><li>A named privacy officer, and published time limits for keeping data.</li><li>Extra security settings that our current host can’t send.</li><li>FreakyNews stories and FN Wrapped in Malay.</li></ul><p>Think we missed one, or got something wrong? <a href="/contact/">Tell us</a>.</p>'),
+    ], f'''<section id="bm" lang="ms-MY"><h2>Piawaian yang kami ikuti</h2>
+    <p>Halaman ini menyenaraikan peraturan dan piawaian yang kami gunakan untuk menyemak laman ini, bermula dengan Malaysia. Semakan terakhir pada {time_tag(STANDARDS_CHECKED, "ms")}. Semua semakan dibuat oleh kami sendiri. FN Squad tidak memegang sebarang pensijilan, dan ini bukan nasihat undang-undang atau kelulusan mana-mana pihak berkuasa.</p>
+    <h3>Malaysia</h3><ul>
+    <li><strong>Akta Perlindungan Data Peribadi 2010 (Akta 709):</strong> prinsipnya menjadi panduan <a href="/privacy/#bm">notis privasi</a> kami dalam bahasa Inggeris dan Melayu.</li>
+    <li><strong>Akta Keselamatan Dalam Talian 2025 (Akta 866):</strong> untuk platform berlesen, bukan laman kecil. Kami menerangkan <a href="/community/#bm">had umur 16 tahun</a> kepada ahli.</li>
+    <li><strong>Kanun Keseksaan serta Akta Komunikasi dan Multimedia 1998:</strong> terpakai kepada semua orang. Peraturan komuniti melarang ugutan, gangguan dan doxing.</li>
+    <li><strong>Kod Kandungan 2022 dan garis panduan kandungan berkaitan bunuh diri 2025:</strong> panduan sukarela untuk FreakyNews.</li>
+    <li><strong>Garis panduan laman web kerajaan (PPPA Bil. 1/2025):</strong> untuk agensi kerajaan. Kami mengambil bahagian yang membantu pelawat, seperti dwibahasa, carian, peta laman dan penafian.</li>
+    <li><strong>Akta Orang Kurang Upaya 2008 (Akta 685):</strong> panduan untuk menjadikan laman ini mudah dicapai semua orang.</li></ul>
+    <h3>Antarabangsa</h3><p>Kami menguji laman ini dengan WCAG 2.2 Tahap AA (ISO/IEC 40500:2025) dan pemeriksa HTML, menggunakan HTTPS dan Content Security Policy, serta menjadikan GDPR, ISO/IEC 27001 dan ISO/IEC 27701 sebagai rujukan sahaja.</p>
+    <h3>Yang belum selesai</h3><p>Semakan kebolehcapaian oleh pengguna teknologi bantuan, pelantikan pegawai privasi, tempoh penyimpanan data, tetapan keselamatan tambahan, serta berita FreakyNews dan FN Wrapped dalam Bahasa Melayu.</p></section>''')
+
+
+SECTION = re.compile(r'<section(?=[^>]*\bid="([^"]+)")[^>]*>(?:\s|<div[^>]*>)*<h2[^>]*>(.*?)</h2>(.*?)(?=<section|</section>)', re.S)
+
+
+def plain(markup):
+    """The words of a piece of HTML, for search."""
+    markup = re.sub(r"</?(?:a|strong|em|code|time)\b[^>]*>", "", markup.replace("<br>", " "))
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", markup)).split())
+
+
+def site_pages():
+    """Every page for the site map and search, with its sections. The homepage is left out of search: it repeats
+    other pages, and its hidden launch card holds FN Wrapped numbers that shouldn't turn up early."""
+    for route, title, description, render in PAGES:
+        found = [] if route in ("/", "/sitemap/") else [(anchor, plain(name), plain(text)) for anchor, name, text in SECTION.findall(render())]
+        yield route, title, description, found
+
+
+def site_map():
+    groups = "".join(f'<li><h3><a href="{route}">{esc(title)}</a></h3><p>{esc(description)}</p>'
+                     + (f'<ul>{"".join(f"""<li{" lang=ms-MY" if anchor == "bm" else ""}><a href="{route}#{anchor}">{esc(name)}</a></li>""" for anchor, name, _ in sections)}</ul>' if sections else "") + "</li>"
+                     for route, title, description, sections in site_pages())
+    return f'''{intro("/sitemap/", "Find anything", "Search &amp;<br><em>site map.</em>", "Search every page, answer and FreakyNews story, or browse the full list below.")}
+    <div class="section" id="search"><div id="site-search" hidden><div class="search-row"><label for="site-query">Search the website</label><input id="site-query" type="search" autocomplete="off" placeholder="Try: scam, privacy, whitelist"><span id="site-count" role="status"></span></div><ul class="results" id="site-results" role="list"></ul></div>
+      <noscript><p class="subtle">Search needs JavaScript. The full list below works without it.</p></noscript></div>
+    <section class="section" id="map">{section_head("Every page")}<ul class="site-map" role="list">{groups}
+      <li><h3><a href="/wrapped/">FN Wrapped</a></h3><p>Our year in the group chats, told as full-screen stories.</p></li>
+      <li><h3><a href="/sepang/">FN Grand Prix</a></h3><p>A 2D race game on the real Sepang circuit.</p></li></ul></section>
+    <section class="section compact-prose" id="bm" lang="ms-MY"><h2>Carian dan peta laman</h2><p>Taip perkataan dalam kotak carian di atas untuk mencari halaman, jawapan atau berita FreakyNews. Anda boleh mencari dalam Bahasa Melayu atau Inggeris. Senarai di atas menunjukkan semua halaman laman ini. Carian berjalan dalam pelayar anda dan perkataan yang ditaip tidak dihantar kepada kami.</p></section>'''
+
+
+def search_index():
+    """What /sitemap/ searches: [title, where it is, address, text]. Downloaded only when someone starts typing."""
+    entries = []
+    for route, title, description, sections in site_pages():
+        entries.append([title, "Page", PAGES_BASE_PATH + route, description])
+        entries += [[name, title, f"{PAGES_BASE_PATH}{route}#{anchor}", text] for anchor, name, text in sections]
+    entries += [[story["title"], "FreakyNews", PAGES_BASE_PATH + story_route(story), f'{story["body"]} {story["source"]}'] for story in newest_stories()]
+    return json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
 
 
 PAGES = [
@@ -1094,6 +1237,8 @@ PAGES = [
     ("/terms/", "Terms of use", "Rules for FN Squad’s website and community spaces.", terms),
     ("/editorial/", "Editorial standards", "FreakyNews sourcing, corrections and editorial practices.", editorial),
     ("/privacy/", "Privacy notice", "How FN Squad handles website visits, FN Wrapped, community data and privacy requests.", privacy),
+    ("/standards/", "Standards we follow", "The Malaysian and international rules and standards FN Squad checks its website against.", standards),
+    ("/sitemap/", "Search and site map", "Search the FN Squad website or browse every page and section.", site_map),
 ]
 # Hand-made pages in static/ that belong in the sitemap. FN Wrapped is left out on purpose:
 # it names members next to their chat stats, so it is shareable by link but kept out of search (noindex).
@@ -1387,6 +1532,7 @@ def build(output=DIST):
     (output / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + stories + '</urlset>\n', encoding="utf-8")
     # Crawlers only read the domain-root robots.txt (fnsquadofficial/fnsquadofficial.github.io); this copy is informational.
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: {PAGES_BASE_PATH}/\nSitemap: {PAGES_URL}/sitemap.xml\n", encoding="utf-8")
+    (output / "search.json").write_text(search_index(), encoding="utf-8")
     write_wrapped(output)
     return output
 
