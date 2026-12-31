@@ -40,6 +40,8 @@ STATS_ID = DATA.get("statsWebsiteId", "")
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; "
        "connect-src 'self' https://gateway.umami.is; base-uri 'self'; form-action 'none'; upgrade-insecure-requests")
 MOVED_SCRIPT = 'const target = document.getElementById("destination"); window.location.replace(target.href + window.location.search + window.location.hash);'
+# Old folder: (current page, its title). Keep these so links people already shared still work.
+MOVED_PAGES = {"sepang": ("/fngp/", "FN Grand Prix")}
 # FN Wrapped editions, oldest first. Each lives in static/wrapped/YEAR/ and keeps that address for good.
 # /wrapped/ always opens the last one, so a new edition goes live when its year is added here.
 WRAPPED_EDITIONS = ("2026",)
@@ -259,7 +261,7 @@ def layout(route, title, description, body, *, error=False, share=None, extra=()
   <footer class="footer" id="footer"><div class="wrap">
     <div class="footer-top">
       <div>{brand()}<p>{TAGLINE}</p></div>
-      <nav aria-label="Explore FN Squad"><h2>Explore</h2>{navigation({**NAV, "FN Grand Prix": "/sepang/"})}</nav>
+      <nav aria-label="Explore FN Squad"><h2>Explore</h2>{navigation({**NAV, "FN Grand Prix": "/fngp/"})}</nav>
       <nav aria-label="Support and policies"><h2>Support &amp; policies</h2>{navigation(support_links)}</nav>
       <nav aria-label="Community platforms"><h2>Connect</h2>{link("Discord", DISCORD, mark="discord")}{link("WhatsApp directory", "/community/#official-links", mark="whatsapp")}{link("Social accounts", "/community/#socials")}</nav>
     </div>
@@ -342,7 +344,7 @@ def home():
     projects = [
         ("smp", "Minecraft", "FN SMP", "Explore our Minecraft community, server rules and whitelist process.", "/fn-smp/"),
         ("community", "Chat & updates", "Community", "Find our WhatsApp groups, Discord server and announcement channels.", "/community/"),
-        ("race", "Browser game", "FN Grand Prix", "Race the squad at Sepang and chase real lap records. Nothing to install.", "/sepang/"),
+        ("race", "Browser game", "FN Grand Prix", "Race the squad at Sepang and chase real lap records. Nothing to install.", "/fngp/"),
     ]
     art = {
         "smp": '<img src="/assets/fn-smp-logo-256.webp" alt="" width="100" height="100" loading="lazy" decoding="async">',
@@ -828,7 +830,7 @@ def guide():
         ("Read the latest news", "FreakyNews has topic buttons and a search box. Every story links to its source.", "/freakynews/"),
         ("Play Minecraft with us", "How to apply for the FN SMP whitelist, plus the server rules.", "/fn-smp/#join"),
         ("See our year in chats", "FN Wrapped turns our group chats into stories you tap through.", "/wrapped/"),
-        ("Race at Sepang", "FN Grand Prix is a 2D race game on the real circuit. Chase lap records set there by real drivers.", "/sepang/"),
+        ("Race at Sepang", "FN Grand Prix is a 2D race game on the real circuit. Chase lap records set there by real drivers.", "/fngp/"),
         ("Know the rules", "House rules, age advice, and how strikes and appeals work.", "/community/#rules"),
         ("Report a problem", "What to send, who to send it to, and what to leave out.", "/community/#report"),
         ("Send a tip or email us", "Pick a topic and your email app opens with the subject filled in.", "/contact/"),
@@ -1005,7 +1007,7 @@ def about():
           <p>V2 first launched with a frosted Liquid Glass header. It reworked the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
           <p>FreakyNews search and topic filters run in the browser. Saved links to the old page URLs lead to the new pages.</p>
           <p>In <time datetime="2026-12">December 2026</time>, V2 added <a href="/wrapped/2026/">FN Wrapped 2025–26</a>, a look back at the squad’s year where members can look up their own Wrapped, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, and a dark header and footer. Dates and times are written the Malaysian way, such as 29 December 2026 and 10:00 PM.</p>
-          <p>It also gained its first game, <a href="/sepang/">FN Grand Prix</a>, and every FreakyNews story got its own page to share.</p>
+          <p>It also gained its first game, <a href="/fngp/">FN Grand Prix</a>, and every FreakyNews story got its own page to share.</p>
           <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div></div>
         </li>
       </ol>
@@ -1023,7 +1025,7 @@ def privacy():
         ("who", "Who we are", f'''<p>FN Squad is an independent creator and gaming community based in Malaysia, run by the leadership team on the <a href="/about/">About page</a>. It is a community, not a registered company. We have not yet appointed a dedicated privacy officer, so privacy questions and requests go to the official inbox, {link(EMAIL, email("Privacy or personal data request"))}, which the leadership team reads.</p>'''),
         ("website", "Website visits", f'''<p>The website itself has no registration or upload forms, advertising trackers or social embeds. We count visits as described in <a href="#visit-stats">Visit counts</a>. Site search and FreakyNews search run in your browser, and the words you type are never sent to us.</p>
         <p>Your browser saves your appearance choice under <code>fn-theme</code>. It is a functional setting, not a tracking or advertising cookie. Clear the site’s browser data to remove it.</p>
-        <p>The race game <a href="/sepang/">FN Grand Prix</a> saves your settings and best laps in your browser, under names that start with <code>fngp</code>. They stay on your device and are never sent to us. Clearing the site’s browser data removes them too.</p>
+        <p>The race game <a href="/fngp/">FN Grand Prix</a> saves your settings and best laps in your browser, under names that start with <code>fngp</code>. They stay on your device and are never sent to us. Clearing the site’s browser data removes them too.</p>
         {hosting}'''),
         ("visit-stats", "Visit counts", f'''<p>We count visits to learn which pages and features people use. A service called Umami does the counting. It sets no cookies, and we don’t send it your name, phone number, account or anything you type. We don’t use the counts for advertising or sell them.</p>
         <p>When you visit, your browser sends Umami:</p>
@@ -1062,7 +1064,7 @@ def privacy():
     ], f'''<section id="bm" lang="ms-MY"><h2>Notis Privasi FN Squad</h2>
     <p>Dikemas kini pada {time_tag(PRIVACY_UPDATED, "ms")}.</p>
     <h3>Siapa kami</h3><p>FN Squad ialah komuniti bebas yang berpangkalan di Malaysia dan dikendalikan oleh pasukan kepimpinan di <a href="/about/">halaman Perihal</a>. Pegawai privasi khusus belum dilantik, jadi pertanyaan privasi dihantar ke {link(EMAIL, email("Privacy or personal data request"))}.</p>
-    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian laman dan carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar. Permainan <a href="/sepang/">FN Grand Prix</a> menyimpan tetapan dan masa pusingan terbaik anda dalam pelayar sahaja; ia tidak dihantar kepada kami.</p>
+    <h3>Lawatan laman web</h3><p>Kod laman ini tidak menggunakan penjejak iklan, borang pendaftaran atau borang muat naik. Carian laman dan carian FreakyNews dijalankan dalam pelayar. Tetapan tema disimpan dalam storan setempat pelayar dan boleh dipadamkan melalui tetapan pelayar. Permainan <a href="/fngp/">FN Grand Prix</a> menyimpan tetapan dan masa pusingan terbaik anda dalam pelayar sahaja; ia tidak dihantar kepada kami.</p>
     {hosting_ms}
     <h3>Kiraan lawatan</h3><p>Kami mengira lawatan untuk mengetahui halaman dan ciri yang digunakan, melalui perkhidmatan bernama Umami. Ia tidak menggunakan kuki, dan kami tidak menghantar nama, nombor telefon, akaun atau apa-apa yang anda taip. Pelayar anda menghantar halaman yang dibuka dan asal lawatan, bahasa, saiz skrin dan jenis pelayar, ciri yang digunakan (termasuk cerita, butiran tambahan dan lagu yang dibuka dalam FN Wrapped), serta anggaran tempoh lawatan dan sejauh mana halaman dibaca. Umami menerima alamat IP anda untuk menganggar negara, wilayah dan bandar serta menghasilkan kod pelawat yang diacak; Umami menyatakan alamat itu tidak disimpan bersama kiraan, tetapi mungkin ada dalam log keselamatannya. Bahagian keselamatan, laporan dan sokongan serta pautan talian bantuan tidak dikira. Hanya seorang ahli pasukan kepimpinan mempunyai akses. Lawatan tidak dikira jika pelayar anda menghantar isyarat Global Privacy Control atau Do Not Track, atau jika anda menekan butang di bahagian <a href="#visit-stats">Visit counts</a>.</p>
     <h3>Statistik FN Wrapped</h3><p><a href="/wrapped/">FN Wrapped</a> dihasilkan daripada eksport kumpulan WhatsApp FN Squad sembang kumpulan Instagram dan TikToknya, serta pelayan Discordnya. Kiraan Discord termasuk sembang Minecraft FN SMP yang dipaparkan di situ, tetapi tidak termasuk bot, konsol pelayan atau saluran khas moderator. Sembang peribadi antara dua orang tidak pernah dikira. Halaman ini menunjukkan kiraan bagi setiap aplikasi secara berasingan dan kemudian digabungkan, kiraan mesej bulanan bagi ahli yang dinamakan, topik yang paling kerap disebut dan ahli yang paling kerap menyebutnya, beberapa tarikh penting seperti hari perlumbaan atau undian kumpulan, serta beberapa jumlah permainan FN SMP seperti kematian dan pencapaian, dengan nama ahli yang paling banyak. Halaman ini juga menceritakan beberapa peristiwa kumpulan dengan petikan pendek daripada kumpulan WhatsApp kami. Ia tidak menunjukkan sembang peribadi, nombor telefon atau gambar. Selepas cerita terakhir, sesiapa yang mempunyai pautan boleh menaip nama ahli untuk melihat statistik ahli itu: mesej bagi setiap aplikasi dan bulan, tarikh mesej pertama, hari dan waktu paling aktif, beberapa perkataan dan emoji yang kerap digunakan, topik utama, siapa yang biasanya bercakap selepasnya, gelaran watak rekaan, beberapa peristiwa atau petikan pendek daripada kumpulan WhatsApp utama kami, serta lagu yang kami pilih. Kebanyakannya tidak termasuk Discord, manakala perkataan, emoji dan topik juga tidak termasuk kumpulan peribadi. Carian itu hanya merangkumi ahli yang sudah dinamakan dan ahli yang bersetuju untuk ditambah. Carian berjalan dalam pelayar anda; apa yang anda taip tidak dihantar atau disimpan, tetapi angkanya ada dalam kod sumber halaman yang terbuka kepada umum. Mesej dalam kumpulan peribadi, seperti kumpulan staf, dikira dalam jumlah dan statistik keseluruhan, tetapi tidak termasuk dalam topik dan tarikh itu. Ahli paling aktif dinamakan menggunakan nama paparan mereka, manakala kenalan yang disimpan sebagai nombor telefon sahaja tidak dinamakan. Setiap edisi kekal dalam talian di alamatnya sendiri selepas edisi baharu diterbitkan. Untuk mengeluarkan nama anda, termasuk daripada edisi lama, e-mel {link(EMAIL, email("Remove me from FN Wrapped"))} atau hubungi pentadbir.</p>
@@ -1097,7 +1099,7 @@ def legal():
       <section id="accessibility"><h2>Accessibility</h2><p>FN Squad aims to meet the {link("W3C Web Content Accessibility Guidelines (WCAG 2.2)", W3C, arrow=True)} at Level AA. WCAG 2.2 is also published as the international standard ISO/IEC 40500:2025.</p>
         <p><strong>What we tested:</strong> on <time datetime="2026-12-31">31 December 2026</time> we ran axe-core on every kind of page, in light and dark mode, on a computer screen and at 320 pixels wide, which is like zooming in four times. It found no Level A or AA problems, and text on our main pages also reached the stricter AAA contrast level. Pages kept working with wider text spacing.</p>
         <p><strong>What we haven’t:</strong> automated tools can’t catch everything. A full check by people who use screen readers and other assistive technology is still pending.</p>
-        <p><strong>Known limits:</strong> <a href="/sepang/">FN Grand Prix</a> is a driving game, so racing needs sight and quick reactions. FN Wrapped and FreakyNews stories are in English only. Linked apps such as WhatsApp and Discord have their own accessibility.</p>
+        <p><strong>Known limits:</strong> <a href="/fngp/">FN Grand Prix</a> is a driving game, so racing needs sight and quick reactions. FN Wrapped and FreakyNews stories are in English only. Linked apps such as WhatsApp and Discord have their own accessibility.</p>
         <p>If something blocks you, <a href="/contact/">contact FN Squad</a>. Tell us the page, your device and what went wrong.</p></section>
       <section id="references"><h2>Privacy and transparency references</h2><p>{esc(JURISDICTION_NOTE)} See the <a href="/privacy/#standards">Malaysian legal references</a> and the <a href="/privacy/#transparency">transparency statement</a> for context and links to primary sources.</p></section>
       <section id="bm" lang="ms-MY"><h2>Dasar dan notis FN Squad</h2><p>Semak <a href="/privacy/#bm">notis privasi</a>, <a href="/terms/#bm">terma penggunaan</a> dan <a href="/editorial/#bm">piawaian editorial</a>, <a href="/community/#bm">peraturan komuniti</a> dan <a href="/standards/#bm">piawaian yang kami ikuti</a> dalam Bahasa Melayu.</p><p>Kebolehcapaian: kami menyasarkan WCAG 2.2 Tahap AA. Ujian automatik pada {time_tag("2026-12-31", "ms")} tidak menemui masalah Tahap A atau AA, tetapi semakan penuh oleh pengguna teknologi bantuan belum dibuat. Jika anda menghadapi halangan, <a href="/contact/#bm">hubungi kami</a>.</p><p>Notis perkhidmatan: sejak {time_tag("2026-10-18", "ms")}, WhatsApp menutup saluran WhatsApp FN Squad di Belarus kerana tuntutan hak cipta. Pengguna dengan nombor telefon Belarus (+375) tidak dapat melihat atau mengikuti saluran ini. Pengguna lain tidak terjejas. Kami sedang menyemak hantaran dan hanya berkongsi kandungan milik kami, berlesen atau dengan kebenaran.</p></section>
@@ -1209,7 +1211,7 @@ def site_map():
       <noscript><p class="subtle">Search needs JavaScript. The full list below works without it.</p></noscript></div>
     <section class="section" id="map">{section_head("Every page")}<ul class="site-map" role="list">{groups}
       <li><h3><a href="/wrapped/">FN Wrapped</a></h3><p>Our year in the group chats, told as full-screen stories.</p></li>
-      <li><h3><a href="/sepang/">FN Grand Prix</a></h3><p>A 2D race game on the real Sepang circuit.</p></li></ul></section>
+      <li><h3><a href="/fngp/">FN Grand Prix</a></h3><p>A 2D race game on the real Sepang circuit.</p></li></ul></section>
     <section class="section compact-prose" id="bm" lang="ms-MY"><h2>Carian dan peta laman</h2><p>Taip perkataan dalam kotak carian di atas untuk mencari halaman, jawapan atau berita FreakyNews. Anda boleh mencari dalam Bahasa Melayu atau Inggeris. Senarai di atas menunjukkan semua halaman laman ini. Carian berjalan dalam pelayar anda dan perkataan yang ditaip tidak dihantar kepada kami.</p></section>'''
 
 
@@ -1477,6 +1479,13 @@ def write_wrapped(output):
     (output / "wrapped/index.html").write_text(lock_scripts(page, "wrapped/index.html"), encoding="utf-8")
 
 
+def moved_page(route, title):
+    """A small page at an old address that forwards to the current one."""
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {script_hashes(f"<script>{MOVED_SCRIPT}</script>")}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
+<body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>{MOVED_SCRIPT}</script></body></html>'''
+
+
 def build(output=DIST):
     validate_content()
     prepare_output(output)
@@ -1509,9 +1518,11 @@ def build(output=DIST):
         if route != "/":
             # Old flat URLs (/about.html) forward to the current pages and keep any #section.
             legacy = output / (route.strip("/") + ".html")
-            write_page(legacy, f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {script_hashes(f"<script>{MOVED_SCRIPT}</script>")}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="{PAGES_URL}{route}"><title>{esc(title)} · {SITE_NAME}</title><noscript><meta http-equiv="refresh" content="0; url={PAGES_BASE_PATH}{route}"></noscript></head>
-<body><p>This page has moved. <a id="destination" href="{route}">Continue to {esc(title)}</a>.</p><script>{MOVED_SCRIPT}</script></body></html>''')
+            write_page(legacy, moved_page(route, title))
+    # Hand-made pages that changed address after people had the link.
+    for old, (route, title) in MOVED_PAGES.items():
+        (output / old).mkdir()
+        write_page(output / old / "index.html", moved_page(route, title))
     for story in DATA["stories"]:
         route = story_route(story)
         directory = output / route.strip("/")

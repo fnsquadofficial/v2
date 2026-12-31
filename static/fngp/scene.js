@@ -192,6 +192,35 @@ const pit=(()=>{const lane=new Path2D(),wall=new Path2D();for(let k=0;k<=40;k++)
 const BOARDS=[];for(let s=20;s<T.len;s+=46){const i=T.at(s);for(const sd of[1,-1]){if(Math.abs(T.k[i])>.012||WALL[sd][i]-half(i,sd)<5||(s/46+(sd>0?0:2))%5<1.2)continue;BOARDS.push({i,sd,v:(s/46|0)+(sd>0?0:3),x:T.x[i]-T.ty[i]*sd*WALL[sd][i],y:T.y[i]+T.tx[i]*sd*WALL[sd][i]})}}
 const BT=[['FN SQUAD','#d8f478','#151613'],['SEPANG','#0f3b2b','#fbfcf8'],['FN GRAND PRIX','#fbfcf8','#151613'],['FN SQUAD','#c2c5ff','#151613'],['MALAYSIA','#d4202a','#fbfcf8']];
 const PAINT=[[470,-1,15,'FN SQUAD',7],[4620,-1,17,'SEPANG',8],[1300,-1,18,'FN SQUAD',9],[2400,-1,17,'SEPANG',8],[3700,-1,17,'FN SQUAD',8]];
+/* The giant Jalur Gemilang painted on the concrete between the K1 grandstand and Turn 3, curved and shaded so it looks as if it is flying.
+   Official layout, in units of one stripe: 28 x 14 measured along the cloth, canton 14 x 8, crescent 6 high, star 5 high with 14 points.
+   Colours are the government guide's print values (C100 M75, M95 Y100, M9 Y100). Never crop, mirror, stretch, recolour or write over it,
+   keep cars, crowds, trees and building shadows off it, and keep it out of logos. */
+const FLAG=(()=>{const W=22,U=W/14,N=112,X=[-554.5],Y=[145],A=[],ds=28*U/N;
+  for(let i=0;i<=N;i++){const t=i/N;A.push((121+18*t+(t>.42?(t-.42)*72:0)-smooth(.45,.62,t)*13*Math.sin((t-.45)*8*Math.PI))*Math.PI/180);if(i<N){X.push(X[i]+Math.cos(A[i])*ds);Y.push(Y[i]+Math.sin(A[i])*ds)}}
+  // a point on the cloth (u from the hoist, v down from the top edge, in stripes) to metres on the map
+  const at=(u,v)=>{const f=clamp(u/28,0,1)*N,i=Math.min(N-1,Math.floor(f)),q=f-i,a=A[i]+(A[i+1]-A[i])*q,o=(7-v)*U,e=(u-clamp(u,0,28))*U;return[X[i]+(X[i+1]-X[i])*q-Math.sin(a)*o+Math.cos(a)*e,Y[i]+(Y[i+1]-Y[i])*q+Math.cos(a)*o+Math.sin(a)*e]};
+  const poly=(P,p=new Path2D())=>{P.forEach(([u,v],i)=>{const q=at(u,v);i?p.lineTo(...q):p.moveTo(...q)});p.closePath();return p};
+  const box=(u0,v0,u1,v1,p)=>{const o=[];for(let i=0;i<=56;i++)o.push([u0+(u1-u0)*i/56,v0]);for(let i=56;i>=0;i--)o.push([u0+(u1-u0)*i/56,v1]);return poly(o,p)};
+  const red=new Path2D();for(let i=0;i<14;i+=2)box(0,i,28,i+1,red);
+  const star=[];for(let i=0;i<28;i++){const a=i*Math.PI/14,r=i%2?1.155:2.5;star.push([8.75+Math.sin(a)*r,4-Math.cos(a)*r])}
+  // crescent: the part of a circle of radius 3 that is outside a smaller circle set to its right
+  const c=5.76,k=6.516,r=2.66,e=k-c,x=(9-r*r+e*e)/(2*e),a1=Math.acos(x/3),a2=Math.acos((x-e)/r),moon=[];
+  for(let i=0;i<=48;i++){const a=a1+(TAU-2*a1)*i/48;moon.push([c+Math.cos(a)*3,4+Math.sin(a)*3])}for(let i=0;i<=48;i++){const a=TAU-a2-(TAU-2*a2)*i/48;moon.push([k+Math.cos(a)*r,4+Math.sin(a)*r])}
+  // painted folds: soft dark and light bands across the cloth
+  const folds=[];for(let i=0;i<56;i++){const f=Math.sin((i+.5)/56*6*Math.PI+.4);folds.push([box(i/2,0,i/2+.52,14),f<0?`rgba(10,14,30,${(-f*.13).toFixed(3)})`:`rgba(255,255,255,${(f*.08).toFixed(3)})`])}
+  const m=at(14,7);return{x:m[0],y:m[1],r:34,at,pad:box(14,-1.2,28.8,14.8),all:box(0,0,28,14),red,canton:box(0,0,14,8),moon:poly(moon),star:poly(star),folds}})();
+// no tree may stand or lean over the flag
+for(const[k,a]of PG){const keep=[];for(let q=0;q<a.length;q+=4){let near=false;for(let u=0;u<=28&&!near;u+=2)for(let v=0;v<=14;v+=2){const[x,y]=FLAG.at(u,v);if(Math.hypot(x-a[q],y-a[q+1])<11){near=true;break}}if(!near)keep.push(a[q],a[q+1],a[q+2],a[q+3])}if(keep.length<a.length)PG.set(k,keep)}
+// painted once into a picture, 20 dots a metre, because it is drawn every frame
+let flagPic=null;
+function paintFlag(){const F=FLAG,c=document.createElement('canvas'),Q=20;c.width=c.height=F.r*2*Q;const g=c.getContext('2d');g.setTransform(Q,0,0,-Q,(F.r-F.x)*Q,(F.r+F.y)*Q);g.fillStyle='#c9cbc5';g.fill(F.pad);
+  g.save();g.translate(.9,-.9);g.fillStyle='rgba(20,26,24,.4)';g.fill(F.all);g.restore();
+  g.fillStyle='#fff';g.fill(F.all);g.fillStyle='#EE3124';g.fill(F.red);g.fillStyle='#0054A6';g.fill(F.canton);g.fillStyle='#FFDF00';g.fill(F.moon);g.fill(F.star);for(const[p,k]of F.folds){g.fillStyle=k;g.fill(p)}return c}
+// the green painted concrete that runs from the flag to the corner of the grandstand
+const BANK=(()=>{const p=new Path2D(),F=FLAG.at,b=F(0,14.6);p.moveTo(...F(15,0));for(const[u,v]of[[13,-1.4],[10,-2.6],[7,-3.2],[3,-3.4],[0,-3]])p.lineTo(...F(u,v));p.quadraticCurveTo(-562.5,128,-560.5,118);p.quadraticCurveTo(-560,106,-553.5,98);p.quadraticCurveTo(-546.5,108,-545.5,120);p.quadraticCurveTo(-544.5,132,b[0],b[1]);p.lineTo(...F(2,14.6));p.closePath();return p})();
+function bank(g,cam,rad){if(Math.hypot(-556-cam.x,122-cam.y)<rad+32){g.fillStyle='#2bab84';g.fill(BANK)}}
+function flag(g,cam,rad){const F=FLAG;if(Math.hypot(F.x-cam.x,F.y-cam.y)>rad+F.r)return;flagPic=flagPic||paintFlag();g.save();g.translate(F.x,F.y);g.scale(1,-1);g.drawImage(flagPic,-F.r,-F.r,F.r*2,F.r*2);g.restore()}
 function trackside(g,cam,rad){g.textAlign='center';g.textBaseline='middle';
   for(const[s,sd,e,t,z]of PAINT){const i=T.at(s),p=at(i,sd*(half(i,sd)+e));if(Math.hypot(p[0]-cam.x,p[1]-cam.y)>rad+50)continue;g.save();g.translate(...p);g.rotate(T.h[i]);g.scale(1,-1);g.globalAlpha=.8;g.font=`900 ${z}px Anybody,sans-serif`;g.fillStyle='#f7f8f3';g.fillText(t,0,0);g.restore()}
   for(const b of BOARDS){if(Math.hypot(b.x-cam.x,b.y-cam.y)>rad+12)continue;const[t,bg,fg]=BT[b.v%5];g.save();g.translate(b.x,b.y);g.rotate(T.h[b.i]);g.scale(1,-1);g.fillStyle='rgba(8,20,10,.3)';g.fillRect(-10.5,-1,22,2.9);g.fillStyle=bg;g.fillRect(-11,-1.5,22,2.6);g.fillStyle=fg;g.font='900 2px Anybody,sans-serif';g.fillText(t,0,-.1);g.restore()}}
@@ -209,7 +238,7 @@ for(const c of CORNERS)if([1,4,9,14,15].includes(c.n))for(const q of[150,100,50]
 for(const q of signs){const i=T.at(q.s);const p=T.pos(q.s,q.side*(half(i,q.side)+(q.kind==='c'?6.5:3.6)));q.x=p[0];q.y=p[1]}
 
 function tall(g,cam,rad,H){const x0=Math.floor((cam.x-rad)/CELL),x1=Math.floor((cam.x+rad)/CELL),y0=Math.floor((cam.y-rad)/CELL),y1=Math.floor((cam.y+rad)/CELL),r2=(rad+8)**2;
-  const bs=boxes.filter(b=>Math.hypot(b.x-cam.x,b.y-cam.y)<rad+b.r+b.h*.5);g.fillStyle='rgba(8,20,10,.28)';g.beginPath();for(const b of bs)b.c.forEach(([x,y],i)=>i?g.lineTo(x+8,y-8):g.moveTo(x+8,y-8));g.fill();for(const b of bs)boxDraw(g,b,cam,H,false);for(const b of bs)boxDraw(g,b,cam,H,true);
+  const bs=boxes.filter(b=>Math.hypot(b.x-cam.x,b.y-cam.y)<rad+b.r+b.h*.5);bank(g,cam,rad);g.fillStyle='rgba(8,20,10,.28)';g.beginPath();for(const b of bs)b.c.forEach(([x,y],i)=>i?g.lineTo(x+8,y-8):g.moveTo(x+8,y-8));g.fill();flag(g,cam,rad);for(const b of bs)boxDraw(g,b,cam,H,false);for(const b of bs)boxDraw(g,b,cam,H,true);
   const k=1+7/(H-7);for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const a=PG.get(i+','+j);if(!a)continue;for(let q=0;q<a.length;q+=4){const dx=a[q]-cam.x,dy=a[q+1]-cam.y;if(dx*dx+dy*dy>r2)continue;const S=11.5*a[q+3];g.drawImage(plants[a[q+2]],cam.x+dx*k-S/2,cam.y+dy*k-S/2,S,S)}}}
 /* start gantry, drawn over the cars */
 function gantry(g,cam,H,reds){const i=0,a=at(i,T.wl[0]+3),b=at(i,-T.wr[0]-3),h=8,k=1+h/(H-h),up=([x,y])=>[cam.x+(x-cam.x)*k,cam.y+(y-cam.y)*k],A=up(a),B=up(b);if(Math.hypot(a[0]-cam.x,a[1]-cam.y)>260)return;
@@ -224,4 +253,4 @@ function car(g,c,D,o={}){g.save();g.translate(c.x,c.y);g.rotate(c.psi);const w=(
   if(c.drs){g.fillStyle='#c8f51a';g.fillRect(-2.78*SC,-.76*SC,.1*SC,1.52*SC)}
   if(o.tail){g.fillStyle='#ff2020';g.shadowColor='#ff2020';g.shadowBlur=8;g.fillRect(-2.95*SC,-.14*SC,.16*SC,.28*SC)}
   g.restore()}
-return{CORNERS,trackside,sky,tiles,setTile(v){if(v!==tilePx){tilePx=v;tiles.clear()}},signs,road,tall,gantry,car,GRID,at,palms,KERB,boxes,PG,carSprite,half}};
+return{CORNERS,FLAG,paintFlag,trackside,sky,tiles,setTile(v){if(v!==tilePx){tilePx=v;tiles.clear()}},signs,road,tall,gantry,car,GRID,at,palms,KERB,boxes,PG,carSprite,half}};
