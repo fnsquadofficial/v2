@@ -87,6 +87,14 @@ To move the launch, change `at`, then the dates in the card and update text. Onc
 - The small button pictures are `static/assets/ui-*.svg`.
 - `static/site.webmanifest` sets the installed name, icon and long-press shortcuts. Keep its `id` as `/v2/`: with `./` it matched the archived root site, so browsers could treat the two as one app.
 
+## Standards, search and Malay
+
+- `/standards/` (`standards()` in `build.py`) lists the rules and standards the site is checked against, Malaysian ones first. Only describe checks and guides. The handbook (Part 11) rules out claiming certification, compliance or approval. Recheck the rules, links and helplines each year and then change `STANDARDS_CHECKED`.
+- **Malaysian helplines** (999, 997, 15555, 15999, Befrienders) are in `community()` and `help_page()`, in both languages. Change every copy together.
+- **Malay:** each main page has a Malay part with `id="bm"`. `layout()` then adds the "Baca dalam Bahasa Melayu" link at the top by itself. `check_site.py` fails if a page in the sitemap, other than a FreakyNews story, has none.
+- **Search and site map** (`/sitemap/`): both are made from the pages at build time, so new pages and sections appear by themselves. The search data is `search.json`, downloaded when someone starts typing. The homepage is left out of it, because its hidden launch card holds FN Wrapped numbers.
+- **`security.txt`** must sit at the root of the domain, so it lives in `fnsquadofficial/fnsquadofficial.github.io` under `.well-known/`. It has an expiry date and needs renewing every December.
+
 ## Design system
 
 Since 21 December 2026 the whole site shares FN Wrapped's look, so moving between the site and Wrapped feels like one product:
@@ -97,7 +105,7 @@ Since 21 December 2026 the whole site shares FN Wrapped's look, so moving betwee
 - **Cards:** flat surfaces with a 4px colour edge; no shadows or glass.
 - **Dates and times:** FN Squad is based in Malaysia, so people read `29 December 2026` (`29 Dec 2026` where space is tight, `29 Disember 2026` in Malay) and `10:00 PM`, always in Malaysian time (UTC+8). Convert times from other countries before you publish them. Date fields in `content/reference.json` and `datetime` attributes stay `YYYY-MM-DD`, because the build and browsers read those: `show_date()` and `time_tag()` in `build.py` turn them into the Malaysian form. `scripts/check_site.py` fails if a page shows `2026-12-29` or `22:00`.
 - **Language:** pages are tagged `en-MY` / `ms-MY`.
-- **Accessibility and print:** colour pairs meet WCAG 2.2 AA contrast, focus rings change colour on blocks and the dark header, and pages print cleanly on A4.
+- **Accessibility and print:** colour pairs meet WCAG 2.2 AA contrast, text on the main pages also meets AAA (7:1), focus rings change colour on blocks and the dark header, and pages print cleanly on A4.
 - **Wording:** describe formats only. Never say the site is ISO certified or compliant (handbook Part 11).
 
 ## FN Wrapped stories

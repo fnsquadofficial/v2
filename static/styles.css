@@ -1,7 +1,7 @@
 /* FN Squad V2 design system, December 2026.
    One visual language with FN Wrapped: lime, periwinkle and mist colour blocks, near-black ink,
    black highlight bars on headlines, numbered index labels and flat cards with a colour edge.
-   Spacing follows a 4px grid, type follows one scale, and every colour pair meets WCAG 2.2 AA contrast. */
+   Spacing follows a 4px grid, type follows one scale, and every colour pair meets WCAG 2.2 AA contrast. Text on the main pages also reaches AAA (7:1). */
 /* The -ext files hold accents and rare symbols and load only when a page uses one. Made by scripts/make_fonts.py. */
 @font-face{font-family:Manrope;src:url(assets/manrope.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B7,U+D7,U+E1,U+E3,U+E7,U+E9,U+ED,U+F1,U+F3,U+F6,U+FA,U+FC,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2193,U+2212}
 @font-face{font-family:Manrope;src:url(assets/manrope-ext.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+A1-A8,U+AA-B6,U+B8-D6,U+D8-E0,U+E2,U+E4-E6,U+E8,U+EA-EC,U+EE-F0,U+F2,U+F4-F5,U+F7-F9,U+FB,U+FD-17F,U+2C6-2DC,U+2010-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-2044,U+20AC,U+2122,U+2191,U+2215}
@@ -18,7 +18,7 @@
   --black: #151613;
   --on-block: #151613;
   --on-block-muted: #2c2e22;
-  --discord: #454cc9;
+  --discord: #4148c0;
   --discord-hover: #383eb1;
   --whatsapp: #173c2f;
   /* Theme colours. */
@@ -26,7 +26,7 @@
   --surface: #ffffff;
   --panel: #eceee6;
   --ink: #151613;
-  --muted: #4f5248;
+  --muted: #484b41;
   --line: #1516131f;
   --line-strong: #15161352;
   --hover: #15161309;
@@ -428,6 +428,27 @@ article + .notice { margin-top:var(--s7) }
 .footer-legal a { color:var(--ink);font-weight:700 }
 .footer-bottom { display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid var(--line);font-size:.76rem;color:var(--muted) }
 
+/* Malay first: a link at the top of every page that has a Malay part. */
+.malay-link { margin-top:var(--s4);text-align:right;font-size:.86rem;font-weight:800 }
+.malay-link a { display:inline-flex;align-items:center;min-height:24px }
+.malay-link + .block { margin-top:var(--s3) }
+.prose .meta-label { margin-top:6px }
+.prose .meta-label + p { margin-top:6px }
+
+/* Search and site map */
+.site-map { list-style:none;margin:0;padding:0;columns:2;column-gap:var(--s6) }
+.site-map > li { break-inside:avoid;padding:0 0 var(--s5) }
+.site-map h3 { font-size:1.18rem }
+.site-map p { color:var(--muted);font-size:.9rem;margin-top:6px }
+.site-map ul { margin:var(--s2) 0 0;padding-left:20px }
+.site-map ul a { display:inline-block;padding:3px 0;font-size:.9rem }
+.results { list-style:none;margin:var(--s4) 0 0;padding:0 }
+.results li { border-bottom:1px solid var(--line-strong) }
+.results a { display:grid;gap:4px;padding:var(--s3) 0;text-decoration:none }
+.results a:hover strong { text-decoration:underline }
+.results strong { font:700 1.15rem/1.25 var(--headline);letter-spacing:-.03em }
+.results small { color:var(--muted);font-size:.88rem }
+
 /* 12. Responsive ----------------------------------------------------------- */
 @media(max-width:1050px) {
   :root { --gutter:24px }
@@ -455,6 +476,7 @@ article + .notice { margin-top:var(--s7) }
   .project-body { padding:var(--s3) 44px var(--s3) var(--s3) }
   .project-body h3 { font-size:1.35rem }
   .circle-arrow { width:28px;height:28px;right:10px;bottom:12px }
+  .site-map { columns:1 }
   .story-grid,.community-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .site-history li { grid-template-columns:1fr }
   .article-layout { grid-template-columns:1fr;gap:var(--s6) }
@@ -534,7 +556,7 @@ article + .notice { margin-top:var(--s7) }
   @page { size:A4;margin:18mm 16mm }
   :root { --page:#fff;--surface:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#999 }
   body { font-size:11pt;background:#fff }
-  .header,.skip-link,.toc,.actions,.button,.footer-socials,#news-controls,#device-controls,.progress,.block-art,.editions,.project-art,.update-art,#share,.more-row { display:none!important }
+  .header,.skip-link,.malay-link,#site-search,.toc,.actions,.button,.footer-socials,#news-controls,#device-controls,.progress,.block-art,.editions,.project-art,.update-art,#share,.more-row { display:none!important }
   .block { background:#fff!important;border:2px solid #000;padding:12mm;border-radius:0 }
   .page-intro h1 em,.hero h1 em,.highlight { background:none;color:#000;padding:0 }
   .recap,.recap strong,.recap p { background:none;color:#000 }

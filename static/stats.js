@@ -8,7 +8,7 @@
   const HOST = "fnsquadofficial.github.io"; // previews and copies of the site are not counted
   const KEY = "fn-stats";
   /* Looking for help must stay private: nothing clicked in these sections, or on these sites, is counted. */
-  const PRIVATE = "#safety, #report, #support, #age";
+  const PRIVATE = "#safety, #report, #support, #age, [data-private]";
   const PRIVATE_SITES = ["befrienders.org.my", "malaysia.gov.my", "pdp.gov.my", "mcmc.gov.my"];
   const page = location.pathname;
 
