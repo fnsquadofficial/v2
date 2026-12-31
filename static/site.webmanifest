@@ -20,14 +20,14 @@
       "name": "FreakyNews",
       "url": "freakynews/",
       "icons": [
-        {"src": "assets/fn-icon-192.png", "sizes": "192x192", "type": "image/png"}
+        {"src": "assets/logo-freakynews-192.png", "sizes": "192x192", "type": "image/png"}
       ]
     },
     {
       "name": "FN SMP",
       "url": "fn-smp/",
       "icons": [
-        {"src": "assets/fn-icon-192.png", "sizes": "192x192", "type": "image/png"}
+        {"src": "assets/logo-fn-smp-192.png", "sizes": "192x192", "type": "image/png"}
       ]
     },
     {

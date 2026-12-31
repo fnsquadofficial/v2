@@ -549,8 +549,28 @@ def squad_updates():
     return f'<section id="squad-updates" class="section">{section_head("Squad updates", "What’s new around FN Squad.", link("Get announcements", platform_links("updates"), cls="text-link", arrow=True))}<div class="update-grid">{"".join(cards)}</div></section>'
 
 
+# The FN logo each Discord server, WhatsApp group and channel uses as its picture (README, "Logos").
+SPACE_LOGOS = {
+    "FN Squad Discord": "fn-mark-128",
+    "FreakyNews": "logo-freakynews-144",
+    "FN Squad Updates": "logo-fn-squad-updates-144",
+    "FN SMP": "logo-fn-smp-144",
+    "FreakyHomie": "logo-freakyhomie-144",
+}
+
+
+def space_logo(title):
+    """A space's own logo. Decorative: its name is right beside it."""
+    return f'<img class="space-logo" src="/assets/{SPACE_LOGOS[title]}.webp" alt="" width="52" height="52" loading="lazy" decoding="async">'
+
+
+def app_badge(platform):
+    """A small Discord or WhatsApp mark in front of the words that name the app."""
+    return f'<span class="brand-chip app-badge {platform}">{icon(platform)}</span>'
+
+
 def shortcut(title, desc, url, platform, note=""):
-    return f'''<a class="shortcut" href="{esc(url)}" target="_blank" rel="noopener noreferrer"><span class="brand-chip {platform}">{icon(platform)}</span><span><strong>{title}</strong><small>{desc}</small>{f'<small class="small-note">{note}</small>' if note else ''}</span><span class="arrow arrow-up" aria-hidden="true"></span></a>'''
+    return f'''<a class="shortcut" href="{esc(url)}" target="_blank" rel="noopener noreferrer">{space_logo(title)}<span><strong>{title}</strong><small>{app_badge(platform)}{desc}</small>{f'<small class="small-note">{note}</small>' if note else ''}</span><span class="arrow arrow-up" aria-hidden="true"></span></a>'''
 
 
 def social_link(label, url):
@@ -878,7 +898,7 @@ def guide():
         ("FreakyNews", "WhatsApp channel", f"News and culture updates to read and react to. A channel is not a group chat, and {link('other followers can’t see your number', WHATSAPP_CHANNELS)}.", "Follow the channel", platform_links("news")),
         ("FN Squad Updates", "WhatsApp channel", "Announcements from the team. Follow this one if you only want the important things.", "Follow the channel", platform_links("updates")),
     ]
-    place_cards = "".join(f'<article class="contact-card"><span class="meta-label">{kind}</span><h3>{title}</h3><p>{text}</p>{link(cta, url, cls="text-link", arrow=True)}</article>' for title, kind, text, cta, url in places)
+    place_cards = "".join(f'<article class="contact-card">{space_logo(title)}<span class="meta-label">{app_badge(kind.split()[0].lower())}{kind}</span><h3>{title}</h3><p>{text}</p>{link(cta, url, cls="text-link", arrow=True)}</article>' for title, kind, text, cta, url in places)
     return f'''{intro("/guide/", "Guide", "How to use<br><em>FN Squad.</em>", "New here, or just lost? This page shows where to join, what each group is for, and how everything on the website works.", button("Install the web app", "/install/", "ink") + button("I want to…", "#website"))}
     <section class="section" id="start">{section_head("Your first five minutes")}
       <ol class="steps"><li><h3>Join Discord</h3><p>Open the {link("FN Squad server", DISCORD)}, read <code>#rules</code>, then say hi. Check the {link("age requirements", DISCORD_AGE)} first.</p></li><li><h3>Follow the updates</h3><p>Follow {link("FN Squad Updates", platform_links("updates"))} on WhatsApp for announcements, and {link("FreakyNews", platform_links("news"))} for news.</p></li><li><h3>Keep the website close</h3><p><a href="/install/">Add FN Squad to your Home Screen</a>. It takes under a minute and it’s free.</p></li></ol>

@@ -240,7 +240,13 @@ a:is(.shortcut,.policy-card,.social-link):hover { border-color:var(--line-strong
 .circle-arrow { display:grid;place-items:center;position:absolute;right:14px;bottom:16px;width:32px;height:32px;border:1px solid var(--line-strong);border-radius:50%;font-size:1rem }
 .project-card:hover .circle-arrow { color:var(--black);background:var(--lime);border-color:var(--lime) }
 
-.shortcut { display:grid;grid-template-columns:40px 1fr 13px;align-items:start;gap:var(--s3);padding:var(--s4) var(--s4) var(--s4) 20px;text-decoration:none }
+.space-logo { display:block;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 1px var(--line-strong) }
+.contact-card .space-logo { margin-bottom:var(--s3) }
+.contact-card .space-logo + .meta-label { margin-bottom:7px }
+.brand-chip.app-badge { display:inline-grid;width:17px;height:17px;margin-right:5px;border-radius:5px;vertical-align:-3px }
+.meta-label .app-badge { margin-right:0 }
+.app-badge .platform-icon { width:11px;height:11px }
+.shortcut { display:grid;grid-template-columns:52px 1fr 13px;align-items:start;gap:var(--s3);padding:var(--s4) var(--s4) var(--s4) 20px;text-decoration:none }
 .shortcut strong,.shortcut small { display:block }
 .shortcut strong { font-family:var(--headline);font-size:1.1rem;line-height:1.23;letter-spacing:-.03em }
 .shortcut small { color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:3px }
