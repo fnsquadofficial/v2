@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f3b2b">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gateway.umami.is https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://gateway.umami.is https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://fnsquadofficial.github.io/v2/fngp/">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="description" content="A 2D race game on the real Sepang circuit. Race the squad or chase lap records set there by real drivers.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="FN Squad"><meta property="og:url" content="https://fnsquadofficial.github.io/v2/fngp/"><meta property="og:title" content="FN Grand Prix: Sepang"><meta property="og:description" content="A 2D race game on the real Sepang circuit. Race the squad or chase lap records set there by real drivers."><meta property="og:image" content="https://fnsquadofficial.github.io/v2/assets/og-fngp.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -36,6 +36,7 @@
       <label for="wet">Weather<select id="wet"><option value="dry">Dry and hot</option><option value="wet">Sepang storm</option></select></label>
       <label for="wing">Downforce<select id="wing"><option value="low">Low</option><option value="mid">Sepang setup</option><option value="high">High</option></select></label>
       <label for="cam">Camera<select id="cam"><option value="turn">Turns with car</option><option value="north">North up</option></select></label>
+      <label for="snd" class="wide">Sound<select id="snd"><option value="all">Music and effects</option><option value="fx">Effects only</option><option value="off">Off</option></select></label>
     </div>
     <button type="button" class="link" id="info">How real is it?</button>
     <div class="go"><button class="big" id="start">Start race</button><button type="button" class="plain" id="lb">Leaderboard</button></div>
@@ -52,6 +53,7 @@
   <div id="call" class="panel" hidden><svg viewBox="0 0 34 34" fill="none" stroke="#d8f478" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path id="arrow"/></svg><b id="cname" class="num"></b><span id="cdist"></span></div>
   <div id="btns"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="#fbfcf8"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg></button><button id="mute" aria-label="Sound" aria-pressed="true"><svg width="22" height="20" fill="#fbfcf8"><path d="M2 7h4l5-5v16l-5-5H2z"/><path id="waves" d="M14 6q3 4 0 8M17 3q5 7 0 14" fill="none" stroke="#fbfcf8" stroke-width="2"/></svg></button></div>
   <div id="msg" role="status" aria-live="polite"></div>
+  <div id="radio" class="panel" role="status" hidden></div>
   <div id="dash" class="panel"><div class="r"><span id="spd" class="num">0</span><span class="u">km/h</span><span id="gear" class="num">1</span></div><div id="revs"></div><div id="bat"><span>Battery <b id="batv">100%</b></span><div class="tr"><i id="batf"></i></div><span id="smi">Wings open</span></div>
     <div id="phys"><div><b id="pd">0 kg</b>downforce</div><div><b id="ps">0.0%</b><span id="pst">flat</span></div><div><b id="pg">0.0 G</b>cornering</div></div></div>
   <button id="boost">Boost</button>
@@ -60,8 +62,9 @@
 </div>
 
 <div id="pausem" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2>
-  <dl class="keys" id="keys"><dt>Left, right or A, D</dt><dd>Steer</dd><dt>Up or W</dt><dd>Throttle</dd><dt>Down, S or Space</dt><dd>Brake</dd><dt>E or Shift</dt><dd>Boost, or Overtake when it lights up</dd><dt>R</dt><dd>Put the car back on track</dd><dt>C</dt><dd>Change camera</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd></dl>
-  <div class="acts"><button class="big" id="resume">Continue</button><button class="plain" id="reset">Back on track</button><button class="plain" id="restart">Restart</button><button class="plain" id="quit">End session</button></div></div></div>
+  <p id="ice" hidden><svg width="30" height="52" viewBox="0 0 30 52" aria-hidden="true"><rect x="12" y="34" width="6" height="17" rx="3" fill="#e2b878"/><path d="M4 14Q4 2 15 2t11 12v20q0 3-3 3H7q-3 0-3-3z" fill="#5a3220"/><path d="M4 14Q4 2 15 2q7 0 9.500 6-4 1-5 5t-5 3-5 4-5.500 1z" fill="#fff3da"/><path d="M9 26v7M15 24v9" stroke="#7a4a31" stroke-width="2" stroke-linecap="round"/></svg><span>Ice cream time. When rain stopped the 2009 race here, Kimi Räikkönen was in the Ferrari hospitality area with a choc ice while the others waited on the grid.</span></p>
+  <dl class="keys" id="keys"><dt>Left, right or A, D</dt><dd>Steer</dd><dt>Up or W</dt><dd>Throttle</dd><dt>Down, S or Space</dt><dd>Brake</dd><dt>E or Shift</dt><dd>Boost, or Overtake when it lights up</dd><dt>R</dt><dd>Put the car back on track</dd><dt>C</dt><dd>Change camera</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd><dt>N</dt><dd>Music on or off</dd></dl>
+  <div class="acts"><button class="big" id="resume">Continue</button><button class="plain" id="reset">Back on track</button><button class="plain" id="tune">Music off</button><button class="plain" id="restart">Restart</button><button class="plain" id="quit">End session</button></div></div></div>
 
 <div id="res" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="rh"><div><h2 id="rh">Results</h2><p id="rp"></p><table id="rt"></table><div class="acts"><button class="big" id="again">Race again</button><button class="plain" id="lb2">Leaderboard</button><button class="plain" id="tomenu">Change settings</button></div></div></div>
 
@@ -94,12 +97,24 @@
     <li>The outward tilt at Turn 15. It is real since 2016, but its angle isn't published, so 3% is used. Other corners have no sideways tilt.</li>
     <li>The flag's exact size. The real painting is about 60 to 80 m long, is cut off by the edge of the slope and shows fewer stripes. Ours is 44 m by 22 m with all 14, so the national flag is shown correctly.</li>
     <li>Barriers, building heights, the colour of the run-off, and the pattern on the grandstand roofs. Parked cars, crowds and trackside boards are made up. Cars are drawn 35% larger than life so you can see them.</li></ul>
+  <h3>The sound</h3>
+  <p>Every sound comes from a real recording. They are cut, filtered, looped and re-pitched to follow the car, and nothing is made from computer tones except the radio beep, which its maker built on a synthesiser.</p><ul>
+    <li>Engine at high revs: an F1 car at the circuit in Montreal, uploaded in 2017, when F1 used turbo V6 hybrids. <a href="https://freesound.org/people/monkeyman535/sounds/400130/">“Formula F1 Racing”</a> by monkeyman535, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed as above. F1 still uses a turbo V6 hybrid in 2026, but no free recording of a 2026 car turned up, so this is the closest match.</li>
+    <li>Engine at low and middle revs: a <a href="https://freesound.org/people/Ears68/sounds/185152/">V6 single-seater at a hill climb</a> in Canberra in 2013, by Ears68.</li>
+    <li>Tyres: <a href="https://freesound.org/people/martian/sounds/178889/">a car sliding in a car park</a> by martian and <a href="https://freesound.org/people/audible-edge/sounds/71738/">tyre squeals</a> by audible-edge. Rolling noise: <a href="https://freesound.org/people/audible-edge/sounds/76806/">a car driving up</a> by audible-edge.</li>
+    <li>Gravel: <a href="https://freesound.org/people/Benboncan/sounds/82293/">“Car On Gravel”</a> by Benboncan, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed as above. Grass and kerbs: <a href="https://freesound.org/people/felix.blume/sounds/685230/">a dirt road</a> by felix.blume.</li>
+    <li>Crashes: <a href="https://freesound.org/people/squareal/sounds/237375/">a car crash</a> by squareal and <a href="https://freesound.org/people/moxobna/sounds/40158/">crashing metal</a> by moxobna. Start lights use a knock from the same metal. The real lights are silent.</li>
+    <li>Storm: <a href="https://freesound.org/people/felix.blume/sounds/447510/">rain and thunder in Krabi, Thailand</a> by felix.blume. Crowd: <a href="https://freesound.org/people/FoolBoyMedia/sounds/397434/">fans cheering a win</a> by FoolBoyMedia. Radio: <a href="https://freesound.org/people/Fenrir21/sounds/825219/">a radio beep</a> by Fenrir21.</li>
+    <li>Music: our own track, cut from recorded drums, bass and guitar in the <a href="https://github.com/sonic-pi-net/sonic-pi">Sonic Pi sample set</a>.</li></ul>
+  <p>Where no licence is named, the recording is free for any use (CC0). F1's own broadcast sound and team radio are copyrighted, so they aren't used.</p>
+  <h3>The jokes</h3>
+  <p>The radio messages and the trackside scenes are jokes about things that really happened, and the quotes are from real race radio and interviews. They never change your car or your lap time. The drivers have nothing to do with this game.</p>
   <p>Turns 1, 4, 5, 6, 7, 8, 9 and 14 show their real names. The squad's names are on the cars for fun and say nothing about how they drive.</p>
   <p class="fine">Map data © OpenStreetMap contributors, Overture Maps Foundation. Contains modified Copernicus Sentinel data 2026. Height data © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. A fan project, not connected to the drivers, Formula 1, the FIA, MotoGP, Super GT or the circuit.</p>
   <div class="acts"><button class="big" id="infoc">Close</button></div></div></div>
 
 <img id="sat" src="ground.webp" width="190" height="170" alt="" hidden>
-<script src="track.js"></script><script src="scenery.js"></script><script src="physics.js"></script><script src="scene.js"></script><script src="sound.js"></script><script src="board.js"></script><script src="game.js"></script>
+<script src="track.js"></script><script src="scenery.js"></script><script src="physics.js"></script><script src="scene.js"></script><script src="sound.js"></script><script src="eggs.js"></script><script src="board.js"></script><script src="game.js"></script>
 <script src="../stats.js"></script>
 </body>
 </html>
