@@ -231,7 +231,13 @@ if (finder) {
   async function load() {
     const response = await fetch(new URL("../search.json", location.href));
     if (!response.ok) throw new Error(response.status);
-    return (await response.json()).map(([title, place, url, text]) => ({ title, place, url, text, inTitle: fold(title), all: fold(`${title} ${place} ${text}`) }));
+    let entries = await response.json();
+    // Until the game is out (gameLaunch), search leaves out the sentences that name it.
+    if (!document.documentElement.classList.contains("show-game")) {
+      entries = entries.filter(([title]) => !title.includes("FN Grand Prix"))
+        .map(([title, place, url, text]) => [title, place, url, text.replace(/[^.!?]*FN Grand Prix[^.!?]*[.!?]\s*/g, "")]);
+    }
+    return entries.map(([title, place, url, text]) => ({ title, place, url, text, inTitle: fold(title), all: fold(`${title} ${place} ${text}`) }));
   }
 
   /* The words around the first match, so people can tell why a result is there. */
