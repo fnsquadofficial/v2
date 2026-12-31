@@ -34,6 +34,11 @@
   // The launch card's second video (nextVideo) replaces the first once it is public.
   if (now >= Date.parse("__NEXT_VIDEO__")) root.classList.add("next-video");
 
+  // FN Grand Prix stays off the homepage until its release (gameLaunch). A page left open shows it on time too.
+  const wait = Date.parse("__GAME_LAUNCH__") - now;
+  if (wait <= 0) root.classList.add("show-game");
+  else if (wait < 864e5) setTimeout(() => root.classList.add("show-game"), wait);
+
   setTheme(preference === "dark" || preference === "light" ? preference : systemChoice());
   systemTheme.addEventListener("change", () => {
     if (preference !== "dark" && preference !== "light") setTheme(systemChoice());

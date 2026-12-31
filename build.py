@@ -355,7 +355,7 @@ def home():
         "community": CHAT_ART,
         "race": '<img src="/assets/updates/fn-grand-prix-480.webp" alt="" width="480" height="300" loading="lazy" decoding="async">',
     }
-    cards = "".join(f'''<a class="project-card" id="{"smp" if key == "smp" else url.strip("/")}" href="{url}"><div class="project-art art-{key}" aria-hidden="true">{art[key]}</div><div class="project-body"><span class="meta-label">{kind}</span><h3>{title}</h3><p>{desc}</p><span class="circle-arrow" aria-hidden="true"><span class="arrow arrow-right"></span></span></div></a>''' for key, kind, title, desc, url in projects)
+    cards = "".join(f'''<a class="project-card{" after-game" if key == "race" and DATA.get("gameLaunch") else ""}" id="{"smp" if key == "smp" else url.strip("/")}" href="{url}"><div class="project-art art-{key}" aria-hidden="true">{art[key]}</div><div class="project-body"><span class="meta-label">{kind}</span><h3>{title}</h3><p>{desc}</p><span class="circle-arrow" aria-hidden="true"><span class="arrow arrow-right"></span></span></div></a>''' for key, kind, title, desc, url in projects)
     return f'''
     <section class="hero block" data-tone="lime" aria-labelledby="home-title">
       {progress("/")}
@@ -519,13 +519,19 @@ def update_card(item, extra=""):
 def squad_updates():
     cards = []
     # The desktop grid has three columns, so the homepage shows the three newest updates.
-    for item in sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True)[:3]:
+    newest = sorted(DATA.get("squadUpdates", []), key=lambda entry: entry["date"], reverse=True)
+    for item in newest[:3]:
         # An update with beforeLaunch is two cards in one place: that one until FN Wrapped launches, then the update itself.
         if item.get("beforeLaunch") and DATA.get("wrappedLaunch"):
             cards.append(update_card(item["beforeLaunch"], " before-launch"))
             cards.append(update_card(item, " after-launch"))
+        elif item.get("url") == "/fngp/" and DATA.get("gameLaunch"):
+            cards.append(update_card(item, " after-game"))
         else:
             cards.append(update_card(item))
+    # Until the game is out its update is hidden, so the next older one keeps the row full.
+    if DATA.get("gameLaunch") and any(item.get("url") == "/fngp/" for item in newest[:3]):
+        cards += [update_card(item, " before-game") for item in newest[3:4]]
     if not cards:
         return ""
     return f'<section id="squad-updates" class="section">{section_head("Squad updates", "What’s new around FN Squad.", link("Get announcements", platform_links("updates"), cls="text-link", arrow=True))}<div class="update-grid">{"".join(cards)}</div></section>'
@@ -1342,6 +1348,8 @@ def validate_content():
             check_url("wrappedLaunch nextVideo", later.get("url"))
             if not later.get("cta"):
                 errors.append("wrappedLaunch nextVideo: missing cta (the button text)")
+    if DATA.get("gameLaunch") and not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", str(DATA["gameLaunch"])):
+        errors.append("gameLaunch: must look like 2027-01-08T21:00, in Malaysian time")
     card = DATA.get("homeCard")
     if card:
         for key in ("from", "until", "label", "title", "highlight", "body", "wrappedYear", "cta"):
@@ -1508,7 +1516,7 @@ def build(output=DIST):
     later = DATA.get("wrappedLaunch", {}).get("nextVideo")
     video = f'{later["from"]}:00+08:00' if later else ""
     theme = output / "theme.js"
-    theme.write_text(theme.read_text(encoding="utf-8").replace("__HOME_CARD_FROM__", start).replace("__HOME_CARD_END__", end).replace("__WRAPPED_LAUNCH__", launch).replace("__NEXT_VIDEO__", video), encoding="utf-8")
+    theme.write_text(theme.read_text(encoding="utf-8").replace("__HOME_CARD_FROM__", start).replace("__HOME_CARD_END__", end).replace("__WRAPPED_LAUNCH__", launch).replace("__NEXT_VIDEO__", video).replace("__GAME_LAUNCH__", f'{DATA["gameLaunch"]}:00+08:00' if DATA.get("gameLaunch") else "1970-01-01"), encoding="utf-8")
     minify(output)
 
     def write_page(path, document):
