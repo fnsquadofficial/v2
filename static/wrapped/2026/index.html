@@ -172,9 +172,14 @@ a.pillb{display:inline-flex;align-items:center;text-decoration:none}
 .pack .hint{position:absolute;left:0;right:0;top:25.75rem;font-weight:700;font-size:.9rem;color:var(--ink);min-height:2.75rem}
 .rankline{height:1.6em}
 .spark{position:absolute;width:1.4rem;height:1.4rem;background:#fff;clip-path:polygon(50% 0,56% 44%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 44%);left:var(--x);top:var(--y);animation:twinkle 1.8s calc(var(--k)*-.27s) ease-in-out infinite;pointer-events:none;z-index:3}
-.podium{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:1.25rem calc(var(--gx)*-1) 0;padding:0 calc(50% - 8.5rem);touch-action:pan-x}
-.podium .pcard{position:relative;left:0;margin:0;flex:none;transform:none;visibility:inherit;scroll-snap-align:center;perspective:70rem}
+.podium{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;--pw:17rem;--edge:calc(var(--gx)*-1);margin:1.25rem var(--edge) 0;padding:0 calc(50% - var(--pw)/2);touch-action:pan-x}
+.podium .pcard{position:relative;left:0;width:var(--pw);margin:0;flex:none;transform:none;visibility:inherit;scroll-snap-align:center;perspective:70rem}
 .dots{display:flex;gap:.4rem;justify-content:center;margin-top:1rem}.dots i{width:.45rem;height:.45rem;border-radius:50%;background:#ffffff50}.dots i.on{background:#fff}
+.steer{display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:1rem}.steer .dots{margin:0}.steer .round{display:none;color:#fff}
+/* a mouse can't swipe, so it gets arrows, and can drag the cards */
+@media (any-hover:hover) and (any-pointer:fine){.steer{margin-top:.5rem}.steer .round{display:grid}.podium,.cards{cursor:grab}.cards img{cursor:pointer}.drag,.drag *{cursor:grabbing!important}}
+/* laptops and wider: all five cards side by side, past the text column */
+@media (min-width:68rem){.podium{--edge:calc(50% - 50vw/var(--fit,1));--pw:min(17rem,(100vw/var(--fit,1) - 2*var(--gx) - 4rem)/5);padding:0;justify-content:safe center;cursor:auto}.podium .pn{font-size:min(2.35rem,var(--pw)*.138)}.steer{display:none}}
 
 /* the time machine */
 .tm{min-height:15rem;display:grid;touch-action:none}
@@ -296,9 +301,9 @@ a.pillb{display:inline-flex;align-items:center;text-decoration:none}
 @media (hover:hover){.round:hover{background:#3a3c35}.pillb:hover{transform:scale(1.03)}.pick:hover{color:#fff}.opts button:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}.chips button:not(.on):hover{background:#ffffff1f}.shelf button:hover{box-shadow:inset 0 0 0 2px var(--acc)}}
 /* short screens: landscape phones, split screens, flip-phone covers */
 @media (max-height:560px){:root{--top:calc(var(--sat) + 3.75rem);--bot:calc(var(--sab) + 4.5rem)}.top{top:calc(var(--sat) + .375rem)}.ctrls{bottom:calc(var(--sab) + .5rem)}.nextb span{display:none}.nextb .round,.moreb,.pillb{width:auto;min-height:2.75rem;height:2.75rem}.nextb .round,.moreb{width:2.75rem}.bar{bottom:calc(var(--sab) + 1.5rem)}.hub{padding-top:calc(var(--sat) + 3.5rem)}.hub h2,.hublinks{display:none}}
-@media (min-aspect-ratio:1/1){.shelf{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));grid-auto-rows:9rem;overflow:hidden auto;scroll-snap-type:none}.shelf button,.shelf .big{width:auto}}
+@media (min-aspect-ratio:1/1),(hover:hover) and (pointer:fine){.shelf{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));grid-auto-rows:9rem;overflow:hidden auto;scroll-snap-type:none}.shelf button,.shelf .big{width:auto}}
 /* two-screen devices: keep everything on the left screen, clear of the hinge */
-@media (horizontal-viewport-segments:2){.stage,.top,.bar,.ctrls,#art{right:auto;width:env(viewport-segment-width 0 0,50vw)}}
+@media (horizontal-viewport-segments:2){.stage,.top,.bar,.ctrls,#art{right:auto;width:env(viewport-segment-width 0 0,50vw)}.podium{--pw:17rem;--edge:calc(var(--gx)*-1);padding:0 calc(50% - var(--pw)/2);justify-content:normal}.steer{display:flex}}
 @media (prefers-reduced-transparency:reduce){.round,.dock,.moreb{background:#1e1f1b}}
 /* transition:none, not a very short one: fitSlide() measures right after changing --fit, and any transition makes it read the old size */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
@@ -594,8 +599,8 @@ function fitSlide(s){
  const inn=s.querySelector('.inner');if(!inn)return;
  const cs=getComputedStyle(s),availH=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
  /* carousels reach past the text column on purpose, up to the screen edge */
- const row=inn.querySelector('.cards,.podium'),out=row?Math.max(0,-parseFloat(getComputedStyle(row).marginRight)):0;
- const fits=k=>{s.style.setProperty('--fit',k);return inn.getBoundingClientRect().height<=availH+1&&inn.scrollWidth<=inn.clientWidth+out+2};
+ const row=inn.querySelector('.cards,.podium'),out=()=>row?Math.max(0,-parseFloat(getComputedStyle(row).marginRight)):0;
+ const fits=k=>{s.style.setProperty('--fit',k);return inn.getBoundingClientRect().height<=availH+1&&inn.scrollWidth<=inn.clientWidth+out()+2};
  s.classList.remove('scrolls');
  if(fits(1))return;if(!canZoom){s.classList.add('scrolls');return}
  let lo=.42,hi=1;
@@ -690,6 +695,13 @@ document.querySelectorAll('.tm').forEach(ol=>{const li=[...ol.children],c=docume
  [...c.children].forEach((b,i)=>{b.onclick=()=>set(i)});
  hook(ol,{open:()=>set(0,true),swipe:d=>{const n=k+d;if(n<0||n>=li.length)return false;set(n);return true}})});
 
+/* ---------- rows of cards that scroll sideways ----------
+   Touch screens swipe them natively. A mouse can't, so it drags them (see "moving around") or uses the arrows. */
+const railMid=(p,e)=>{const a=p.getBoundingClientRect(),b=e.getBoundingClientRect();return (b.left+b.right-a.left-a.right)/2/(p.currentCSSZoom||1)};
+const railAt=p=>{const d=[...p.children].map(e=>Math.abs(railMid(p,e)));return Math.max(0,d.indexOf(Math.min(...d)))};
+function railTo(p,i){const e=p.children[Math.max(0,Math.min(p.children.length-1,i))];if(e)p.scrollBy({left:railMid(p,e),behavior:reduce?'auto':'smooth'})}
+$('cards').onclick=e=>{const i=[...$('cards').children].indexOf(e.target);if(i>=0)railTo($('cards'),i)};
+
 /* ---------- the pack of five ---------- */
 (function(){const z=$('packZone'),line=$('packLine'),COL={Faiz:['#d8f478','#4f7bff'],Acap:['#c2c5ff','#5b3dff'],Harkesh:['#ff9f94','#c2185b'],Firas:['#cfe9f7','#1c7fc4'],Ajim:['#ffd479','#ff5a36']};
  const best=n=>{const v=MONTHS_ALL[n],m=Math.max(...v);return [monthName(v.indexOf(m)),m]};
@@ -705,8 +717,9 @@ document.querySelectorAll('.tm').forEach(ol=>{const li=[...ol.children],c=docume
  function rip(){if(state!=='sealed')return;state='ripping';z.querySelector('.sealed').classList.add('torn');z.querySelector('.sealed').inert=true;z.querySelector('.pack').classList.add('opened');timer=setTimeout(()=>{state='stack';z.querySelector('.sealed').remove();show()},reduce?0:1100)}
  function show(){const n=5-k;line.textContent=n===1?'Your number one talker':'#'+n;top().inert=false;z.querySelector('.hint').innerHTML=`Tap the card to flip it<br><button class="nx" type="button"><u>${n===1?'See all five':'Next card'}</u></button>`;z.querySelector('.nx').onclick=nextCard;if(n===1)z.querySelector('.pack').insertAdjacentHTML('beforeend',sparks(16));idleFor=0}
  function nextCard(){if(state!=='stack')return;if(k===4){podium();return}const c=top();c.classList.add('out');c.inert=true;k++;cards().forEach((x,i)=>x.style.setProperty('--o',Math.max(0,4-i-k)));show()}
- function podium(){state='podium';line.textContent='Top five talkers, all apps';z.innerHTML=`<div class="podium" tabindex="0" role="group" aria-label="Top five cards">${TALK.map((r,i)=>`<div class="pcard">${face(r,i)}</div>`).join('')}</div><div class="dots" aria-hidden="true">${TALK.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
-  z.querySelectorAll('.flip').forEach(f=>{f.onclick=flip});const p=z.firstChild,d=[...z.querySelectorAll('.dots i')];p.onscroll=()=>{const i=Math.round(p.scrollLeft/(p.scrollWidth-p.clientWidth||1)*4);d.forEach((x,n)=>x.classList.toggle('on',n===i))}}
+ function podium(){state='podium';line.textContent='Top five talkers, all apps';z.innerHTML=`<div class="podium" tabindex="0" role="group" aria-label="Top five cards">${TALK.map((r,i)=>`<div class="pcard">${face(r,i)}</div>`).join('')}</div><div class="steer"><button class="round" type="button" aria-label="Previous card"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div class="dots" aria-hidden="true">${TALK.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="round" type="button" aria-label="Next card"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+  z.querySelectorAll('.flip').forEach(f=>{f.onclick=flip});const p=z.firstChild,d=[...z.querySelectorAll('.dots i')];p.onscroll=()=>{const i=Math.round(p.scrollLeft/(p.scrollWidth-p.clientWidth||1)*4);d.forEach((x,n)=>x.classList.toggle('on',n===i))};
+  z.querySelectorAll('.steer button').forEach((b,i)=>{b.onclick=()=>{idleFor=0;railTo(p,railAt(p)+(i?1:-1))}});fitGen++;fitOne(cur);boxNow()}
  sealed();
  hook(z,{open:()=>{if(state!=='podium')sealed()},swipe:d=>{if(state==='sealed'){rip();return true}if(state==='ripping')return true;if(state==='stack'){if(d>0)nextCard();return true}return false}})})();
 
@@ -914,10 +927,12 @@ $('shelf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+
 /* ---------- moving around: swipe, scroll, tap, keys, TV remote ---------- */
 const covered=()=>root.classList.contains('covered')||$('sheet').classList.contains('show');
 let pd=null,noClick=0;const NOTAP='a,button,input,select,textarea,label,.list,.pack,.podium,.cards,.quiz,.chips';
-stage.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;hint(false);if(e.target.closest('.list'))return;pd={x:e.clientX,y:e.clientY,t:performance.now(),dy:0,axis:'',tap:!e.target.closest(NOTAP),pan:e.target.closest('.podium,.cards,.chips'),hint:0};hold=true});
+stage.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;hint(false);if(e.target.closest('.list'))return;pd={x:e.clientX,y:e.clientY,t:performance.now(),dy:0,axis:'',tap:!e.target.closest(NOTAP),pan:e.target.closest('.podium,.cards,.chips'),hint:0};if(pd.pan){pd.from=pd.pan.scrollLeft;pd.at=railAt(pd.pan)};hold=true});
 addEventListener('pointermove',e=>{if(!pd||!e.isPrimary)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(!pd.axis){if(Math.hypot(dx,dy)<9)return;pd.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(pd.axis==='y'&&(leaving||slides[cur].classList.contains('scrolls')))pd.axis='-'}
+ if(pd.axis==='x'&&pd.pan&&e.pointerType==='mouse'){const p=pd.pan;p.classList.add('drag');p.style.scrollSnapType='none';p.scrollLeft=pd.from-dx/(p.currentCSSZoom||1)}
  if(pd.axis==='y'){const wall=dy>0&&cur<=1;pd.dy=wall?dy*.2:dy;if(!reduce){const t=`translateY(${pd.dy}px)`;slides[cur].style.transform=t;canvas.style.transform=t}}});
 function lift(e,cancel){const p=pd;pd=null;hold=false;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y,dt=performance.now()-p.t;if(p.axis)noClick=performance.now();
+ if(p.pan&&p.pan.classList.contains('drag')){const r=p.pan,n=railAt(r);r.classList.remove('drag');if(!r.matches('.chips'))railTo(r,n===p.at&&Math.abs(dx)>45?n+(dx<0?1:-1):n);clearTimeout(r.snapT);r.snapT=setTimeout(()=>{r.style.scrollSnapType=''},600)}
  if(cancel){settle(p.dy);return}
  if(p.axis==='y'){const far=Math.abs(dy)>innerHeight*.14||Math.abs(dy)>30&&Math.abs(dy)/dt>.45;far?advance(dy<0?1:-1,p.dy):settle(p.dy);return}
  if(p.axis==='x'){if(p.pan||Math.abs(dx)<45)return;const d=dx<0?1:-1,h=HOOK[cur];if(h&&h.swipe&&h.swipe(d))return;advance(d);return}
@@ -926,7 +941,7 @@ addEventListener('pointerup',e=>{if(e.isPrimary)lift(e)});addEventListener('poin
 /* a drag that ends on a button is not a tap on it */
 stage.addEventListener('click',e=>{if(performance.now()-noClick<80&&e.detail){e.preventDefault();e.stopPropagation()}},true);
 stage.addEventListener('dragstart',e=>e.preventDefault());
-addEventListener('wheel',e=>{if(covered()||e.target.closest('.list')||Math.abs(e.deltaY)<24||Date.now()<wheelLock)return;const s=slides[cur];if(s.classList.contains('scrolls')&&((e.deltaY>0&&s.scrollTop+s.clientHeight<s.scrollHeight-4)||(e.deltaY<0&&s.scrollTop>0)))return;wheelLock=Date.now()+900;hint(false);advance(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if(covered()||e.target.closest('.list')||Math.abs(e.deltaY)<24||Math.abs(e.deltaX)>Math.abs(e.deltaY)||Date.now()<wheelLock)return;const s=slides[cur];if(s.classList.contains('scrolls')&&((e.deltaY>0&&s.scrollTop+s.clientHeight<s.scrollHeight-4)||(e.deltaY<0&&s.scrollTop>0)))return;wheelLock=Date.now()+900;hint(false);advance(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;if(e.target===$('seekIn')){if(k==='Escape')e.target.blur();return}const on=e.target.closest('button,a,summary');
  if(k==='Escape'){if($('sheet').classList.contains('show'))closeSheet();else if($('hub').classList.contains('show'))openHub(false);else openDock(false);return}
  if($('sheet').classList.contains('show')&&k==='Tab'){const f=[...$('sheet').querySelectorAll('button,summary,a')],a=document.activeElement;if(e.shiftKey?a===f[0]:a===f[f.length-1]){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}return}
