@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f3b2b">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gateway.umami.is https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://gateway.umami.is https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://fnsquadofficial.github.io/v2/fngp/">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="description" content="A 2D race game on the real Sepang circuit. Race the squad or chase lap records set there by real drivers.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="FN Squad"><meta property="og:url" content="https://fnsquadofficial.github.io/v2/fngp/"><meta property="og:title" content="FN Grand Prix: Sepang"><meta property="og:description" content="A 2D race game on the real Sepang circuit. Race the squad or chase lap records set there by real drivers."><meta property="og:image" content="https://fnsquadofficial.github.io/v2/assets/og-fngp.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -36,6 +36,7 @@
       <label for="wet">Weather<select id="wet"><option value="dry">Dry and hot</option><option value="wet">Sepang storm</option></select></label>
       <label for="wing">Downforce<select id="wing"><option value="low">Low</option><option value="mid">Sepang setup</option><option value="high">High</option></select></label>
       <label for="cam">Camera<select id="cam"><option value="turn">Turns with car</option><option value="north">North up</option></select></label>
+      <label for="snd" class="wide">Sound<select id="snd"><option value="all">Music and effects</option><option value="fx">Effects only</option><option value="off">Off</option></select></label>
     </div>
     <button type="button" class="link" id="info">How real is it?</button>
     <div class="go"><button class="big" id="start">Start race</button><button type="button" class="plain" id="lb">Leaderboard</button></div>
@@ -60,8 +61,8 @@
 </div>
 
 <div id="pausem" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2>
-  <dl class="keys" id="keys"><dt>Left, right or A, D</dt><dd>Steer</dd><dt>Up or W</dt><dd>Throttle</dd><dt>Down, S or Space</dt><dd>Brake</dd><dt>E or Shift</dt><dd>Boost, or Overtake when it lights up</dd><dt>R</dt><dd>Put the car back on track</dd><dt>C</dt><dd>Change camera</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd></dl>
-  <div class="acts"><button class="big" id="resume">Continue</button><button class="plain" id="reset">Back on track</button><button class="plain" id="restart">Restart</button><button class="plain" id="quit">End session</button></div></div></div>
+  <dl class="keys" id="keys"><dt>Left, right or A, D</dt><dd>Steer</dd><dt>Up or W</dt><dd>Throttle</dd><dt>Down, S or Space</dt><dd>Brake</dd><dt>E or Shift</dt><dd>Boost, or Overtake when it lights up</dd><dt>R</dt><dd>Put the car back on track</dd><dt>C</dt><dd>Change camera</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd><dt>N</dt><dd>Music on or off</dd></dl>
+  <div class="acts"><button class="big" id="resume">Continue</button><button class="plain" id="reset">Back on track</button><button class="plain" id="tune">Music off</button><button class="plain" id="restart">Restart</button><button class="plain" id="quit">End session</button></div></div></div>
 
 <div id="res" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="rh"><div><h2 id="rh">Results</h2><p id="rp"></p><table id="rt"></table><div class="acts"><button class="big" id="again">Race again</button><button class="plain" id="lb2">Leaderboard</button><button class="plain" id="tomenu">Change settings</button></div></div></div>
 
@@ -86,14 +87,27 @@
     <li>Slopes, from the European Space Agency's Copernicus satellite height map, set to the 22 m height difference <a href="https://www.formula1.com/en/latest/features/2016/10/highs-and-lows---which-f1-track-has-the-most-elevation-changes-.html">Formula 1 publishes</a>.</li>
     <li>Sector lines, the four Straight Mode zones and the Overtake lines, from the <a href="https://www.fia.com/system/files/decision-document/2026_bahrain_grand_prix_in_malaysia_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf">FIA's circuit map for the 2026 race</a>. In the storm the zones start later, as the FIA set for low grip. Where each zone ends is measured from the drawing.</li>
     <li>The car's size and weight: 3.4 m between the wheels, 1.9 m wide, and at least 726 kg plus about 46 kg of tyres in qualifying, from the <a href="https://www.fia.com/regulation/category/110">2026 technical regulations</a> and the <a href="https://fia.com/node/51855">FIA's summary</a>.</li>
-    <li>The hybrid power: a 400 kW engine and a 350 kW electric motor. The motor fades above 290 km/h unless you have Overtake, which keeps full power up to 337 km/h. The battery holds 4 MJ. It recharges up to 7.5 MJ a lap in time attack, and 8.5 MJ in races or 9 MJ with Overtake.</li></ul>
+    <li>The hybrid power: a 400 kW engine and a 350 kW electric motor. The motor fades above 290 km/h unless you have Overtake, which keeps full power up to 337 km/h. The battery holds 4 MJ. It recharges up to 7.5 MJ a lap in time attack, and 8.5 MJ in races or 9 MJ with Overtake.</li>
+    <li>The gears and engine revs: how fast each gear goes, when it shifts, and the 11,700 rpm held on the grid. Measured from the timing data of Verstappen's 2026 weekend at Sepang, through <a href="https://openf1.org">OpenF1</a>.</li></ul>
   <h3>Estimated</h3><ul>
     <li>Downforce, drag and tyre grip. Teams keep these secret, so they are fitted to Verstappen's 2026 pole lap. The computer lap is within 0.1 seconds overall, 1 second in each sector and 12 km/h at the FIA's four speed points.</li>
-    <li>When the car saves its battery, how fast each gear goes, and 1.25 kg of fuel per lap. The real 2026 race started in the wet and the track dried later, so its fastest lap may not show the car's full race pace.</li>
+    <li>When the car saves its battery, and 1.25 kg of fuel per lap. The real 2026 race started in the wet and the track dried later, so its fastest lap may not show the car's full race pace.</li>
     <li>Slopes on the two long straights. The satellite sees the grandstand roofs there, so ground beside the track is used.</li>
     <li>The outward tilt at Turn 15. It is real since 2016, but its angle isn't published, so 3% is used. Other corners have no sideways tilt.</li>
     <li>The flag's exact size. The real painting is about 60 to 80 m long, is cut off by the edge of the slope and shows fewer stripes. Ours is 44 m by 22 m with all 14, so the national flag is shown correctly.</li>
     <li>Barriers, building heights, the colour of the run-off, and the pattern on the grandstand roofs. Parked cars, crowds and trackside boards are made up. Cars are drawn 35% larger than life so you can see them.</li></ul>
+  <h3>The sound</h3>
+  <p>Every sound comes from a real recording. They are cut, filtered, looped and re-pitched to follow the car, and nothing is made from computer tones except the radio beep, which its maker built on a synthesiser.</p><ul>
+    <li>The engine is not a recording of a 2026 car, because no free one turned up. It is a real V6 F1 recording tuned to match 2026: it follows the revs and gear changes measured at Sepang in 2026, and it is louder and more open off the throttle, because the 2026 turbo has no electric motor to muffle it. How much louder is our estimate.</li>
+    <li>Engine at high revs and the upshift: F1 cars passing on track, uploaded in 2024, when F1 used turbo V6 hybrids. <a href="https://freesound.org/people/Geoff-Bremner-Audio/sounds/745818/">“Flyby 5”</a> and <a href="https://freesound.org/people/Geoff-Bremner-Audio/sounds/745817/">“Flyby 4”</a> by Geoff-Bremner-Audio, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, changed as above.</li>
+    <li>Engine at low and middle revs: a <a href="https://freesound.org/people/Ears68/sounds/185152/">V6 single-seater at a hill climb</a> in Canberra in 2013, by Ears68. Downshifts use these engine recordings, because no free F1 downshift turned up.</li>
+    <li>Kerbs: single tyre hits from <a href="https://freesound.org/people/FreqMan/sounds/20049/">cars crossing concrete road joints</a> by FreqMan, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed as above. One hit plays for each ridge. The 0.4 m between ridges is our estimate.</li>
+    <li>Tyres: <a href="https://freesound.org/people/martian/sounds/178889/">a car sliding in a car park</a> by martian and <a href="https://freesound.org/people/audible-edge/sounds/71738/">tyre squeals</a> by audible-edge. Rolling noise: <a href="https://freesound.org/people/audible-edge/sounds/76806/">a car driving up</a> by audible-edge.</li>
+    <li>Gravel: <a href="https://freesound.org/people/Benboncan/sounds/82293/">“Car On Gravel”</a> by Benboncan, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed as above. Grass: <a href="https://freesound.org/people/felix.blume/sounds/685230/">a dirt road</a> by felix.blume.</li>
+    <li>Crashes: <a href="https://freesound.org/people/squareal/sounds/237375/">a car crash</a> by squareal and <a href="https://freesound.org/people/moxobna/sounds/40158/">crashing metal</a> by moxobna. Start lights use a knock from the same metal. The real lights are silent.</li>
+    <li>Storm: <a href="https://freesound.org/people/felix.blume/sounds/447510/">rain and thunder in Krabi, Thailand</a> by felix.blume. Radio: <a href="https://freesound.org/people/Fenrir21/sounds/825219/">a radio beep</a> by Fenrir21.</li>
+    <li>Music: our own track, cut from recorded drums, bass and guitar in the <a href="https://github.com/sonic-pi-net/sonic-pi">Sonic Pi sample set</a>.</li></ul>
+  <p>Where no licence is named, the recording is free for any use (CC0). F1's own broadcast sound and team radio are copyrighted, so they aren't used.</p>
   <p>Turns 1, 4, 5, 6, 7, 8, 9 and 14 show their real names. The squad's names are on the cars for fun and say nothing about how they drive.</p>
   <p class="fine">Map data © OpenStreetMap contributors, Overture Maps Foundation. Contains modified Copernicus Sentinel data 2026. Height data © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. A fan project, not connected to the drivers, Formula 1, the FIA, MotoGP, Super GT or the circuit.</p>
   <div class="acts"><button class="big" id="infoc">Close</button></div></div></div>
