@@ -71,8 +71,19 @@
     "minecraftVersion": "",
     "serverStatusUrl": ""
   },
-  "updated": "2026-12-29",
+  "updated": "2027-01-01",
   "stories": [
+    {
+      "date": "2026-12-29",
+      "category": "news malaysia tech trending",
+      "title": "Malaysia’s new Cybercrimes Act starts on 1 January 2027",
+      "body": "The Cybercrimes Act 2026 replaces the Computer Crimes Act from 1997. Sharing someone’s intimate pictures or videos, real or edited, can bring up to five years in jail, a fine of up to RM300,000, or both. AI-made media isn’t banned, but using a deepfake to help commit a crime can bring up to seven years. Giving a login code or password to someone who isn’t authorised to have it is covered too.",
+      "source": "SoyaCincau",
+      "sourceUrl": "https://soyacincau.com/2026/12/29/malaysias-cybercrimes-act-2026-takes-effect-on-1-january-2027-heres-what-you-need-to-know/",
+      "sourceType": "Reported by news outlet",
+      "label": "Reported",
+      "id": "malaysia-cybercrimes-act-2026-12-29"
+    },
     {
       "date": "2026-12-29",
       "category": "news malaysia entertainment trending",
