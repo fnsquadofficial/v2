@@ -18,6 +18,8 @@ PATTERNS = {
     "Slack token": r"\bxox[abprs]-[A-Za-z0-9-]{10,}",
     "Private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
 }
+# The leaderboard's Firebase web key is public by design: docs/fngp-leaderboard.rules decides who can write what.
+PUBLIC = ("static/fngp/board.js", "Google API key", "const BOARD_CONFIG=")
 FOUND = re.compile("|".join(f"(?P<g{i}>{p})" for i, p in enumerate(PATTERNS.values())))
 
 
@@ -34,6 +36,8 @@ def scan():
             match = FOUND.search(line)
             if match:
                 kind = list(PATTERNS)[int(match.lastgroup[1:])]
+                if (path.relative_to(ROOT).as_posix(), kind) == PUBLIC[:2] and line.startswith(PUBLIC[2]):
+                    continue
                 hits.append(f"{path.relative_to(ROOT)}:{number}: {kind}")
     return hits
 

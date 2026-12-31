@@ -142,7 +142,7 @@ function lbOpen(e){lbBack=e.currentTarget;$('lbd').hidden=false;$('lbq').hidden=
 $('lb').onclick=$('lb2').onclick=lbOpen;$('lbc').onclick=()=>{$('lbd').hidden=true;lbBack&&lbBack.focus()};for(const q of document.getElementsByName('lbk'))q.addEventListener('change',()=>{lbKind=q.value;lbShow()});
 $('lbx').onclick=()=>{$('lbqt').textContent=`Remove ${who()} and all of that name\u2019s laps from ${SHARED?'the leaderboard and ':''}this device? This can\u2019t be undone.`;$('lbq').hidden=false;$('lbno').focus()};
 $('lbno').onclick=()=>{$('lbq').hidden=true;$('lbx').focus()};
-$('lbyes').onclick=async()=>{const k=who().toLowerCase();try{if(SHARED)await boardFor(k).leave()}catch{$('lbqt').textContent='Couldn\u2019t remove it from the leaderboard, so nothing was changed. Check your connection and try again.';return}
+$('lbyes').onclick=async()=>{const k=who().toLowerCase();if(!k)return;$('lbqt').textContent=`Removing ${who()}`;try{if(SHARED)await boardFor(k).leave()}catch{$('lbqt').textContent='Couldn\u2019t remove it from the leaderboard, so nothing was changed. Check your connection and try again.';return}
   const p=people();delete p[k];store.set('people26',p);for(const w of['dry','wet'])store.set(bestKey(w),null);store.set('name','');delete boards[k];$('uname').value='';nameHint();recOptions();$('lbq').hidden=true;$('lbc').focus();lbShow()};
 share();
 function rescue(k=G&&G.me){if(!k||G.phase!=='go')return;const s=k.c.s,l=T.line[T.at(s)];if(k.me){G.valid=false;k.bad=true;say('Back on track','',1.2)}place(T,k.c,s,l,k.me?14:22);k.c.boost=false;k.stuck=0;k.off=k.want=0;k.free=2.5}
