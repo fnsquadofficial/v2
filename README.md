@@ -59,7 +59,7 @@ The hero shows three special edition logos as a stack of cards. To feature a new
 
 ## Logos
 
-Every FN logo is the same two letters: Inter Bold, `#d9d9d9` on `#000000`. A sub-brand adds one short word under them in the same font and colour, and changes nothing else (no other background, outline or accent). `fn-smp-logo-256.webp`, `fn-smp-logo-512.webp` and `og-fn-smp.png` follow this. The special edition artwork in `static/assets/updates/` is the only exception.
+Every FN logo is the same two letters: Inter Bold, `#d9d9d9` on `#000000`. A sub-brand adds one short word under them in the same font and colour, and changes nothing else (no other background or accent colour). `fn-smp-logo-256.webp`, `fn-smp-logo-512.webp` and `og-fn-smp.png` follow this. The special edition artwork in `static/assets/updates/` is the only exception.
 
 ## Seasonal homepage card
 
