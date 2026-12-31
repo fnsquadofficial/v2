@@ -53,7 +53,6 @@
   <div id="call" class="panel" hidden><svg viewBox="0 0 34 34" fill="none" stroke="#d8f478" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path id="arrow"/></svg><b id="cname" class="num"></b><span id="cdist"></span></div>
   <div id="btns"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="#fbfcf8"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg></button><button id="mute" aria-label="Sound" aria-pressed="true"><svg width="22" height="20" fill="#fbfcf8"><path d="M2 7h4l5-5v16l-5-5H2z"/><path id="waves" d="M14 6q3 4 0 8M17 3q5 7 0 14" fill="none" stroke="#fbfcf8" stroke-width="2"/></svg></button></div>
   <div id="msg" role="status" aria-live="polite"></div>
-  <div id="radio" class="panel" role="status" hidden></div>
   <div id="dash" class="panel"><div class="r"><span id="spd" class="num">0</span><span class="u">km/h</span><span id="gear" class="num">1</span></div><div id="revs"></div><div id="bat"><span>Battery <b id="batv">100%</b></span><div class="tr"><i id="batf"></i></div><span id="smi">Wings open</span></div>
     <div id="phys"><div><b id="pd">0 kg</b>downforce</div><div><b id="ps">0.0%</b><span id="pst">flat</span></div><div><b id="pg">0.0 G</b>cornering</div></div></div>
   <button id="boost">Boost</button>
@@ -62,7 +61,6 @@
 </div>
 
 <div id="pausem" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2>
-  <p id="ice" hidden><svg width="30" height="52" viewBox="0 0 30 52" aria-hidden="true"><rect x="12" y="34" width="6" height="17" rx="3" fill="#e2b878"/><path d="M4 14Q4 2 15 2t11 12v20q0 3-3 3H7q-3 0-3-3z" fill="#5a3220"/><path d="M4 14Q4 2 15 2q7 0 9.500 6-4 1-5 5t-5 3-5 4-5.500 1z" fill="#fff3da"/><path d="M9 26v7M15 24v9" stroke="#7a4a31" stroke-width="2" stroke-linecap="round"/></svg><span>Ice cream time. When rain stopped the 2009 race here, Kimi Räikkönen was in the Ferrari hospitality area with a choc ice while the others waited on the grid.</span></p>
   <dl class="keys" id="keys"><dt>Left, right or A, D</dt><dd>Steer</dd><dt>Up or W</dt><dd>Throttle</dd><dt>Down, S or Space</dt><dd>Brake</dd><dt>E or Shift</dt><dd>Boost, or Overtake when it lights up</dd><dt>R</dt><dd>Put the car back on track</dd><dt>C</dt><dd>Change camera</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd><dt>N</dt><dd>Music on or off</dd></dl>
   <div class="acts"><button class="big" id="resume">Continue</button><button class="plain" id="reset">Back on track</button><button class="plain" id="tune">Music off</button><button class="plain" id="restart">Restart</button><button class="plain" id="quit">End session</button></div></div></div>
 
@@ -107,14 +105,12 @@
     <li>Storm: <a href="https://freesound.org/people/felix.blume/sounds/447510/">rain and thunder in Krabi, Thailand</a> by felix.blume. Crowd: <a href="https://freesound.org/people/FoolBoyMedia/sounds/397434/">fans cheering a win</a> by FoolBoyMedia. Radio: <a href="https://freesound.org/people/Fenrir21/sounds/825219/">a radio beep</a> by Fenrir21.</li>
     <li>Music: our own track, cut from recorded drums, bass and guitar in the <a href="https://github.com/sonic-pi-net/sonic-pi">Sonic Pi sample set</a>.</li></ul>
   <p>Where no licence is named, the recording is free for any use (CC0). F1's own broadcast sound and team radio are copyrighted, so they aren't used.</p>
-  <h3>The jokes</h3>
-  <p>The radio messages and the trackside scenes are jokes about things that really happened, and the quotes are from real race radio and interviews. They never change your car or your lap time. The drivers have nothing to do with this game.</p>
   <p>Turns 1, 4, 5, 6, 7, 8, 9 and 14 show their real names. The squad's names are on the cars for fun and say nothing about how they drive.</p>
   <p class="fine">Map data © OpenStreetMap contributors, Overture Maps Foundation. Contains modified Copernicus Sentinel data 2026. Height data © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. A fan project, not connected to the drivers, Formula 1, the FIA, MotoGP, Super GT or the circuit.</p>
   <div class="acts"><button class="big" id="infoc">Close</button></div></div></div>
 
 <img id="sat" src="ground.webp" width="190" height="170" alt="" hidden>
-<script src="track.js"></script><script src="scenery.js"></script><script src="physics.js"></script><script src="scene.js"></script><script src="sound.js"></script><script src="eggs.js"></script><script src="board.js"></script><script src="game.js"></script>
+<script src="track.js"></script><script src="scenery.js"></script><script src="physics.js"></script><script src="scene.js"></script><script src="sound.js"></script><script src="board.js"></script><script src="game.js"></script>
 <script src="../stats.js"></script>
 </body>
 </html>
