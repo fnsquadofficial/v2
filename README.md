@@ -91,7 +91,7 @@ To move the launch, change `at`, then the dates in the card and update text. Onc
 
 ## Standards, search and Malay
 
-- `/standards/` (`standards()` in `build.py`) lists the rules and standards the site is checked against, Malaysian ones first. Only describe checks and guides. The handbook (Part 11) rules out claiming certification, compliance or approval. Recheck the rules, links and helplines each year and then change `STANDARDS_CHECKED`.
+- `/standards/` (`standards()` in `build.py`) lists the rules and standards the site is checked against, Malaysian ones first. Only describe checks and guides. The handbook (Part 11) rules out claiming certification, compliance or approval. Recheck the rules, links and helplines each year and then change `STANDARDS_CHECKED`. Malaysian rules have their own date, `MALAYSIA_CHECKED`, because they change more often. When one of the plans under "What Malaysia is working on" becomes final, move it to the Malaysian list, in both languages.
 - **Malaysian helplines** (999, 997, 15555, 15999, Befrienders) are in `community()` and `help_page()`, in both languages. Change every copy together.
 - **Malay:** each main page has a Malay part with `id="bm"`. `layout()` then adds the "Baca dalam Bahasa Melayu" link at the top by itself. `check_site.py` fails if a page in the sitemap, other than a FreakyNews story, has none.
 - **Search and site map** (`/sitemap/`): both are made from the pages at build time, so new pages and sections appear by themselves. The search data is `search.json`, downloaded when someone starts typing. The homepage is left out of it, because its hidden launch card holds FN Wrapped numbers.
