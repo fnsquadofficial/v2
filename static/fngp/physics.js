@@ -37,8 +37,9 @@ function makeTrack(T){
    fuel flow 3000 MJ/h. The FIA gives about 400 kW for the engine. Grip, downforce and drag are secret, so they are fitted to the
    official 2026 Sepang sector times and speeds by tools/fit26.cjs. */
 const CAR={mass:772,raceMass:770,L:3.4,a:1.87,b:1.53,Iz:940,hL:.083,ice:400e3,ers:350e3,store:4e6,cut:285,Cr:.012,
-  mu0:2.056,eff:.92,brakeK:.74,ks:.017,B:15.7,Br:18,C:1.5,aeroF:.44,revMax:12000,
-  gears:[92,128,163,198,232,266,302,352], // km/h at the limiter, estimated
+  mu0:2.056,eff:.92,brakeK:.74,ks:.017,B:15.7,Br:18,C:1.5,aeroF:.44,
+  // measured from the timing data of Verstappen's 2026 Sepang pole lap (OpenF1): engine rpm per km/h in each gear, and where he shifts up
+  ratio:[115,94.5,76.5,63.2,53.7,45.8,40.2,35.9],up:[12500,12300,12250,12150,12050,11900,11700],down:10700,
   wings:{low:{cl:.86,cd:.88,name:'Low'},mid:{cl:1,cd:1,name:'Sepang'},high:{cl:1.09,cd:1.12,name:'High'}},cl:4.76,cd:1.25,
   // Straight Mode: the front and rear wings open
   smCd:.79,smCl:.55,trac:.66};
@@ -141,9 +142,9 @@ function step(T,c,inp,dt){
   c.down=down;c.gLat=Fy/m/G;c.gLon=Fx/m/G;c.slip=Math.max(Math.abs(af),Math.abs(ar));
   T.locate(c,c.x,c.y);
   // gearbox
-  const kh=c.u*3.6,g=CAR.gears;if(c.shift>0)c.shift-=dt;
-  if(kh>g[c.gear-1]*.985&&c.gear<8){c.gear++;c.shift=.03}else if(c.gear>1&&kh<g[c.gear-2]*.76){c.gear--}
-  const goal=Math.max(4200,CAR.revMax*kh/g[c.gear-1]);c.rpm+=(goal-c.rpm)*Math.min(1,dt*30);
+  const kh=c.u*3.6,g=CAR.ratio;if(c.shift>0)c.shift-=dt;
+  if(c.gear<8&&kh*g[c.gear-1]>CAR.up[c.gear-1]){c.gear++;c.shift=.022}else if(c.gear>1&&kh*g[c.gear-2]<CAR.down){c.gear--}
+  const goal=Math.max(4200,kh*g[c.gear-1]);c.rpm+=(goal-c.rpm)*Math.min(1,dt*30);
 }
 
 /* Drives a car round the racing line through the same step() the player uses. off = metres left of the line. */

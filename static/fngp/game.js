@@ -192,7 +192,7 @@ function wall(k){const c=k.c,sd=c.d>0?1:-1,w=T.wall[sd][c.i],o=Math.abs(c.d)-w+.
 /* ---------- one step of the whole race ---------- */
 const prog=k=>(k.lap-1)*L+k.c.s;
 function tick(dt){G.clock+=dt;
-  if(G.phase==='lights'){G.lt+=dt;const r=Math.min(5,Math.floor(G.lt/.9));if(r>G.reds){G.reds=r;SOUND.play('knock',.3,.62)}for(const k of G.cars){k.c.rpm+=((k.me&&!(keys.has('u')||pedT||conf.help==='full')?4200:9800+Math.sin(G.clock*40)*300)-k.c.rpm)*.03}
+  if(G.phase==='lights'){G.lt+=dt;const r=Math.min(5,Math.floor(G.lt/.9));if(r>G.reds){G.reds=r;SOUND.play('knock',.3,.62)}for(const k of G.cars){k.c.rpm+=((k.me&&!(keys.has('u')||pedT||conf.help==='full')?4200:11700+Math.sin(G.clock*19)*60)-k.c.rpm)*.03}
     if(G.lt>4.5+G.hold){G.phase='go';G.reds=0;G.lightsT=1.5;SOUND.play('cheer',.9);say('Go!','',1.1)}return}
   if(!G.over||G.sim)G.t+=dt;if(G.lightsT){G.lightsT-=dt;if(G.lightsT<=0){G.lightsT=0;G.reds=null}}
   for(const k of G.cars){const c=k.c;k.free=Math.max(0,(k.free||0)-dt);
@@ -290,7 +290,7 @@ const ARW={'-1':{h:'M7 30V13q0-8 8-8h4q8 0 8 8v10M21 18l6 6 5-6',s:'M8 30V18q0-7
 const mm={x0:Math.min(...TRACK.x)-55,x1:Math.max(...TRACK.x)+55,y0:Math.min(...TRACK.y)-55,y1:Math.max(...TRACK.y)+55};
 const zmin=Math.min(...TRACK.z),zmax=Math.max(...TRACK.z);
 function hud(){const k=G.me,c=k.c,R=G.cars.slice().sort((a,b)=>(b.done?1e9-b.done:prog(b))-(a.done?1e9-a.done:prog(a))),p=R.indexOf(k);
-  txt('spd',''+Math.round(c.u*3.6));txt('gear',''+c.gear);const f=clamp((c.rpm-5000)/6800,0,1)*15;revI.forEach((e,i)=>{const n=i<f?(i<6?'a':i<11?'b':'c'):'';if(e.className!==n)e.className=n});
+  txt('spd',''+Math.round(c.u*3.6));txt('gear',''+c.gear);const f=clamp((c.rpm-7000)/5300,0,1)*15;revI.forEach((e,i)=>{const n=i<f?(i<6?'a':i<11?'b':'c'):'';if(e.className!==n)e.className=n});
   txt('pd',Math.round(c.down/PHYS.G/10)*10+' kg');const sl=T.grad[c.i]*100;txt('ps',(sl>0?'+':sl<0?'-':'')+Math.abs(sl).toFixed(1)+'%');txt('pst',sl>.4?'uphill':sl<-.4?'downhill':'flat');txt('pg',Math.abs(c.gLat).toFixed(1)+' G');
   if(G.race){txt('pos','P'+(p+1));txt('lapn',`Lap ${clamp(k.lap,1,G.laps)} of ${G.laps}`);const ol=$('order');if(ol.children.length!==R.length)ol.replaceChildren(...R.map(()=>{const l=document.createElement('li');for(const t of['span','i','em','b'])l.append(document.createElement(t));l.children[2].style.fontStyle='normal';return l}));
     R.forEach((q,i)=>{const l=ol.children[i],pq=G.pass[prog(q)/20|0],gp=!i?0:q.done&&R[0].done?q.done-R[0].done:pq!=null&&prog(q)>0?G.t-pq:(prog(R[0])-prog(q))/Math.max(25,q.c.u);l.className=q.me?'me':'';l.children[0].textContent=i+1;l.children[1].style.background=q.D.c1;l.children[2].textContent=q.D.name;l.children[3].textContent=i?'+'+Math.min(99.9,gp).toFixed(1):'Leader'})}

@@ -3,7 +3,7 @@
    name:[start, length, and for engine loops the engine speed on the recording]. Files load on the first tap or key. */
 const CLIPS={idle:[0.25,3.2946,3133],mid:[3.8946,1.1561,7432],high:[5.4006,1.4764,9266],near:[7.2271,0.8917,11026],skid:[8.4687,1.5373],lock:[10.206,0.77],gravel:[11.326,4.9873],grass:[16.6633,3.0712],road:[20.0845,4.1905],crash:[24.475,2.24],metal:[26.915,1.44],knock:[28.555,0.45],rain:[29.355,7.4824],thunder:[37.0374,8.7],crowd:[46.0874,10.4944],cheer:[56.7818,6.5],radio:[63.4818,1.0913]};
 const MUSIC_LEN=44.13794;
-const SOUND=(()=>{let C=null,S=null,M=null,o={},on=true,music=true,scene='menu',V={},lastLock=0,nextThunder=0,wasShift=0,wasBrk=false,mSrc=null;
+const SOUND=(()=>{let C=null,S=null,M=null,o={},on=true,music=true,scene='menu',V={},lastLock=0,nextThunder=0,rev=4200,gear=1,blip=0,lift=0,wasThr=0,wasBrk=false,mSrc=null;
 const LEVEL={menu:0,run:1,pause:0,done:0},MUSIC={menu:.55,run:.34,pause:.2,done:.5},clamp=(x,a,b)=>x<a?a:x>b?b:x,ease=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const set=(p,v,k=.03)=>p.setTargetAtTime(v,C.currentTime,k),gain=(to,v=0)=>{const g=C.createGain();g.gain.value=v;g.connect(to);return g},pan=to=>{if(!C.createStereoPanner)return null;const p=C.createStereoPanner();p.connect(to);return p};
 const get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const p=C.decodeAudioData(b,y,n);p&&p.catch&&p.catch(()=>{})}));
@@ -34,10 +34,12 @@ return{init,play:(n,v,r,p)=>play(n,v,r,p),ui:(n,v,r)=>play(n,v,r,0,o.ui),
   scene(s){scene=s;mix();if(s!=='run')nextThunder=0},
   // every frame: c is your car, near the closest rival with its distance and side, stand 0 to 1 is how close the main grandstands are
   update(c,near,wet,stand){if(!S||scene!=='run')return;const t=C.currentTime,u=c.u,thr=c.thr,sh=c.shift>0;
-    // off the line the clutch slips and the engine stays high in its range
-    const rev=Math.max(c.rpm,thr>.4?10200*(1-ease(9,27,u)):0);V.me.run(rev,thr);set(V.me.lp.frequency,900+thr*7000+rev*.25,.04);set(V.me.g.gain,sh?.2:.34+thr*.4,.014);
-    // a downshift: the short rise in revs as the clutch bites
-    if(sh&&!wasShift&&c.brk>.1)set(V.me.g.gain,.8,.01);wasShift=sh;
+    // off the line: held at 11,700 on the grid, the revs sag as the clutch bites (nothing electric spins a 2026 turbo), then climb with the car
+    const clutch=c.gear<3&&thr>.2&&u<30?7200*(1-ease(16,30,u)):0,goal=Math.max(c.rpm,clutch);rev=goal<rev&&u>.3&&u<24&&thr>.2?rev+(goal-rev)*.045:goal;V.me.run(rev,thr);
+    // lifting off: no motor on the turbo to muffle the exhaust any more, so it stays open and breaks up for a moment. A downshift gives a short bark
+    if(thr<.15&&wasThr>.6)lift=t;wasThr=thr;if(c.gear<gear&&u>12)blip=t;gear=c.gear;
+    const rough=thr<.15?Math.max(0,1-(t-lift)/.9)*Math.random()*.3:0;
+    set(V.me.lp.frequency,2100+thr*7400+rev*.32,.04);set(V.me.g.gain,sh?.22:t-blip<.07?.86:(.5+thr*.36)*(1-rough),.012);
     set(V.road.g.gain,c.surf<3?Math.min(.55,u*u/9000):.15,.08);set(V.road.s.playbackRate,.7+u/75,.1);
     const slide=c.surf<2&&u>8?clamp((c.slip-.085)*7,0,.75):0;set(V.skid.g.gain,wet?slide*.3:slide,.05);set(V.skid.s.playbackRate,.82+u/210,.08);
     const hard=c.brk*clamp((u-15)/40,0,1)*(c.surf<2?1:0);set(V.brake.g.gain,wet?hard*.12:hard*.4,.05);
