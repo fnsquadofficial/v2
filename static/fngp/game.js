@@ -1,10 +1,10 @@
 /* Game flow: menu, race, time attack, rivals, controls, camera and display. */
-{const $=id=>document.getElementById(id),{clamp,wrap,makeCar,place,step,pilot,profile,inDRS,DRS}=PHYS;
-const T=PHYS.makeTrack(TRACK);T.grid=TRACK.grid;const L=T.len,DT=1/240,FUEL=1.79;
+{const $=id=>document.getElementById(id),{clamp,wrap,makeCar,place,step,pilot,profile,inSM,FIA}=PHYS;
+const T=PHYS.makeTrack(TRACK);T.grid=TRACK.grid;const L=T.len,DT=1/240,FUEL=1.25;
 const DRIVERS=[['Faiz','#f4b81f','#14171c'],['Acap','#2f6fe0','#ffffff'],['Firas','#12b5a6','#0d2b45'],['Harkesh','#e0342b','#f4d23c'],['Ajim','#f27322','#20252b'],['Aidil','#dfe8f2','#2456b8'],['Masyari','#2ea043','#f3f5f2'],['Guest','#8a5cf0','#d8f478']].map(([name,c1,c2])=>({name,c1,c2}));
 const S=makeScene(T,DRIVERS,SCENERY,$('sat')),C=S.CORNERS;
-// 2017 Malaysian Grand Prix qualifying, top ten
-const POLE=90.076,QUALI=[['Hamilton',90.076],['Räikkönen',90.121],['Verstappen',90.541],['Ricciardo',90.595],['Bottas',90.758],['Ocon',91.478],['Vandoorne',91.582],['Hülkenberg',91.607],['Pérez',91.658],['Alonso',91.704]];
+// Qualifying at Sepang on 3 October 2026, top ten
+const QUALI=[['Verstappen',95.130],['Hamilton',95.428],['Hadjar',95.558],['Antonelli',95.631],['Leclerc',95.666],['Norris',95.757],['Piastri',95.762],['Russell',95.871],['Gasly',97.210],['Bortoleto',97.673]];
 // Real record laps at Sepang, slowest first. Sources are listed in index.html ("How real is it?").
 const RECORDS=[
   {id:'marquez',n:'Álex Márquez',s:'Márquez',t:118.873,w:'MotoGP race lap record',y:2025},
@@ -13,19 +13,26 @@ const RECORDS=[
   {id:'sakaguchi',n:'Sena Sakaguchi',s:'Sakaguchi',t:109.748,w:'Super GT pole',y:2025},
   {id:'gasly',n:'Pierre Gasly',s:'Gasly',t:102.181,w:'GP2 pole',y:2016},
   {id:'schumacher',n:'Michael Schumacher',s:'Schumacher',t:99.688,w:'F1 pole',y:1999},
+  {id:'verstappen-race',n:'Max Verstappen',s:'Verstappen (race)',t:98.220,w:'F1 fastest race lap',y:2026},
+  {id:'verstappen',n:'Max Verstappen',s:'Verstappen',t:95.130,w:'F1 pole',y:2026,sec:[24.609,31.505,39.016]},
   {id:'vettel',n:'Sebastian Vettel',s:'Vettel',t:94.080,w:'F1 race lap record',y:2017},
-  {id:'hamilton',n:'Lewis Hamilton',s:'Hamilton',t:POLE,w:'F1 pole',y:2017,sec:[23.416,29.696,36.905]}];
+  {id:'hamilton',n:'Lewis Hamilton',s:'Hamilton',t:90.076,w:'F1 pole',y:2017,sec:[23.416,29.696,36.905]}];
 const fmt=t=>{if(!isFinite(t)||t==null)return'none';const k=Math.round(t*1000);return Math.floor(k/60000)+':'+(k%60000/1000).toFixed(3).padStart(6,'0')},sg=x=>(x<0?'-':'+')+Math.abs(x).toFixed(3);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touchy=matchMedia('(pointer:coarse)').matches;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('fngp.'+k));return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem('fngp.'+k,JSON.stringify(v))}catch{}}};
 
 /* ---------- records: your best counted dry lap decides which ones you have beaten ---------- */
-const pbDry=()=>{const a=store.get('pb',null),b=store.get('best.dry',null);return Math.min(a>60?a:Infinity,b&&b.time>60?b.time:Infinity)};
+/* Every username on this device keeps its own best laps. '' is someone playing without a name.
+   Laps from before the 2026 car stay saved under the old keys and don't count here. */
+const who=()=>store.get('name',''),people=()=>store.get('people26',{}),mine=(k=who().toLowerCase())=>{const p=people();return Object.hasOwn(p,k)?p[k]:{name:who(),laps:0}};
+const keep=o=>{const p=people(),k=who().toLowerCase();p[k]={...mine(k),name:who(),...o};store.set('people26',p)};
+const bestKey=w=>`best26.${w}.${who().toLowerCase()}`;
+const pbDry=()=>{const t=mine().dry;return t>60?t:Infinity};
 const nextRec=()=>{const p=pbDry();return RECORDS.find(q=>q.t<=p)||RECORDS[RECORDS.length-1]};
 const target=()=>conf.rec==='next'?nextRec():RECORDS.find(q=>q.id===conf.rec)||nextRec();
 function recOptions(){const e=$('rec'),v=e.value||'next',p=pbDry(),nx=nextRec(),o=(val,t)=>{const x=document.createElement('option');x.value=val;x.textContent=t;return x};
   e.replaceChildren(o('next',`Next: ${nx.s} ${fmt(nx.t)}`),...RECORDS.slice().reverse().map(q=>o(q.id,`${q.n} ${fmt(q.t)}, ${q.w} ${q.y}${p<q.t?' (beaten)':''}`)));e.value=v;if(e.selectedIndex<0)e.selectedIndex=0;
-  const b=RECORDS.filter(q=>p<q.t).length;$('recn').textContent=p<Infinity?`Your best dry lap is ${fmt(p)}. ${b} of ${RECORDS.length} real records beaten.`:`${RECORDS.length} real records to beat, from MotoGP bikes at 1:58.873 to Hamilton at 1:30.076.`}
+  const b=RECORDS.filter(q=>p<q.t).length;$('recn').textContent=p<Infinity?`Your best dry lap is ${fmt(p)}. ${b} of ${RECORDS.length} real records beaten.`:`${RECORDS.length} real records to beat, from MotoGP bikes at 1:58.873 to Max Verstappen\u2019s 2026 pole at 1:35.130. The two 2017 laps are faster still.`}
 /* ---------- settings form ---------- */
 const drvBox=$('drv');DRIVERS.forEach((d,i)=>{const l=document.createElement('label'),q=document.createElement('input'),s=document.createElement('span'),c=document.createElement('canvas');q.type='radio';q.name='drv';q.value=i;q.id='drv'+i;if(!i)q.checked=true;c.width=d.sprite.width;c.height=d.sprite.height;c.getContext('2d').drawImage(d.sprite,0,0);s.append(c,d.name);l.append(q,s);drvBox.append(l)});
 const SEL=['laps','level','rec','ghost','help','wet','wing','cam'],form=$('form');
@@ -35,15 +42,15 @@ const sync=()=>{const c=cfg(),r=c.mode==='race';$('lapsL').hidden=$('levelL').hi
 form.addEventListener('change',sync);sync();
 
 /* ---------- reference lap by the computer driver ---------- */
-function simLap(o){const V=profile(T,{mu:o.mu*o.skill,wing:o.wing,mass:733,drs:!o.wetOn}),c=makeCar({wing:o.wing,mu:o.mu,wet:o.wetOn}),inp={},rec=[];place(T,c,4600,T.line[T.at(4600)],60);let t=0,t0=-1,ps=c.s,n=0;
-  while(t<320){c.drs=!o.wetOn&&inDRS(c.s)&&c.u>30;pilot(T,c,V,0,inp);step(T,c,inp,DT);t+=DT;n++;if(ps>L-300&&c.s<300){if(t0>=0)return{time:t-t0,rec};t0=t;n=0}ps=c.s;if(t0>=0&&n%24===0)rec.push([+c.x.toFixed(2),+c.y.toFixed(2),+c.psi.toFixed(3),+c.s.toFixed(1)])}
+function simLap(o){const V=profile(T,{mu:o.mu*o.skill,wing:o.wing,wet:o.wetOn}),c=makeCar({wing:o.wing,mu:o.mu,wet:o.wetOn}),inp={},rec=[];place(T,c,4600,T.line[T.at(4600)],60);let t=0,t0=-1,ps=c.s,n=0,lap=-1;
+  while(t<420){pilot(T,c,V,0,inp);step(T,c,inp,DT);t+=DT;n++;if(ps>L-300&&c.s<300){c.rec=0;if(++lap>1)return{time:t-t0,rec};if(lap){t0=t;n=0}}ps=c.s;if(t0>=0&&n%24===0)rec.push([+c.x.toFixed(2),+c.y.toFixed(2),+c.psi.toFixed(3),+c.s.toFixed(1)])}
   return{time:t-t0,rec}}
 const poleSim=simLap({mu:1,skill:1,wing:'mid',wetOn:false});$('simlap').textContent=fmt(poleSim.time);
 // sources, listed in the "How real is it?" dialog
-const SRC={hamilton:['formula1.com','https://www.formula1.com/en/results/2017/races/973/malaysia/qualifying'],vettel:['formula1.com','https://www.formula1.com/en/results/2017/races/973/malaysia/fastest-laps'],schumacher:['formula1.com','https://www.formula1.com/en/results/1999/races/701/malaysia/qualifying'],gasly:['crash.net','https://www.crash.net/gp2/results/234013/1/sepang-qualifying-results'],sakaguchi:['Honda Racing','https://honda.racing/super-gt/post/sgt-2025-rd03-qualifying'],deletraz:['race timing sheet','https://www.endurance-info.com/sites/default/files/2023-12/H%2B4.PDF'],bagnaia:['MotoGP timing sheet','https://www.roadracingworld.com/wp-content/uploads/2026/10/MOTOGP-QP-1.pdf'],marquez:['MotoGP timing sheet','https://www.roadracingworld.com/wp-content/uploads/2026/10/MOTOGP-QP-1.pdf']};
+const SRC={'verstappen-race':['formula1.com','https://www.formula1.com/en/results/2026/races/1308/bahrain/fastest-laps'],verstappen:['FIA timing sheet','https://www.fia.com/sites/default/files/2026_16_brn_f1_q0_timing_qualifyingsession_sectoranalysis_v01.pdf'],hamilton:['formula1.com','https://www.formula1.com/en/results/2017/races/973/malaysia/qualifying'],vettel:['formula1.com','https://www.formula1.com/en/results/2017/races/973/malaysia/fastest-laps'],schumacher:['formula1.com','https://www.formula1.com/en/results/1999/races/701/malaysia/qualifying'],gasly:['crash.net','https://www.crash.net/gp2/results/234013/1/sepang-qualifying-results'],sakaguchi:['Honda Racing','https://honda.racing/super-gt/post/sgt-2025-rd03-qualifying'],deletraz:['race timing sheet','https://www.endurance-info.com/sites/default/files/2023-12/H%2B4.PDF'],bagnaia:['MotoGP timing sheet','https://www.roadracingworld.com/wp-content/uploads/2026/10/MOTOGP-QP-1.pdf'],marquez:['MotoGP timing sheet','https://www.roadracingworld.com/wp-content/uploads/2026/10/MOTOGP-QP-1.pdf']};
 for(const q of RECORDS.slice().reverse()){const r=$('rect').insertRow(),a=document.createElement('a'),m=document.createElement('small'),c=r.insertCell();c.textContent=q.n;[a.textContent,a.href]=SRC[q.id];m.append(`${q.w} ${q.y}, from `,a);c.append(m);r.insertCell().textContent=fmt(q.t)}
-// sector lines are not published, so they sit where the computer lap, paced to Hamilton's pole, reaches the official sector times
-const paceOf=q=>({...poleSim,k:q.t/poleSim.time}),SEC=(()=>{const g=paceOf(RECORDS[7]),h=RECORDS[7].sec,f=t=>{let a=ghostAt(g,t);return a.s};return[f(h[0]),f(h[0]+h[1])]})();
+// sector lines from the FIA's 2026 circuit map
+const paceOf=q=>({...poleSim,k:q.t/poleSim.time}),SEC=FIA.sectors;
 const secs=(g,q)=>{if(q&&q.sec)return q.sec;const a=timeAt(g,SEC[0]),b=timeAt(g,SEC[1]);return a==null||b==null?null:[a,b-a,g.time*(g.k||1)-b]};
 
 /* ---------- state ---------- */
@@ -58,31 +65,32 @@ function begin(){conf=cfg();const wetOn=conf.wet==='wet',mu=wetOn?.68:1,race=con
   const skill={easy:.71,medium:.87,hard:.95}[conf.level],order=DRIVERS.map((_,i)=>i).filter(i=>i!==me);
   for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}
   if(race)order.splice(4,0,me);const cars=[];
-  (race?order:[me]).forEach((di,q)=>{const p=di===me,c=makeCar({wing:p?conf.wing:'mid',mu,wet:wetOn,help:p?(help==='none'?0:1):1,mass:PHYS.CAR.mass+(race?laps*FUEL+1:5)});
-    const k={c,D:DRIVERS[di],me:p,lap:0,ps:0,t0:0,last:NaN,best:NaN,off:0,want:0,done:0,inp:{steer:0,thr:0,brk:0},pen:0,warn:0,stuck:0,skill:skill*(1+(Math.random()-.5)*.03)};
+  (race?order:[me]).forEach((di,q)=>{const p=di===me,c=makeCar({wing:p?conf.wing:'mid',mu,wet:wetOn,help:p?(help==='none'?0:1):1,mass:race?PHYS.CAR.raceMass+laps*FUEL+1:PHYS.CAR.mass,recMax:race?8.5e6:7.5e6});
+    const k={c,D:p&&who()?{...DRIVERS[di],name:who()}:DRIVERS[di],me:p,lap:0,ps:0,t0:0,last:NaN,best:NaN,off:0,want:0,done:0,inp:{steer:0,thr:0,brk:0},pen:0,warn:0,stuck:0,skill:skill*(1+(Math.random()-.5)*.03)};
     if(race){const s=S.GRID(q);place(T,c,L-s.s,s.d);k.lap=0}else place(T,c,4420,T.line[T.at(4420)],55);
-    k.V=profile(T,{mu:mu*(p?.985:k.skill),wing:c.wing,mass:c.mass,drs:!wetOn});if(p)k.Vh=profile(T,{mu:mu*.88,wing:c.wing,mass:c.mass,drs:!wetOn});k.ps=c.s;cars.push(k)});
-  G={cars,me:cars.find(k=>k.me),race,laps,t:0,clock:0,wetOn,phase:race?'lights':'go',lt:0,hold:1+Math.random()*1.6,reds:race?0:null,skids:[],parts:[],msgT:0,valid:true,rec:[],recN:0,ghost:null,delta:null,dt:[],bestT:null,laps_:[],drsOK:!race&&!wetOn,sim:0,over:false,bestLap:NaN,shake:0,pass:[],secs:[]};G.start0=store.get('pb',null);
-  if(!race){const key='best.'+conf.wet,b=store.get(key,null);G.key=key;G.best=b&&b.rec?b:null;
+    k.V=profile(T,{mu:mu*(p?.985:k.skill),wing:c.wing,mass:c.mass,wet:wetOn});if(p)k.Vh=profile(T,{mu:mu*.88,wing:c.wing,mass:c.mass,wet:wetOn});k.ps=c.s;cars.push(k)});
+  G={cars,me:cars.find(k=>k.me),race,laps,t:0,clock:0,wetOn,phase:race?'lights':'go',lt:0,hold:1+Math.random()*1.6,reds:race?0:null,skids:[],parts:[],msgT:0,valid:true,rec:[],recN:0,ghost:null,delta:null,dt:[],bestT:null,laps_:[],sim:0,over:false,bestLap:NaN,shake:0,pass:[],secs:[]};G.help=help;
+  if(!race){const key=bestKey(conf.wet),b=store.get(key,null);G.key=key;G.best=b&&b.rec?b:null;
     G.ghost=conf.ghost==='best'?G.best:conf.ghost==='pole'?wetOn?simLap({mu,skill:1,wing:'mid',wetOn}):null:null;
     G.me.best=G.best?G.best.time:NaN;}
   aim();if(!race)say('Get ready',G.T?`Record to beat: ${G.T.n}, ${fmt(G.T.t)}, ${G.T.w} ${G.T.y}`:'Your timed lap starts at the line',3.4);
   camS.a=G.me.c.psi;camS.x=G.me.c.x;camS.y=G.me.c.y;camS.north=conf.cam==='north';
   $('menu').hidden=true;$('res').hidden=true;$('pausem').hidden=true;$('hud').hidden=false;mode='run';
-  document.body.classList.toggle('autothr',help==='full');$('drsb').hidden=wetOn;$('order').hidden=!race;$('pos').hidden=false;
+  document.body.classList.toggle('autothr',help==='full');$('order').hidden=!race;$('pos').hidden=false;
   steerK=steerT=0;keys.clear();fit();SOUND.init();lastF=0;acc=0;hudT=0;document.activeElement&&document.activeElement.blur()}
 // what the live gap compares with: your own best if you asked for that ghost, otherwise a real record
 function aim(){G.T=G.wetOn?null:target();const own=!G.race&&conf.ghost==='best'&&G.best;if(!G.race&&conf.ghost==='pole'&&G.T)G.ghost=paceOf(G.T);if(own)G.ghost=G.best;
   G.ref=own?G.best:G.T?paceOf(G.T):G.ghost;G.refN=own?'Your best':G.T?G.T.s:G.ref?'Computer':'';G.refT=own?G.best.time:G.T?G.T.t:G.ref?G.ref.time:NaN;G.refS=G.ref?secs(G.ref,own?null:G.T):null}
 // a counted dry lap: save it and say which real record it beat
-function beaten(lt){if(G.wetOn)return null;const p=pbDry();if(!(lt<p))return null;store.set('pb',lt);const b=RECORDS.filter(q=>lt<q.t&&!(p<q.t));return b.length?b[b.length-1]:null}
+function beaten(lt){const m=mine(),w=G.wetOn?'wet':'dry';if(m[w]<=lt){keep({laps:m.laps+1});return null}
+  const p=pbDry();keep({laps:m.laps+1,[w]:lt,[w+'Help']:G.help});if(G.wetOn)return null;const b=RECORDS.filter(q=>lt<q.t&&!(p<q.t));return b.length?b[b.length-1]:null}
 const say=(a,b='',t=2.2)=>{const m=$('msg');m.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;m.append(s)}if(G)G.msgT=t};
 
 /* ---------- controls ---------- */
 const keys=new Set();let steerK=0,steerT=0,pedB=0,pedT=0,padWas=false;
 const KEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'d'};
 addEventListener('keydown',e=>{if(mode==='menu'||e.metaKey||e.ctrlKey||e.altKey)return;const k=KEY[e.code];if(mode==='run'){document.body.classList.remove('touch');if(k){keys.add(k);e.preventDefault()}
-    if(e.repeat)return;if(e.code==='KeyE'||e.key==='Shift')drs();if(e.code==='KeyR')rescue();if(e.code==='KeyC')camS.north=!camS.north}
+    if(e.repeat)return;if(e.code==='KeyE'||e.key==='Shift')boost();if(e.code==='KeyR')rescue();if(e.code==='KeyC')camS.north=!camS.north}
   if(e.repeat)return;if(e.code==='KeyM')mute();if(e.code==='Escape'||e.code==='KeyP')(mode==='run'?pause():mode==='pause'&&resume())});
 addEventListener('keyup',e=>{const k=KEY[e.code];k&&keys.delete(k)});addEventListener('blur',()=>{keys.clear();pedB=pedT=0;if(mode==='run')pause()});document.addEventListener('visibilitychange',()=>document.hidden&&mode==='run'&&pause());
 if(touchy)document.body.classList.add('touch');addEventListener('pointerdown',e=>{SOUND.init();if(e.pointerType==='touch')document.body.classList.add('touch')});
@@ -91,29 +99,65 @@ if(touchy)document.body.classList.add('touch');addEventListener('pointerdown',e=
   st.addEventListener('pointerdown',e=>{if(id!=null)return;id=e.pointerId;const b=$('rail').getBoundingClientRect(),c=b.left+b.width/2;x0=Math.abs(e.clientX-c)<b.width/2?c:e.clientX;st.setPointerCapture(id);mv(e.clientX);e.preventDefault()});
   st.addEventListener('pointermove',e=>e.pointerId===id&&mv(e.clientX));const up=e=>{if(e.pointerId===id){id=null;steerT=0;$('knob').style.transform=''}};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   for(const[i,f]of[['pb',v=>pedB=v],['pt',v=>pedT=v]]){const b=$(i),d=v=>{f(v);b.classList.toggle('dn',!!v)};b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);d(1);e.preventDefault()});for(const q of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(q,()=>d(0));b.addEventListener('contextmenu',e=>e.preventDefault())}}
-$('drsb').addEventListener('pointerdown',e=>{e.preventDefault();drs()});
-const drs=()=>{const k=G&&G.me;if(k&&G.drsOK&&inDRS(k.c.s)&&!k.inp.brk&&k.c.surf<2){k.c.drs=!k.c.drs;k.c.drs&&SOUND.beep(1250,.07,.06)}};
+$('boost').addEventListener('pointerdown',e=>{e.preventDefault();boost()});
+// full electric power until you brake, press again or the battery runs out
+const boost=()=>{const k=G&&G.me;if(k&&G.phase==='go'&&!k.done&&!k.inp.brk&&k.c.surf<2&&k.c.soc>1e5){k.c.boost=!k.c.boost;k.c.boost&&SOUND.beep(1250,.07,.06)}};
 const mute=()=>{SOUND.on=!SOUND.on;$('mute').setAttribute('aria-pressed',SOUND.on);$('waves').style.display=SOUND.on?'':'none'};$('mute').onclick=mute;
 function pause(){if(mode!=='run')return;mode='pause';$('pausem').hidden=false;$('resume').focus();SOUND.update(G.me.c,null,false,false)}
 function resume(){mode='run';$('pausem').hidden=true;lastF=0;keys.clear();$('resume').blur()}
 $('pause').onclick=pause;$('resume').onclick=resume;$('restart').onclick=begin;$('again').onclick=begin;$('reset').onclick=()=>{resume();rescue()};
 $('quit').onclick=()=>{if(!G.race&&G.laps_.length)finish();else toMenu()};$('tomenu').onclick=()=>toMenu();
-function toMenu(){mode='menu';G=null;for(const i of['hud','pausem','res'])$(i).hidden=true;$('menu').hidden=false;recOptions();SOUND.update({rpm:0},null,false,false);reliefFit();$('start').focus({preventScroll:true})}
+function toMenu(){mode='menu';share();G=null;for(const i of['hud','pausem','res'])$(i).hidden=true;$('menu').hidden=false;recOptions();SOUND.update({rpm:0},null,false,false);reliefFit();$('start').focus({preventScroll:true})}
 form.addEventListener('submit',e=>{e.preventDefault();begin()});$('info').onclick=()=>{$('infod').hidden=false;$('infoc').focus({preventScroll:true});$('infod').firstElementChild.scrollTop=0};$('infoc').onclick=()=>{$('infod').hidden=true;$('info').focus()};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('infod').hidden)$('infoc').click();if(e.key==='Tab'){const d=[...document.querySelectorAll('.dlg')].find(q=>!q.hidden);if(d){const f=[...d.querySelectorAll('button,a')].filter(b=>b.offsetParent),a=f[0],z=f[f.length-1];if(!d.contains(document.activeElement)){a.focus();e.preventDefault()}else if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}}});
-function rescue(k=G&&G.me){if(!k||G.phase!=='go')return;const s=k.c.s,l=T.line[T.at(s)];if(k.me){G.valid=false;k.bad=true;say('Back on track','',1.2)}place(T,k.c,s,l,k.me?14:22);k.c.drs=false;k.stuck=0;k.off=k.want=0;k.free=2.5}
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const[d,b]of[['infod','infoc'],['lbd','lbc']])if(!$(d).hidden)$(b).click();if(e.key==='Tab'){const d=[...document.querySelectorAll('.dlg')].reverse().find(q=>!q.hidden);if(d){const f=[...d.querySelectorAll('button,a,input:not([tabindex="-1"])')].filter(b=>b.offsetParent),a=f[0],z=f[f.length-1];if(!d.contains(document.activeElement)){a.focus();e.preventDefault()}else if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}}});
+
+/* ---------- usernames and the leaderboard ---------- */
+const boards={},cfgB=location.hash==='#test'&&window.BOARD_TEST||BOARD_CONFIG;
+// each username on this device has its own row and its own anonymous sign-in
+const boardFor=(k=who().toLowerCase())=>boards[k]||(boards[k]=makeBoard(cfgB,{get:(q,d)=>store.get(q+'.'+k,d),set:(q,v)=>store.set(q+'.'+k,v)},cfgB.host));
+const SHARED=boardFor('').on,HELP={full:'Full help',some:'Some help',none:'No help'};
+const nameSay=(t,bad)=>{$('nameN').textContent=t;$('nameN').classList.toggle('bad',!!bad);$('uname').toggleAttribute('aria-invalid',!!bad)};
+const nameHint=()=>nameSay(who()?SHARED?'Your best laps go on the leaderboard under this name.':'Your best laps on this device are saved under this name.':SHARED?'Pick a name to go on the leaderboard. Everyone can see it, so don\u2019t use your full name.':'Pick a name to save your laps on this device\u2019s leaderboard.');
+// send this player's laps if anything changed since the last time; quiet when offline, it tries again later
+async function share(){const n=who(),k=n.toLowerCase(),m=mine(k),sig=[m.name,m.dry,m.wet,m.laps].join();if(!SHARED||!n||m.sent===sig)return true;
+  try{const d=await boardFor(k).save(m);const p=people();if(p[k]){if(d.laps>=m.laps)p[k].sent=sig;if(!(p[k].dry<=d.dry)&&d.dry){p[k].dry=d.dry;p[k].dryHelp=d.dryHelp}if(!(p[k].wet<=d.wet)&&d.wet){p[k].wet=d.wet;p[k].wetHelp=d.wetHelp}store.set('people26',p)}return true}catch(e){if(e.code==='taken'&&who()===n)nameSay(`Someone else took the name ${n} while you were offline. Pick another one to go on the leaderboard.`,1);return e}}
+let naming=null;const setName=v=>naming||(naming=applyName(v).finally(()=>{naming=null;$('uname').readOnly=false}));
+async function applyName(v){const n=v.trim().replace(/\s+/g,' '),was=who();$('uname').value=n;if(n===was){nameHint();return true}
+  if(n&&!NAME_OK(n)){nameSay('Use 2 to 16 letters or numbers. Spaces, dots, dashes and underscores can go in the middle.',1);return false}
+  const k=n.toLowerCase(),fresh=n&&!Object.hasOwn(people(),k);
+  if(fresh&&SHARED){nameSay('Checking the name');$('uname').readOnly=true;try{await boardFor(k).save({laps:0,...(was?{}:mine('')),name:n})}catch(e){if(e.code==='taken'){delete boards[k];store.set('acct.'+k,null);nameSay('Someone already uses that name. Try another one.',1);return false}}}
+  const p=people(),guest=!was&&Object.hasOwn(p,'')?p['']:null;
+  // laps driven before picking a name move to the first name you pick
+  if(fresh){p[k]={laps:0,...(guest||{}),name:n};if(guest){delete p[''];for(const w of['dry','wet']){const b=store.get(`best26.${w}.`,null);if(b)store.set(`best26.${w}.${k}`,b);store.set(`best26.${w}.`,null)}}}else if(n)p[k].name=n;
+  store.set('people26',p);store.set('name',n);recOptions();nameHint();share();return true}
+$('uname').value=who();nameHint();$('unameS').onclick=async()=>{if(await setName($('uname').value))nameSay(who()?`Saved. You\u2019re driving as ${who()}.`:'Playing without a name.')};
+$('uname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('unameS').click()}});$('uname').addEventListener('change',()=>{if(!$('uname').value.trim()||NAME_OK($('uname').value.trim()))setName($('uname').value)});
+let lbKind='dry',lbBack=null,lbN=0;
+const localRows=k=>Object.values(people()).filter(q=>q.name&&(k==='laps'?q.laps>0:q[k])).sort((a,b)=>k==='laps'?b.laps-a.laps:a[k]-b[k]).map(q=>({...q,me:q.name===who()}));
+async function lbShow(){const kind=lbKind,n=++lbN,tb=$('lbt');$('lbn').textContent=SHARED?'Loading':'Players on this device.';if(!SHARED)tb.replaceChildren();let rows=null;$('lbx').hidden=!who()||!Object.hasOwn(people(),who().toLowerCase());$('lbx').textContent=`Remove ${who()}`;
+  if(SHARED){const sent=await share();try{if(sent.code==='offline')throw sent;rows=await boardFor().top(kind);if(n!==lbN)return;$('lbn').textContent=''}catch(e){if(n!==lbN)return;$('lbn').textContent=(e.code==='offline'?'Can\u2019t reach the leaderboard. Check your connection.':'The leaderboard isn\u2019t answering. Try again later.')+' Showing players on this device. New laps are saved here and sent next time.'}}
+  if(!rows)rows=localRows(kind);tb.replaceChildren();if(!rows.length){$('lbn').textContent+=($('lbn').textContent?' ':'')+(kind==='wet'?'No storm laps yet. Set the weather to Sepang storm and be the first.':kind==='dry'?'No dry laps yet. Pick a username, finish a lap inside the kerbs and be the first.':'Nobody has finished a lap yet.')}
+  let rank=0,pv=null;rows.forEach((q,i)=>{if(q[kind]!==pv){rank=i+1;pv=q[kind]}const r=tb.insertRow();r.insertCell().textContent=rank;const m=r.insertCell();m.textContent=q.name+(q.me?' (you)':'');const s=document.createElement('small');s.textContent=kind==='laps'?q.dry?`Best dry lap ${fmt(q.dry)}`:'':HELP[q[kind+'Help']]||'';m.append(s);r.insertCell().textContent=kind==='laps'?`${q.laps} lap${q.laps===1?'':'s'}`:fmt(q[kind]);if(q.me)r.className='me'})}
+function lbOpen(e){lbBack=e.currentTarget;$('lbd').hidden=false;$('lbq').hidden=true;$('lbc').focus({preventScroll:true});$('lbd').firstElementChild.scrollTop=0;lbShow()}
+$('lb').onclick=$('lb2').onclick=lbOpen;$('lbc').onclick=()=>{$('lbd').hidden=true;lbBack&&lbBack.focus()};for(const q of document.getElementsByName('lbk'))q.addEventListener('change',()=>{lbKind=q.value;lbShow()});
+$('lbx').onclick=()=>{$('lbqt').textContent=`Remove ${who()} and all of that name\u2019s laps from ${SHARED?'the leaderboard and ':''}this device? This can\u2019t be undone.`;$('lbq').hidden=false;$('lbno').focus()};
+$('lbno').onclick=()=>{$('lbq').hidden=true;$('lbx').focus()};
+$('lbyes').onclick=async()=>{const k=who().toLowerCase();try{if(SHARED)await boardFor(k).leave()}catch{$('lbqt').textContent='Couldn\u2019t remove it from the leaderboard, so nothing was changed. Check your connection and try again.';return}
+  const p=people();delete p[k];store.set('people26',p);for(const w of['dry','wet'])store.set(bestKey(w),null);store.set('name','');delete boards[k];$('uname').value='';nameHint();recOptions();$('lbq').hidden=true;$('lbc').focus();lbShow()};
+share();
+function rescue(k=G&&G.me){if(!k||G.phase!=='go')return;const s=k.c.s,l=T.line[T.at(s)];if(k.me){G.valid=false;k.bad=true;say('Back on track','',1.2)}place(T,k.c,s,l,k.me?14:22);k.c.boost=false;k.stuck=0;k.off=k.want=0;k.free=2.5}
 
 function player(k,dt){const c=k.c,i=k.inp;let s=0,t=0,b=0;const d=(keys.has('l')?1:0)-(keys.has('r')?1:0),up=4.6/(1+c.u/48);
   // keys build steering up gradually, slower at speed, so one tap is a small correction
   if(d){if(steerK*d<0)steerK=0;steerK=clamp(steerK+d*up*dt,-1,1)}else steerK-=clamp(steerK,-9*dt,9*dt);
   s=steerK;if(steerT)s=Math.sign(steerT)*Math.pow(Math.abs(steerT),1.35);t=keys.has('u')||pedT?1:0;b=keys.has('d')||pedB?1:0;
   let P=null;try{P=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected)}catch{}
-  if(P){const x=-(P.axes[0]||0);if(Math.abs(x)>.08)s=Math.sign(x)*Math.pow((Math.abs(x)-.08)/.92,1.4);t=Math.max(t,P.buttons[7]?.value||0);b=Math.max(b,P.buttons[6]?.value||0);const x2=P.buttons[0]?.pressed;if(x2&&!padWas)drs();padWas=x2}
+  if(P){const x=-(P.axes[0]||0);if(Math.abs(x)>.08)s=Math.sign(x)*Math.pow((Math.abs(x)-.08)/.92,1.4);t=Math.max(t,P.buttons[7]?.value||0);b=Math.max(b,P.buttons[6]?.value||0);const x2=P.buttons[0]?.pressed;if(x2&&!padWas)boost();padWas=x2}
   if(conf.help==='full'){const q={};pilot(T,c,k.Vh,0,q);b=Math.max(b,q.brk);t=b?0:Math.max(q.thr,0);if(c.surf>1)t=Math.min(t,.6)}
   // a key is on or off, so with help on, hard steering eases the throttle as a driver's foot would
   if(conf.help==='some')t*=1-.6*clamp((Math.abs(s)-.5)/.45,0,1)*clamp(1.5-c.u/60,0,1);
   // softer throttle and brake build-up than a switch
-  i.thr=t>i.thr?Math.min(t,i.thr+7*dt):t;i.brk=b>i.brk?Math.min(b,i.brk+9*dt):b;if(i.brk>.02)i.thr=0;i.steer=s;if(i.brk>.05||c.surf>1||!inDRS(c.s))c.drs=false}
+  i.thr=t>i.thr?Math.min(t,i.thr+7*dt):t;i.brk=b>i.brk?Math.min(b,i.brk+9*dt):b;if(i.brk>.02)i.thr=0;i.steer=s;if(i.brk>.05||c.surf>1||c.soc<4e4)c.boost=false}
 
 /* ---------- rivals ---------- */
 const gapS=(a,b)=>{let d=b.c.s-a.c.s;return d<-L/2?d+L:d>L/2?d-L:d};
@@ -128,7 +172,7 @@ function rival(k,dt){const c=k.c;let cap=1e9,block=null,bd=1e9,side=0;
   k.off+=clamp(k.want-k.off,-2.6*dt,2.6*dt);
   pilot(T,c,k.V,k.off,k.inp,Math.min(cap,k.V[c.i]*(Math.abs(k.off)>1.5?.965:1)+8));
   if(Math.abs(k.off)>1.5&&k.inp.thr>.5&&c.u>k.V[T.at(c.s+c.u*.12)]*.965)k.inp.thr=.3;
-  c.drs=!G.wetOn&&!!k.drsOK&&inDRS(c.s)&&!k.inp.brk&&c.u>30}
+  c.boost=c.ot&&c.soc>6e5&&k.inp.thr>.9}
 
 /* ---------- contact ---------- */
 function bump(a,b){const A=a.c,B=b.c,dx=B.x-A.x,dy=B.y-A.y;if(dx*dx+dy*dy>49||a.free>0||b.free>0)return;let bestp=0,nx=0,ny=0;
@@ -155,9 +199,10 @@ function tick(dt){G.clock+=dt;
     if(k.done&&!G.sim){k.inp.thr*=.5}
     const os=c.s;step(T,c,k.inp,dt);wall(k);
     if(k.me&&!k.done&&k.lap>0&&G.refS)for(let q=0;q<2;q++)if(os<SEC[q]&&c.s>=SEC[q]&&c.s-os<50){const e=G.t-k.t0;if(!q)G.secs=[];if(G.secs.length===q&&(!G.race||k.lap>1))G.secs.push(e-(q?k.s1:0)-G.refS[q]);k['s'+(q+1)]=e}
-    if(G.race){const q=prog(k)/20|0;if(q>=0&&G.pass[q]==null)G.pass[q]=G.t}if(G.race&&c.mass>PHYS.CAR.mass)c.mass-=FUEL*dt/92;
-    // DRS: within one second of the car ahead at the detection line, never on lap 1 or in the wet
-    if(os<DRS.detect&&c.s>=DRS.detect){if(G.race){let gap=9;for(const o of G.cars)if(o!==k){const d=gapS(k,o);if(d>0)gap=Math.min(gap,d/Math.max(c.u,20))}k.drsOK=gap<1&&k.lap>=2&&!G.wetOn}else k.drsOK=!G.wetOn;if(k.me)G.drsOK=k.drsOK}
+    if(G.race){const q=prog(k)/20|0;if(q>=0&&G.pass[q]==null)G.pass[q]=G.t}if(G.race&&c.mass>PHYS.CAR.raceMass)c.mass-=FUEL*dt/98;
+    // Overtake: within one second of the car ahead at the detection line gives extra electric power from the next line, never on lap 1 or in the wet
+    if(os<FIA.detect&&c.s>=FIA.detect){let gap=9;if(G.race&&k.lap>=2&&!G.wetOn)for(const o of G.cars)if(o!==k){const d=gapS(k,o);if(d>0)gap=Math.min(gap,d/Math.max(c.u,20))}k.otNext=gap<1}
+    if(os<FIA.activate&&c.s>=FIA.activate){c.ot=!!k.otNext;if(G.race)c.recMax=c.ot?9e6:8.5e6;if(k.me&&c.ot)SOUND.beep(990,.09,.07)}
     if(os>L-400&&c.s<400){cross(k)}else if(os<400&&c.s>L-400){k.lap--}
     if(!k.me||G.sim){if(c.u<4)k.stuck+=dt;else k.stuck=0;if(k.stuck>2.5)rescue(k)}else if(!k.done&&(G.race||k.lap>0||G.t>4)){if(c.u<3&&c.surf>1)k.stuck+=dt;else k.stuck=0;if(k.stuck>3)rescue(k)}
     if(k.me&&!k.done)limits(k,dt)}
@@ -168,9 +213,9 @@ function limits(k,dt){const c=k.c,i=c.i,o=Math.abs(c.d)-(c.d>0?T.wl[i]:T.wr[i])-
     if(!G.race){if(k.lap>0&&G.valid){G.valid=false;say('Lap won\u2019t count','You went past the kerb',2)}}
     else if(c.u>25&&G.clock-(k.wt||-9)>3){k.wt=G.clock;k.warn++;if(k.warn>3){k.pen+=5;k.warn=0;say('5 second penalty','Too many track limit warnings',2.4)}else say('Track limits',`Warning ${k.warn} of 3`,1.6)}}
   if(o<-.6)k.out=false}
-function cross(k){k.lap++;const t=G.t,lt=t-k.t0;if(k.lap===1){k.t0=G.race?0:t;if(k.me&&!G.race){G.rec=[];G.recN=0;G.valid=true}if(k.me){k.bad=false;G.secs=[]}return}
-  k.last=lt;k.t0=t;const bad=k.bad;let hit=null;if(k.me){k.bad=false;if(G.refS&&G.secs.length===2)G.secs.push(lt-k.s2-G.refS[2]);if(!bad)hit=beaten(lt)}
-  const cheer=h=>say(h.t===POLE?'Fastest lap ever here!':`You beat ${h.s}!`,`${fmt(lt)}. ${h.n}\u2019s ${h.w} in ${h.y} was ${fmt(h.t)}`,4.6);
+function cross(k){k.lap++;k.c.rec=0;const t=G.t,lt=t-k.t0;if(k.lap===1){k.t0=G.race?0:t;if(k.me&&!G.race){G.rec=[];G.recN=0;G.valid=true}if(k.me){k.bad=false;G.secs=[]}return}
+  k.last=lt;k.t0=t;const bad=k.bad;let hit=null;if(k.me){k.bad=false;if(G.refS&&G.secs.length===2)G.secs.push(lt-k.s2-G.refS[2]);if(!bad&&(G.race||G.valid))hit=beaten(lt)}
+  const cheer=h=>say(h.id==='hamilton'?'Fastest lap ever here!':h.id==='verstappen'?'Faster than the 2026 pole!':`You beat ${h.s}!`,`${fmt(lt)}. ${h.n}\u2019s ${h.w} in ${h.y} was ${fmt(h.t)}`,4.6);
   if(!G.race){const ok=G.valid;G.laps_.push({t:lt,ok});if(ok&&!(k.best<=lt)){k.best=lt;const b={time:lt,rec:G.rec,k:1};G.best=b;store.set(G.key,b);if(hit)cheer(hit);else say(fmt(lt),G.T?`New best, ${sg(lt-G.T.t)} to ${G.T.n}`:'New personal best',3.6)}else say(fmt(lt),ok?`${sg(lt-k.best)} to your best`:'Not counted: track limits',3);G.valid=true;G.rec=[];G.recN=0;aim();return}
   if(!(k.best<=lt))k.best=lt;if(k.lap>G.laps){if(!k.done){k.done=t}if(k.me)G.endT=hit?3:1.6}else if(k.me&&k.lap===G.laps&&!hit)say('Last lap','',2);if(hit)cheer(hit);if(k.me)aim()}
 
@@ -184,9 +229,9 @@ function finish(){G.over=true;const tb=$('rt');tb.replaceChildren();const row=(a
     $('rp').textContent=`Your best lap was ${fmt(mb)}.`+(mb<=Math.min(...lead)?' That was the fastest lap of the race.':'')+(G.me.pen?` Includes ${G.me.pen} seconds of penalties.`:'')+(G.wetOn||!isFinite(pbDry())?'':(q=>` Next real record to beat: ${q.n}, ${fmt(q.t)}.`)(nextRec()));
     R.forEach((k,i)=>{const t=k.done+k.pen;row([i+1,k.D.name+(k.me?' (you)':''),!k.done?'Did not finish':i?'+'+(t-w.done-w.pen).toFixed(3):fmt(t)],k.me)});$('again').textContent='Race again'}
   else{const ok=G.laps_.filter(l=>l.ok).map(l=>l.t),b=Math.min(...ok),dry=!G.wetOn;$('rh').textContent=ok.length?fmt(b):'No counted lap yet';
-    if(ok.length&&dry){const p=QUALI.filter(q=>q[1]<=b).length+1;$('rp').textContent=p<11?`That would have been P${p} in real 2017 Malaysian Grand Prix qualifying.`:(q=>`${(b-q.t).toFixed(3)} seconds slower than ${q.n}\u2019s ${q.w} in ${q.y}.`)(RECORDS.find(q=>q.t<=b));ladder(b,row)}
+    if(ok.length&&dry){const p=QUALI.filter(q=>q[1]<=b).length+1;$('rp').textContent=p<11?`That would have been P${p} in real 2026 qualifying at Sepang.`:(q=>`${(b-q.t).toFixed(3)} seconds slower than ${q.n}\u2019s ${q.w} in ${q.y}.`)(RECORDS.find(q=>q.t<=b));ladder(b,row)}
     else{$('rp').textContent=ok.length?'Laps in the storm this session:':'Stay inside the kerbs for a whole lap and it will count.';G.laps_.forEach((l,i)=>row([i+1,l.ok?'Counted':'Track limits',fmt(l.t)],l.t===b))}$('again').textContent='Go again'}
-  mode='done';$('res').hidden=false;$('again').focus();SOUND.update(G.me.c,null,false,false)}
+  mode='done';share();$('res').hidden=false;$('again').focus();SOUND.update(G.me.c,null,false,false)}
 
 /* ---------- effects ---------- */
 function effects(dt){for(const k of G.cars){const c=k.c;if(Math.abs(c.x-camS.x)>220||Math.abs(c.y-camS.y)>220){k.sk=null;continue}
@@ -250,7 +295,8 @@ function hud(){const k=G.me,c=k.c,R=G.cars.slice().sort((a,b)=>(b.done?1e9-b.don
   txt('lapt',fmt(G.phase==='lights'||(!G.race&&k.lap<1)?0:G.t-k.t0));txt('last',fmt(k.last));txt('best',fmt(k.best));
   let d='',cl='';if(G.ref&&k.lap>(G.race?1:0)&&!k.done){const t=timeAt(G.ref,c.s);if(t!=null){const q=G.t-k.t0-t;d=sg(q).slice(0,-1);cl=q<0?'up':'dn'}}txt('delta',d);$('delta').className=cl;
   txt('tname',G.refN);txt('ttime',G.refN?fmt(G.refT):'');$('tgt').hidden=!G.refN;$('secs').hidden=!G.refS;for(let q=0;q<3;q++){const v=G.secs[q],e=$('sc'+q);txt('sc'+q,v==null?'S'+(q+1):sg(v).slice(0,-1));const w=v==null?'':v<0?'up':'dn';if(e.className!==w)e.className=w}
-  const zone=inDRS(c.s),b=$('drsb'),st=c.drs?'on':G.drsOK&&zone?'ok':'';if(b._s!==st){if(st==='ok')SOUND.beep(990,.09,.07);b._s=st;b.className=st}
+  const b=$('boost'),st=c.boost?'on':c.ot&&c.soc>1e5?'ok':'';if(b._s!==st){b._s=st;b.className=st}txt('boost',c.ot?'Overtake':'Boost');
+  const pc=Math.round(c.soc/PHYS.CAR.store*100);txt('batv',pc+'%');$('batf').style.transform=`scaleX(${pc/100})`;const bs=c.ersW<-2e4?'chg':pc<12?'low':'';if($('bat').className!==bs)$('bat').className=bs;$('smi').classList.toggle('on',c.sm);
   // next corner
   let nc=null,nd=1e9;for(const q of C){let e=q.s-c.s;if(e<-12)e+=L;if(e<nd){nd=e;nc=q}}const show=nd<360&&G.phase==='go'&&G.msgT<=0;$('call').hidden=!show;if(show){const hair=[1,2,9,15].includes(nc.n);$('arrow').setAttribute('d',ARW[nc.dir][hair?'h':'s']);txt('cname','T'+nc.n);const nm=nc.name&&W>600?nc.name+', ':'';txt('cdist',nd>25?nm+Math.round(nd/10)*10+' m':nc.name&&W>600?nc.name:'now')}
   profile2(c);minimap()}
@@ -259,7 +305,7 @@ function profile2(c){const e=$('profc'),x=e.getContext('2d'),w=e.width,h=e.heigh
   x.clearRect(0,0,w,h);x.drawImage(profBg,0,0);for(const k of G.cars){const s=k.c.s,m=k.me;x.fillStyle=m?'#d8f478':k.D.c1;x.beginPath();x.arc(X(s),Y(T.z[k.c.i]),(m?5:3)*D,0,7);x.fill()}
   x.strokeStyle='#d8f478';x.lineWidth=1.2*D;x.beginPath();x.moveTo(X(c.s),Y(T.z[c.i]));x.lineTo(X(c.s),h-bt);x.stroke()}
 function minimap(){const e=$('mapc'),x=e.getContext('2d'),w=e.width,h=e.height,D=e._d||1;if(!w)return;const k=Math.min(w/(mm.x1-mm.x0),h/(mm.y1-mm.y0)),ox=(w-k*(mm.x1-mm.x0))/2,oy=(h-k*(mm.y1-mm.y0))/2,P=(a,b)=>[ox+(a-mm.x0)*k,h-oy-(b-mm.y0)*k];
-  if(!mapBg){mapBg=document.createElement('canvas');mapBg.width=w;mapBg.height=h;const b=mapBg.getContext('2d');b.lineJoin='round';b.beginPath();for(let i=0;i<T.n;i+=2)b.lineTo(...P(T.x[i],T.y[i]));b.closePath();b.strokeStyle='#fbfcf8';b.lineWidth=2.6*D;b.stroke();b.strokeStyle='#d8f478';b.lineWidth=4*D;for(const[s0,s1]of DRS.zones){b.beginPath();for(let s=s0;s<=s1;s+=10)b.lineTo(...P(...T.pos(s,0)));b.globalAlpha=.55;b.stroke();b.globalAlpha=1}}
+  if(!mapBg){mapBg=document.createElement('canvas');mapBg.width=w;mapBg.height=h;const b=mapBg.getContext('2d');b.lineJoin='round';b.beginPath();for(let i=0;i<T.n;i+=2)b.lineTo(...P(T.x[i],T.y[i]));b.closePath();b.strokeStyle='#fbfcf8';b.lineWidth=2.6*D;b.stroke();b.strokeStyle='#d8f478';b.lineWidth=4*D;for(const[s0,,s1]of FIA.zones){b.beginPath();for(let s=s0;s<=s1;s+=10)b.lineTo(...P(...T.pos(s,0)));b.globalAlpha=.55;b.stroke();b.globalAlpha=1}}
   x.clearRect(0,0,w,h);x.drawImage(mapBg,0,0);const dot=(a,b,r,col)=>{const p=P(a,b);x.beginPath();x.arc(p[0],p[1],r*D,0,7);x.fillStyle=col;x.fill();x.lineWidth=1.2*D;x.strokeStyle='#0a2a1f';x.stroke()};for(const q of G.cars)if(!q.me)dot(q.c.x,q.c.y,3.6,q.D.c1);dot(G.me.c.x,G.me.c.y,5.4,'#d8f478')}
 
 /* ---------- start screen relief: the circuit as a wall of its own height ---------- */
@@ -290,4 +336,4 @@ function frame(t){requestAnimationFrame(frame);const dt=lastF?Math.min((t-lastF)
     // lower the drawing resolution if this device can't keep up
     frames++;if(dt>.026)slowN++;if(frames>=120){if(slowN>60&&qual>.5){qual=Math.max(.5,qual-.2);fit()}frames=slowN=0}}}
 fit();reliefFit();if(document.fonts)document.fonts.ready.then(()=>{profBg=null});requestAnimationFrame(frame);
-if(location.hash==='#test')window.FNGP={RECORDS,SEC,pbDry,store,get G(){return G},get mode(){return mode},T,S,begin,advance,draw,hud,effects,camS,keys,pilot,finish,touch(v){steerT=v},steer:()=>steerK};}
+if(location.hash==='#test')window.FNGP={mine,who,setName,RECORDS,SEC,pbDry,store,get G(){return G},get mode(){return mode},T,S,begin,advance,draw,hud,effects,camS,keys,pilot,finish,touch(v){steerT=v},steer:()=>steerK};}

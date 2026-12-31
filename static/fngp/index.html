@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f3b2b">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gateway.umami.is; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gateway.umami.is https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://fnsquadofficial.github.io/v2/fngp/">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="description" content="A 2D race game on the real Sepang circuit. Race the squad or chase lap records set there by real drivers.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="FN Squad"><meta property="og:url" content="https://fnsquadofficial.github.io/v2/fngp/"><meta property="og:title" content="FN Grand Prix: Sepang"><meta property="og:description" content="A 2D race game on the real Sepang circuit. Race the squad or chase lap records set there by real drivers."><meta property="og:image" content="https://fnsquadofficial.github.io/v2/assets/og-fngp.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,8 @@
       <label><input type="radio" name="mode" value="race" checked><span>Race</span></label>
       <label><input type="radio" name="mode" value="time"><span>Time attack</span></label>
     </fieldset>
-    <fieldset><legend>Your driver</legend><div class="drv" id="drv"></div></fieldset>
+    <div class="user"><label for="uname">Username</label><div class="ur"><input id="uname" type="text" maxlength="16" autocomplete="nickname" autocapitalize="off" spellcheck="false" aria-describedby="nameN"><button type="button" class="plain" id="unameS">Save</button></div><p class="recn" id="nameN" role="status"></p></div>
+    <fieldset><legend>Your car</legend><div class="drv" id="drv"></div></fieldset>
     <div class="opts">
       <label for="laps" id="lapsL">Race length<select id="laps"><option value="3">3 laps</option><option value="5">5 laps</option><option value="10">10 laps</option><option value="56">56 laps (full GP)</option></select></label>
       <label for="level" id="levelL">Rivals<select id="level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
@@ -36,7 +37,8 @@
       <label for="wing">Downforce<select id="wing"><option value="low">Low</option><option value="mid">Sepang setup</option><option value="high">High</option></select></label>
       <label for="cam">Camera<select id="cam"><option value="turn">Turns with car</option><option value="north">North up</option></select></label>
     </div>
-    <div class="go"><button class="big" id="start">Start race</button><button type="button" class="plain" id="info">How real is it?</button></div>
+    <button type="button" class="link" id="info">How real is it?</button>
+    <div class="go"><button class="big" id="start">Start race</button><button type="button" class="plain" id="lb">Leaderboard</button></div>
   </form>
   <div id="hero"><canvas id="relief" role="img" aria-label="Sepang circuit in 3D, showing 22 metres between its lowest and highest points"></canvas><p>Heights are drawn 6 times taller so you can see them. Drag to turn it.</p></div>
 </main>
@@ -50,34 +52,44 @@
   <div id="call" class="panel" hidden><svg viewBox="0 0 34 34" fill="none" stroke="#d8f478" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path id="arrow"/></svg><b id="cname" class="num"></b><span id="cdist"></span></div>
   <div id="btns"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="#fbfcf8"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg></button><button id="mute" aria-label="Sound" aria-pressed="true"><svg width="22" height="20" fill="#fbfcf8"><path d="M2 7h4l5-5v16l-5-5H2z"/><path id="waves" d="M14 6q3 4 0 8M17 3q5 7 0 14" fill="none" stroke="#fbfcf8" stroke-width="2"/></svg></button></div>
   <div id="msg" role="status" aria-live="polite"></div>
-  <div id="dash" class="panel"><div class="r"><span id="spd" class="num">0</span><span class="u">km/h</span><span id="gear" class="num">1</span></div><div id="revs"></div>
+  <div id="dash" class="panel"><div class="r"><span id="spd" class="num">0</span><span class="u">km/h</span><span id="gear" class="num">1</span></div><div id="revs"></div><div id="bat"><span>Battery <b id="batv">100%</b></span><div class="tr"><i id="batf"></i></div><span id="smi">Wings open</span></div>
     <div id="phys"><div><b id="pd">0 kg</b>downforce</div><div><b id="ps">0.0%</b><span id="pst">flat</span></div><div><b id="pg">0.0 G</b>cornering</div></div></div>
-  <button id="drsb">DRS</button>
+  <button id="boost">Boost</button>
   <div id="map" class="panel"><canvas id="mapc" role="img" aria-label="Circuit map with every car"></canvas></div>
   <div id="touch"><div id="steer"><div id="rail"><div id="knob"></div></div></div><button class="ped" id="pb">Brake</button><button class="ped" id="pt">Go</button></div>
 </div>
 
 <div id="pausem" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2>
-  <dl class="keys" id="keys"><dt>Left, right or A, D</dt><dd>Steer</dd><dt>Up or W</dt><dd>Throttle</dd><dt>Down, S or Space</dt><dd>Brake</dd><dt>E or Shift</dt><dd>Open DRS in a DRS zone</dd><dt>R</dt><dd>Put the car back on track</dd><dt>C</dt><dd>Change camera</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd></dl>
+  <dl class="keys" id="keys"><dt>Left, right or A, D</dt><dd>Steer</dd><dt>Up or W</dt><dd>Throttle</dd><dt>Down, S or Space</dt><dd>Brake</dd><dt>E or Shift</dt><dd>Boost, or Overtake when it lights up</dd><dt>R</dt><dd>Put the car back on track</dd><dt>C</dt><dd>Change camera</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd></dl>
   <div class="acts"><button class="big" id="resume">Continue</button><button class="plain" id="reset">Back on track</button><button class="plain" id="restart">Restart</button><button class="plain" id="quit">End session</button></div></div></div>
 
-<div id="res" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="rh"><div><h2 id="rh">Results</h2><p id="rp"></p><table id="rt"></table><div class="acts"><button class="big" id="again">Race again</button><button class="plain" id="tomenu">Change settings</button></div></div></div>
+<div id="res" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="rh"><div><h2 id="rh">Results</h2><p id="rp"></p><table id="rt"></table><div class="acts"><button class="big" id="again">Race again</button><button class="plain" id="lb2">Leaderboard</button><button class="plain" id="tomenu">Change settings</button></div></div></div>
+
+<div id="lbd" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="lbh"><div><h2 id="lbh">Leaderboard</h2>
+  <fieldset class="seg" aria-label="Sort by"><label><input type="radio" name="lbk" value="dry" checked><span>Dry lap</span></label><label><input type="radio" name="lbk" value="wet"><span>Storm lap</span></label><label><input type="radio" name="lbk" value="laps"><span>Most laps</span></label></fieldset>
+  <p id="lbn" role="status"></p><table id="lbt" aria-label="Players"></table>
+  <p class="fine">Laps count in races and time attack when you stay inside the kerbs. Players drive on their own devices, so the times aren’t checked by a referee.</p>
+  <div id="lbq" hidden><p id="lbqt" role="alert"></p><div class="acts"><button class="plain" id="lbyes">Remove</button><button class="plain" id="lbno">Keep</button></div></div>
+  <div class="acts"><button class="big" id="lbc">Close</button><button class="plain" id="lbx">Remove</button></div></div></div>
 
 <div id="infod" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="ih"><div><h2 id="ih">How real is it?</h2>
-  <p>A computer driver using this car model laps in <b id="simlap">about 90 seconds</b>. Lewis Hamilton's 2017 pole, the fastest F1 lap here, was 1:30.076.</p>
+  <p>The car follows the 2026 Formula 1 rules. A computer driver laps in <b id="simlap">about 95 seconds</b>. Max Verstappen's 2026 pole at Sepang was 1:35.130.</p>
+  <p>Formula 1 raced here on 2 to 4 October 2026, as the Bahrain Grand Prix in Malaysia. Lewis Hamilton's 1:30.076 from 2017 is still the fastest F1 lap of Sepang, because those cars had more downforce. Beating the two 2017 records in this car is close to impossible.</p>
   <h3>The records to beat</h3>
   <table id="rect"></table>
   <p>Only a dry lap inside the kerbs counts. These are different cars and bikes, so the list works as a ladder from easy to very hard. You are always driving the F1 car. The MotoGP records are as listed at Sepang in October 2026, before that weekend's race.</p>
-  <p>The lap times are real, but how each driver spread that time around the lap isn't published. The live gap and ghost car therefore use our computer driver, paced evenly to the record time. For Hamilton, the three sector times are the official best sectors from 2017 qualifying (23.416, 29.696 and 36.905). They came from different laps, so they add up to 0.059 seconds less than his pole. Where the sector lines sit is estimated.</p>
+  <p>The lap times are real, but how each driver spread that time around the lap isn't published. The live gap and ghost car therefore use our computer driver, paced evenly to the record time. For Verstappen's 2026 pole, the three sector times are his own from that lap (24.609, 31.505 and 39.016). For Hamilton they are the best sectors of 2017 qualifying (23.416, 29.696 and 36.905). Those came from different laps, so they add up to 0.059 seconds less than his pole.</p>
   <h3>Real, from published data</h3><ul>
     <li>Lap length of 5.543 km, plus the shape and width of the track, from the <a href="https://github.com/TUMFTM/racetrack-database">Technical University of Munich's circuit database</a>. The bends are smoothed by up to 1.4 m.</li>
     <li>Everything around the track: gravel, run-off, service roads, grandstands, buildings, car parks, ponds, oil palms and trees sit where they are on the real map, from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> and <a href="https://overturemaps.org">Overture Maps</a>. The ground is tinted with European Sentinel-2 satellite pictures.</li>
     <li>The giant Malaysian flag. A father and his 15-year-old son <a href="https://newswav.com/article/he-painted-sepang-s-giant-flag-with-his-dad-22-years-later-it-means-everyth-A2610_HgTOtr">painted it on the concrete beside the track in 2004</a>, with shadows so it looks as if it is waving. Its place beside the K1 grandstand, its folds and the green paint around it are matched to news photos and 2026 satellite pictures. The Jalur Gemilang here has the official layout, colours and 2:1 shape from the <a href="https://ecentral.my/wp-content/uploads/2022/08/JALUR-GEMILANG-PANDUAN.pdf">government flag guide</a>.</li>
     <li>Slopes, from the European Space Agency's Copernicus satellite height map, set to the 22 m height difference <a href="https://www.formula1.com/en/latest/features/2016/10/highs-and-lows---which-f1-track-has-the-most-elevation-changes-.html">Formula 1 publishes</a>.</li>
-    <li>DRS zones, from the <a href="https://fia.com/sites/default/files/2017_malaysian_preview_1.pdf">FIA's 2017 event notes</a>.</li>
-    <li>728 kg car weight, the 2017 minimum, and 1.79 kg of fuel per lap.</li></ul>
+    <li>Sector lines, the four Straight Mode zones and the Overtake lines, from the <a href="https://www.fia.com/system/files/decision-document/2026_bahrain_grand_prix_in_malaysia_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf">FIA's circuit map for the 2026 race</a>. In the storm the zones start later, as the FIA set for low grip. Where each zone ends is measured from the drawing.</li>
+    <li>The car's size and weight: 3.4 m between the wheels, 1.9 m wide, and at least 726 kg plus about 46 kg of tyres in qualifying, from the <a href="https://www.fia.com/regulation/category/110">2026 technical regulations</a> and the <a href="https://fia.com/node/51855">FIA's summary</a>.</li>
+    <li>The hybrid power: a 400 kW engine and a 350 kW electric motor. The motor fades above 290 km/h unless you have Overtake, which keeps full power up to 337 km/h. The battery holds 4 MJ. It recharges up to 7.5 MJ a lap in time attack, and 8.5 MJ in races or 9 MJ with Overtake.</li></ul>
   <h3>Estimated</h3><ul>
-    <li>Downforce, drag and tyre grip. Teams keep these secret, so they are set to come close to the real pole time and top speed of about 330 km/h.</li>
+    <li>Downforce, drag and tyre grip. Teams keep these secret, so they are fitted to Verstappen's 2026 pole lap. The computer lap is within 0.1 seconds overall, 1 second in each sector and 12 km/h at the FIA's four speed points.</li>
+    <li>When the car saves its battery, how fast each gear goes, and 1.25 kg of fuel per lap. The real 2026 race started in the wet and the track dried later, so its fastest lap may not show the car's full race pace.</li>
     <li>Slopes on the two long straights. The satellite sees the grandstand roofs there, so ground beside the track is used.</li>
     <li>The outward tilt at Turn 15. It is real since 2016, but its angle isn't published, so 3% is used. Other corners have no sideways tilt.</li>
     <li>The flag's exact size. The real painting is about 60 to 80 m long, is cut off by the edge of the slope and shows fewer stripes. Ours is 44 m by 22 m with all 14, so the national flag is shown correctly.</li>
@@ -87,7 +99,7 @@
   <div class="acts"><button class="big" id="infoc">Close</button></div></div></div>
 
 <img id="sat" src="ground.webp" width="190" height="170" alt="" hidden>
-<script src="track.js"></script><script src="scenery.js"></script><script src="physics.js"></script><script src="scene.js"></script><script src="sound.js"></script><script src="game.js"></script>
+<script src="track.js"></script><script src="scenery.js"></script><script src="physics.js"></script><script src="scene.js"></script><script src="sound.js"></script><script src="board.js"></script><script src="game.js"></script>
 <script src="../stats.js"></script>
 </body>
 </html>

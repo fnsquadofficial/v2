@@ -81,11 +81,11 @@ const plants=[];
 plants.push(...palmSprites,...treeSprites);
 /* ---- car sprite, nose to the right ---- */
 const PX=26,CL=5.7,CW=2.1;
-function carSprite(c1,c2,num){const c=document.createElement('canvas');c.width=PX*(CL+.6);c.height=PX*(CW+.6);const g=c.getContext('2d');g.scale(PX,PX);g.translate((CL+.6)/2,(CW+.6)/2);
+function carSprite(c1,c2,num){const c=document.createElement('canvas');c.width=PX*(CL+.6);c.height=PX*(CW+.6);const g=c.getContext('2d');g.scale(PX,PX);g.translate((CL+.6)/2,(CW+.6)/2);g.scale(.944,.95); // 2026 size: 3.4 m wheelbase, 1.9 m wide
   const P=(col,...p)=>{g.fillStyle=col;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fill()},B=(col,x,y,w,h,r=.05)=>{g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
   const K='#15171a';
   g.strokeStyle='#22252a';g.lineWidth=.06;g.beginPath();for(const s of[1,-1]){g.moveTo(1.2,.2*s);g.lineTo(1.72,.8*s);g.moveTo(1.6,.16*s);g.lineTo(1.75,.8*s);g.moveTo(-1.5,.2*s);g.lineTo(-1.85,.7*s);g.moveTo(-1.95,.15*s);g.lineTo(-1.85,.7*s)}g.stroke();
-  for(const s of[1,-1])B(K,-2.2,s>0?.62:-1.02,.7,.4,.08);                       // rear tyres
+  for(const s of[1,-1])B(K,-2.2,s>0?.65:-1.02,.7,.37,.08);                       // rear tyres
   P(c1,[2.35,.12],[2.6,.05],[2.6,-.05],[2.35,-.12],[1.1,-.24],[.5,-.3],[.5,.3],[1.1,.24]);   // nose
   P(c1,[2.62,.98],[2.32,.98],[2.44,.1],[2.44,-.1],[2.32,-.98],[2.62,-.98],[2.78,0]);          // front wing
   B(c2,2.28,.84,.42,.16,.03);B(c2,2.28,-1,.42,.16,.03);
@@ -183,7 +183,7 @@ function road(g,cam,rad,wet){const vis=chunks.filter(c=>Math.hypot(c.x-cam.x,c.y
     g.strokeStyle='#eef0ee';g.lineWidth=.22;for(let q=0;q<20;q++){const s=T.len-GRID(q).s,p=T.pos(s+3.4,GRID(q).d),a=T.h[T.at(s)];g.save();g.translate(p[0],p[1]);g.rotate(a);g.beginPath();g.moveTo(-1.6,-1.3);g.lineTo(0,-1.3);g.lineTo(0,1.3);g.lineTo(-1.6,1.3);g.stroke();g.restore()}}
   for(const[s,col]of DLINES){const i=T.at(s);if(Math.hypot(T.x[i]-cam.x,T.y[i]-cam.y)<rad+10){g.strokeStyle=col;g.lineWidth=.6;g.beginPath();g.moveTo(...at(i,T.wl[i]));g.lineTo(...at(i,-T.wr[i]));g.stroke()}}
 }
-const DLINES=[[PHYS.DRS.detect,'#f4d23c'],[PHYS.DRS.zones[0][0],'#c8f51a'],[PHYS.DRS.zones[1][0],'#c8f51a']];
+const DLINES=[[PHYS.FIA.detect,'#f4d23c'],[PHYS.FIA.activate,'#ff8a3d'],...PHYS.FIA.zones.map(z=>[z[0],'#c8f51a'])];
 const GRID=q=>({s:14+q*8,d:q%2?-3.4:3.4});
 const pit=(()=>{const lane=new Path2D(),wall=new Path2D();for(let k=0;k<=40;k++){const s=5290+k*20,e=smooth(0,120,k*20)*(1-smooth(690,800,k*20)),p=T.pos(s,-5-14*e);k?lane.lineTo(...p):lane.moveTo(...p);const q=T.pos(s,-T.wr[T.at(s)]-4.2);if(k>=5&&k<=34)k===5?wall.moveTo(...q):wall.lineTo(...q)}
   const c=T.pos(5690,-12);return{lane,wall,near:(cam,r)=>Math.hypot(c[0]-cam.x,c[1]-cam.y)<r+430}})();
@@ -248,9 +248,10 @@ const SC=1.35;
 function car(g,c,D,o={}){g.save();g.translate(c.x,c.y);g.rotate(c.psi);const w=(CL+.6)*SC,h=(CW+.6)*SC;
   if(o.ghost){g.globalAlpha=.42}else{g.fillStyle='rgba(6,10,8,.36)';g.beginPath();g.ellipse(.0,0,3.1*SC,1.0*SC,0,0,TAU);g.fill()}
   // front wheels turn with the steering
-  g.fillStyle='#15171a';for(const s of[1,-1]){g.save();g.translate(1.75*SC,.84*s*SC);g.rotate((c.delta||0)*1.4);g.fillRect(-.34*SC,-.17*SC,.68*SC,.34*SC);g.restore()}
+  g.fillStyle='#15171a';for(const s of[1,-1]){g.save();g.translate(1.65*SC,.8*s*SC);g.rotate((c.delta||0)*1.4);g.fillRect(-.34*SC,-.15*SC,.68*SC,.3*SC);g.restore()}
   g.drawImage(D.sprite,-w/2,-h/2,w,h);
-  if(c.drs){g.fillStyle='#c8f51a';g.fillRect(-2.78*SC,-.76*SC,.1*SC,1.52*SC)}
+  // Straight Mode: front and rear wings lie open
+  if(c.sm){g.fillStyle='#c8f51a';g.fillRect(-2.64*SC,-.72*SC,.12*SC,1.44*SC);for(const q of[1,-1])g.fillRect(2.3*SC,(q>0?.14:-.8)*SC,.12*SC,.66*SC)}
   if(o.tail){g.fillStyle='#ff2020';g.shadowColor='#ff2020';g.shadowBlur=8;g.fillRect(-2.95*SC,-.14*SC,.16*SC,.28*SC)}
   g.restore()}
 return{CORNERS,FLAG,paintFlag,trackside,sky,tiles,setTile(v){if(v!==tilePx){tilePx=v;tiles.clear()}},signs,road,tall,gantry,car,GRID,at,palms,KERB,boxes,PG,carSprite,half}};
