@@ -63,7 +63,7 @@ The hero shows three special edition logos as a stack of cards. To feature a new
 
 ## FN Wrapped launch
 
-`gameLaunch` in `content/reference.json` is when FN Grand Prix joins the homepage (Malaysian time). Until then `theme.js` keeps its card and Squad update hidden, and an older update fills the gap. It needs no deploy, and `/fngp/` stays open the whole time. To move it, change the time; after it has passed, the key can be deleted.
+`gameLaunch` in `content/reference.json` is when FN Grand Prix is released (Malaysian time). Until then `theme.js` hides its homepage card, Squad update, footer link and guide, about and site map lines, and search leaves it out. An older update fills the gap. The privacy, legal and standards pages keep it, because they describe data the game already stores. It needs no deploy, and `/fngp/` stays open the whole time. To move it, change the time; after it has passed, the key can be deleted.
 
 `wrappedLaunch` in `content/reference.json` holds the launch time (`at`, Malaysian time) and the teaser link. It needs no deploy at launch time, because each visitor's browser switches the homepage over by itself:
 

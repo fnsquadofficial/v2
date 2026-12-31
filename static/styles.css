@@ -185,7 +185,7 @@ time { white-space:nowrap }
 .show-home-card .season-card,.before-wrapped:not(.show-home-card) .launch-card { display:block }
 /* theme.js adds .before-wrapped to <html> until FN Wrapped launches. */
 html:not(.before-wrapped) .before-launch,.before-wrapped .after-launch { display:none }
-/* .show-game: FN Grand Prix is out (gameLaunch). Until then the homepage leaves it out and an older update fills its place. */
+/* .show-game: FN Grand Prix is out (gameLaunch). Until then the site leaves it out, apart from the policy pages, and an older update fills its place. */
 html:not(.show-game) .after-game,.show-game .before-game { display:none }
 @media(min-width:641px) { html:not(.show-game) .project-grid:has(.after-game) { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 /* .next-video: the second launch video is public. */

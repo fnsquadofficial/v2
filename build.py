@@ -265,7 +265,7 @@ def layout(route, title, description, body, *, error=False, share=None, extra=()
   <footer class="footer" id="footer"><div class="wrap">
     <div class="footer-top">
       <div>{brand()}<p>{TAGLINE}</p></div>
-      <nav aria-label="Explore FN Squad"><h2>Explore</h2>{navigation({**NAV, "FN Grand Prix": "/fngp/"})}</nav>
+      <nav aria-label="Explore FN Squad"><h2>Explore</h2>{navigation(NAV)}<a{UNTIL_GAME} href="/fngp/">FN Grand Prix</a></nav>
       <nav aria-label="Support and policies"><h2>Support &amp; policies</h2>{navigation(support_links)}</nav>
       <nav aria-label="Community platforms"><h2>Connect</h2>{link("Discord", DISCORD, mark="discord")}{link("WhatsApp directory", "/community/#official-links", mark="whatsapp")}{link("Social accounts", "/community/#socials")}</nav>
     </div>
@@ -400,6 +400,10 @@ def wrapped_recap(year):
         raise SystemExit(f"homeCard: the busiest day in FN Wrapped {year} ({summary[1]}) is not in {year}, so the card can't call it that year's.")
     return {"messages": totals[year], "before": totals[str(int(year) - 1)], "day": summary[1], "counted": summary[2],
             "apps": re.findall(r"\{name:'([^']+)'", apps[1])}
+
+
+# Put on anything outside the policy pages that mentions the game: it stays hidden until gameLaunch.
+UNTIL_GAME = ' class="after-game"' if DATA.get("gameLaunch") else ""
 
 
 def wrapped_launch():
@@ -840,14 +844,14 @@ def guide():
         ("Read the latest news", "FreakyNews has topic buttons and a search box. Every story links to its source.", "/freakynews/"),
         ("Play Minecraft with us", "How to apply for the FN SMP whitelist, plus the server rules.", "/fn-smp/#join"),
         ("See our year in chats", "FN Wrapped turns our group chats into stories you tap through.", "/wrapped/"),
-        ("Race at Sepang", "FN Grand Prix is a 2D race game on the real circuit. Chase lap records set there by real drivers.", "/fngp/"),
+        ("Race at Sepang", "FN Grand Prix is a 2D race game on the real circuit, where you chase lap records set there by real drivers.", "/fngp/"),
         ("Know the rules", "House rules, age advice, and how strikes and appeals work.", "/community/#rules"),
         ("Report a problem", "What to send, who to send it to, and what to leave out.", "/community/#report"),
         ("Send a tip or email us", "Pick a topic and your email app opens with the subject filled in.", "/contact/"),
         ("Meet the team", "Who runs FN Squad, and how this website started.", "/about/"),
         ("Put FN Squad on your phone", "Add the website to your Home Screen so it opens like an app.", "/install/"),
     ]
-    task_cards = "".join(f'<a class="shortcut shortcut-text" href="{url}"><span><strong>{title}</strong><small>{text}</small></span><span class="arrow arrow-right" aria-hidden="true"></span></a>' for title, text, url in tasks)
+    task_cards = "".join(f'<a class="shortcut shortcut-text{" after-game" if UNTIL_GAME and url == "/fngp/" else ""}" href="{url}"><span><strong>{title}</strong><small>{text}</small></span><span class="arrow arrow-right" aria-hidden="true"></span></a>' for title, text, url in tasks)
     places = [
         ("FN Squad Discord", "Discord server", "Start here. Meet people, chat, and apply for FN SMP. Other members don’t see your phone number.", "Open Discord", platform_links("discord")),
         ("FreakyHomie", "WhatsApp group", f"The main WhatsApp chat, for talking about anything within the rules. {GROUP_NOTE}", "Open the group", platform_links("main")),
@@ -1017,7 +1021,7 @@ def about():
           <p>V2 first launched with a frosted Liquid Glass header. It reworked the mobile menu and social directory, with clearer paths to news, Minecraft and community help.</p>
           <p>FreakyNews search and topic filters run in the browser. Saved links to the old page URLs lead to the new pages.</p>
           <p>In <time datetime="2026-12">December 2026</time>, V2 added <a href="/wrapped/2026/">FN Wrapped 2025–26</a>, a look back at the squad’s year where members can look up their own Wrapped, and a Squad updates section on the homepage. Later that month the whole site was redesigned to match FN Wrapped: lime, periwinkle and mist colour blocks, black highlight bars on headlines, numbered sections, and a dark header and footer. Dates and times are written the Malaysian way, such as 29 December 2026 and 10:00 PM.</p>
-          <p>It also gained its first game, <a href="/fngp/">FN Grand Prix</a>, and every FreakyNews story got its own page to share.</p>
+          <p>Every FreakyNews story also got its own page to share.</p><p{UNTIL_GAME}>V2 gained its first game too, <a href="/fngp/">FN Grand Prix</a>.</p>
           <div class="history-links">{link("Explore the V2 repository", PUBLIC_SOURCE, cls="text-link", arrow=True)}{link("Explore FreakyNews", "/freakynews/", cls="text-link", arrow=True)}{link("See official community links", "/community/#official-links", cls="text-link", arrow=True)}</div></div>
         </li>
       </ol>
@@ -1218,14 +1222,14 @@ def site_pages():
 
 def site_map():
     groups = "".join(f'<li><h3><a href="{route}">{esc(title)}</a></h3><p>{esc(description)}</p>'
-                     + (f'<ul>{"".join(f"""<li{" lang=ms-MY" if anchor == "bm" else ""}><a href="{route}#{anchor}">{esc(name)}</a></li>""" for anchor, name, _ in sections)}</ul>' if sections else "") + "</li>"
+                     + (f'<ul>{"".join(f"""<li{" lang=ms-MY" if anchor == "bm" else UNTIL_GAME if "FN Grand Prix" in name else ""}><a href="{route}#{anchor}">{esc(name)}</a></li>""" for anchor, name, _ in sections)}</ul>' if sections else "") + "</li>"
                      for route, title, description, sections in site_pages())
     return f'''{intro("/sitemap/", "Find anything", "Search &amp;<br><em>site map.</em>", "Search every page, answer and FreakyNews story, or browse the full list below.")}
     <div class="section" id="search"><div id="site-search" hidden><div class="search-row"><label for="site-query">Search the website</label><input id="site-query" type="search" autocomplete="off" placeholder="Try: scam, privacy, whitelist"><span id="site-count" role="status"></span></div><ul class="results" id="site-results" role="list"></ul></div>
       <noscript><p class="subtle">Search needs JavaScript. The full list below works without it.</p></noscript></div>
     <section class="section" id="map">{section_head("Every page")}<ul class="site-map" role="list">{groups}
       <li><h3><a href="/wrapped/">FN Wrapped</a></h3><p>Our year in the group chats, told as full-screen stories.</p></li>
-      <li><h3><a href="/fngp/">FN Grand Prix</a></h3><p>A 2D race game on the real Sepang circuit.</p></li></ul></section>
+      <li{UNTIL_GAME}><h3><a href="/fngp/">FN Grand Prix</a></h3><p>A 2D race game on the real Sepang circuit.</p></li></ul></section>
     <section class="section compact-prose" id="bm" lang="ms-MY"><h2>Carian dan peta laman</h2><p>Taip perkataan dalam kotak carian di atas untuk mencari halaman, jawapan atau berita FreakyNews. Anda boleh mencari dalam Bahasa Melayu atau Inggeris. Senarai di atas menunjukkan semua halaman laman ini. Carian berjalan dalam pelayar anda dan perkataan yang ditaip tidak dihantar kepada kami.</p></section>'''
 
 
