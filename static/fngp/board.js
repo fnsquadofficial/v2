@@ -1,8 +1,8 @@
 /* Shared leaderboard, kept in Firebase (Firestore) and reached with plain requests, no library.
    Nothing is sent until someone opens the leaderboard or saves a username.
    project and key come from the Firebase console. They are public by design: the rules in firestore.rules decide who can write what.
-   While they are empty, the leaderboard shows this device's players only. */
-const BOARD_CONFIG={project:'',key:''};
+   Emptying them turns the shared leaderboard off, and it then shows this device's players only. */
+const BOARD_CONFIG={project:'fn-squad',key:'AIzaSyBXqXPqtQEcM9BgGsudR1BIcN7wD4TUtAU'};
 function makeBoard(cfg,box,host={}){
   const on=!!(cfg.project&&cfg.key),FS=host.fs||'https://firestore.googleapis.com/v1',ID=host.id||'https://identitytoolkit.googleapis.com/v1',TK=host.tk||'https://securetoken.googleapis.com/v1';
   const root=`projects/${cfg.project}/databases/(default)/documents`,row=u=>`${root}/fngp_players/${u}`,nameDoc=n=>`${root}/fngp_names/${n.toLowerCase()}`,KINDS={dry:'ASCENDING',wet:'ASCENDING',laps:'DESCENDING'};
